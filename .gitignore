@@ -1,0 +1,19 @@
+# Claude Code
+.claude/tmp/
+.claude/settings.local.json
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Deps & build
+node_modules/
+dist/
+build/
+target/
+vendor/
+coverage/
+__pycache__/
+.venv/
+*.pyc

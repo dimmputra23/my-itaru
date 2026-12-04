@@ -1,0 +1,43 @@
+"""Konfigurasi dari env. Kredensial kosong = integrasi belum dikonfigurasi (503), tanpa mock."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str = ""
+
+    satusehat_env: Literal["staging", "production"] = "staging"
+    satusehat_client_id: str = ""
+    satusehat_client_secret: str = ""
+    satusehat_org_id: str = ""
+
+    bpjs_vclaim_base_url: str = ""
+    bpjs_cons_id: str = ""
+    bpjs_secret_key: str = ""
+    bpjs_user_key: str = ""
+
+    gemini_api_key: str = ""
+
+    @property
+    def satusehat_configured(self) -> bool:
+        return all((self.satusehat_client_id, self.satusehat_client_secret, self.satusehat_org_id))
+
+    @property
+    def bpjs_vclaim_configured(self) -> bool:
+        return all(
+            (self.bpjs_vclaim_base_url, self.bpjs_cons_id, self.bpjs_secret_key, self.bpjs_user_key)
+        )
+
+    @property
+    def ai_configured(self) -> bool:
+        return bool(self.gemini_api_key)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

@@ -1,0 +1,7 @@
+# core-api
+
+- Python 3.12, FastAPI, SQLAlchemy 2, Alembic, psycopg 3. Paket di `src/core_api/`.
+- Semua env lewat `config.Settings`; kredensial kosong → `*_configured` False → endpoint integrasi balas 503, tanpa mock.
+- Model baru turunkan dari `db.Base`; migrasi `uv run alembic revision --autogenerate -m "..."`, review manual sebelum commit.
+- Cek: `uv run pytest -q --tb=short -x`, `uv run ruff check --output-format concise .`, `uv run ruff format --check .`.
+- Gotcha: `opentelemetry-api<1.46` di-constraint (fastapi 0.165 tidak kompatibel dengan 1.46).
