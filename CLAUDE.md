@@ -1,0 +1,51 @@
+# MYITARU
+
+SIMK/SIMRS polyglot (TypeScript/React, Python FastAPI, Rust Axum, Laravel WA Gateway, PostgreSQL). Spesifikasi induk: PRD v4.1.0 (`docs/prd.md` bila sudah disalin). Bahasa UI: Bahasa Indonesia; istilah medis standar (RME, SEP, VClaim, KLPCM, CPPT, SOAP, Fornas, KFA, LASA) dipertahankan.
+
+## Aturan proyek
+- Tanpa mock sukses palsu: integrasi tanpa kredensial (SATUSEHAT, BPJS) membalas 503 "belum dikonfigurasi". Kredensial hanya lewat env, kosong di `.env.example`.
+- Zero-PHI logging: No. RM, NIK, nama pasien, diagnosis tidak boleh masuk log.
+- Tanpa fitur di luar PRD Bagian 4 & 7 tanpa persetujuan owner.
+- Detail per paket ada di `<paket>/CLAUDE.md` + `<paket>/CODEMAP.md`.
+
+## Token Discipline (WAJIB)
+
+### Membaca & mencari
+- Cari dulu, baru baca: Grep output_mode=files_with_matches + head_limit 30, selalu dengan path/glob/type. Jangan grep root monorepo tanpa filter.
+- Lalu Grep content -n -C 3 hanya di 1-3 file relevan.
+- File kode >300 baris: `node scripts/outline.mjs <file>`, lalu Read offset/limit ≤200 baris di sekitar simbol. Jangan Read utuh.
+- Cek `docs/CODEMAP.md` / `<paket>/CODEMAP.md` sebelum mencari helper/komponen yang mungkin sudah ada.
+- Markdown >200 baris: Grep '^#' -n, baca hanya section yang perlu.
+- Jangan Read ulang file yang baru diedit; hasil Edit sudah otoritatif.
+- Jangan buka lockfile, dist/, build/, target/, vendor/, node_modules/, *.min.*, snapshot, migration lama kecuali diminta. Dependensi: `npm ls <pkg> --depth=0`, `composer show <pkg>`, `cargo tree -i <crate> --depth 1`, `pip show <pkg>`.
+- JSON/API besar: filter dengan jq/`node -e`, cetak field yang perlu saja. `gh` pakai --json + --limit.
+- Butuh menghitung/menyaring >20 baris data: tulis one-liner yang mencetak JAWABAN saja.
+
+### Perintah shell
+- Test/build/lint/install: `bash scripts/q.sh <cmd>` (hook membungkus otomatis). Log penuh: `.claude/tmp/last.log`.
+- Jalankan test paket/file terdampak saja, bukan seluruh suite.
+- git: `git status -sb`, `git log --oneline -n 20`, `git diff --stat` lalu `git diff -U1 -- <file>`, `git commit -q`.
+- Flag ringkas: `pytest -q --tb=short -x`, `vitest run --reporter=dot`, `cargo test -q`, `tsc --noEmit --pretty false`, `ruff check --output-format concise`, `php artisan test --compact`.
+- Perintah yang bisa mencetak tanpa batas wajib `| head -n 80` / `| tail -n 80`.
+- Gabungkan perintah read-only terkait dalam satu panggilan; panggilan independen paralel dalam satu pesan.
+
+### Menulis kode (minimal change)
+- Urutan: tidak perlu? lewati → reuse helper repo → stdlib → dependensi terpasang → kode minimal. Jangan tambah dependensi untuk beberapa baris.
+- Tanpa abstraksi, opsi, atau kode "untuk nanti" yang tidak diminta.
+- Edit kecil via Edit; jangan Write ulang file yang ada kecuali >50% berubah.
+- Kontrak API: OpenAPI di `contracts/` adalah sumber kebenaran; jangan baca controller lintas bahasa untuk tahu bentuk payload.
+- Jangan pernah memangkas: validasi di trust boundary, error handling, keamanan, permintaan owner.
+
+### Subagent & skill
+- Subagent hanya untuk eksplorasi luas (>3 pencarian lintas paket). Wajib kembalikan ≤15 baris temuan file:line. Maksimal 2 paralel kecuali diminta.
+- Skill hanya jika owner menyebutnya atau tugas jelas cocok. Jangan muat skill proses/meta untuk edit kecil.
+
+### Balasan
+- Tanpa pembuka, tanpa mengulang tugas, tanpa ringkasan penutup panjang. Jangan echo kode/output yang sudah ada; rujuk path:line.
+- Tutup dengan ≤2 baris: apa yang belum diverifikasi / risiko. Kode, path, perintah, error tetap verbatim.
+
+### State
+- Pertahankan `.claude/state.md` ≤2 KB: tujuan, keputusan, file disentuh, langkah berikut. Perbarui tiap subtugas selesai.
+
+## Gotchas
+- (tambahkan koreksi 1 baris setiap ada kesalahan berulang)
