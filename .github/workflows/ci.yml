@@ -68,8 +68,27 @@ jobs:
     defaults:
       run:
         working-directory: services/security-edge
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: myitaru
+          POSTGRES_USER: myitaru
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U myitaru -d myitaru"
+          --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Skema dari Alembic (ADR-0002)
+        working-directory: services/core-api
+        env:
+          DATABASE_URL: postgresql+psycopg://myitaru:ci-only-not-a-secret@127.0.0.1:5432/myitaru
+        run: uv run alembic upgrade head
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -79,6 +98,8 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked -q
+        env:
+          TEST_DATABASE_URL: postgres://myitaru:ci-only-not-a-secret@127.0.0.1:5432/myitaru
 
   wa-gateway:
     name: PHP (wa-gateway)

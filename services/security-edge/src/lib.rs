@@ -1,137 +1,65 @@
 //! Security edge: auth & sesi, Dynamic RBAC, Clinical Safety Engine, audit trail (ADR-0001).
 
-use std::fmt;
+pub mod auth;
+pub mod config;
+pub mod crypto;
 
+use std::sync::Arc;
+use std::time::Duration;
+
+use axum::extract::State;
+use axum::http::StatusCode;
 use axum::{Json, Router, routing::get};
 use serde_json::{Value, json};
+use sqlx::PgPool;
+use sqlx::postgres::PgPoolOptions;
 
-pub const MIN_SECRET_BYTES: usize = 32;
-const DEFAULT_BIND_ADDR: &str = "127.0.0.1:8100";
+pub use config::{Config, ConfigError, MIN_SECRET_BYTES};
 
-pub struct Config {
-    pub bind_addr: String,
-    session_secret: Vec<u8>,
+#[derive(Clone)]
+pub struct AppState {
+    pub pool: PgPool,
+    session_secret: Arc<[u8]>,
+    session_ttl_hours: i64,
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum ConfigError {
-    MissingSessionSecret,
-    SessionSecretTooShort(usize),
-}
-
-impl fmt::Display for ConfigError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::MissingSessionSecret => write!(f, "SESSION_SECRET belum diisi"),
-            Self::SessionSecretTooShort(n) => {
-                write!(
-                    f,
-                    "SESSION_SECRET {n} byte, minimal {MIN_SECRET_BYTES} byte"
-                )
-            }
+impl AppState {
+    pub fn new(pool: PgPool, config: &Config) -> Self {
+        Self {
+            pool,
+            session_secret: Arc::from(config.session_secret()),
+            session_ttl_hours: config.session_ttl_hours,
         }
     }
 }
 
-impl std::error::Error for ConfigError {}
-
-impl fmt::Debug for Config {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Config")
-            .field("bind_addr", &self.bind_addr)
-            .field("session_secret", &"[REDACTED]")
-            .finish()
-    }
+/// Pool lazy: service tetap hidup bila DB mati, dan /health melaporkannya dengan jujur.
+pub fn lazy_pool(config: &Config) -> Result<PgPool, sqlx::Error> {
+    PgPoolOptions::new()
+        .max_connections(10)
+        .acquire_timeout(Duration::from_secs(3))
+        .connect_lazy(config.database_url())
 }
 
-impl Config {
-    /// Fail-closed: tanpa secret bawaan; secret < 32 byte ditolak.
-    pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
-        let secret = get("SESSION_SECRET")
-            .filter(|s| !s.is_empty())
-            .ok_or(ConfigError::MissingSessionSecret)?;
-        if secret.len() < MIN_SECRET_BYTES {
-            return Err(ConfigError::SessionSecretTooShort(secret.len()));
+pub fn router(state: AppState) -> Router {
+    Router::new()
+        .route("/health", get(health))
+        .merge(auth::routes())
+        .with_state(state)
+}
+
+async fn health(State(state): State<AppState>) -> (StatusCode, Json<Value>) {
+    match sqlx::query("SELECT 1").execute(&state.pool).await {
+        Ok(_) => (
+            StatusCode::OK,
+            Json(json!({ "status": "ok", "checks": { "database": "ok" } })),
+        ),
+        Err(err) => {
+            tracing::warn!(kind = auth::db_error_kind(&err), "database ping gagal");
+            (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({ "status": "degraded", "checks": { "database": "error" } })),
+            )
         }
-        Ok(Self {
-            bind_addr: get("BIND_ADDR")
-                .filter(|s| !s.is_empty())
-                .unwrap_or_else(|| DEFAULT_BIND_ADDR.to_owned()),
-            session_secret: secret.into_bytes(),
-        })
-    }
-
-    pub fn from_env() -> Result<Self, ConfigError> {
-        Self::from_lookup(|k| std::env::var(k).ok())
-    }
-
-    pub fn session_secret(&self) -> &[u8] {
-        &self.session_secret
-    }
-}
-
-pub fn router() -> Router {
-    Router::new().route("/health", get(health))
-}
-
-async fn health() -> Json<Value> {
-    Json(json!({ "status": "ok" }))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use axum::body::Body;
-    use axum::http::{Request, StatusCode};
-    use http_body_util::BodyExt;
-    use tower::ServiceExt;
-
-    fn lookup<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
-        move |k| {
-            pairs
-                .iter()
-                .find(|(n, _)| *n == k)
-                .map(|(_, v)| (*v).to_owned())
-        }
-    }
-
-    #[test]
-    fn missing_secret_fails_closed() {
-        let err = Config::from_lookup(lookup(&[])).unwrap_err();
-        assert_eq!(err, ConfigError::MissingSessionSecret);
-    }
-
-    #[test]
-    fn short_secret_rejected() {
-        let err = Config::from_lookup(lookup(&[("SESSION_SECRET", "pendek")])).unwrap_err();
-        assert_eq!(err, ConfigError::SessionSecretTooShort(6));
-    }
-
-    #[test]
-    fn valid_secret_uses_default_bind() {
-        let secret = "x".repeat(MIN_SECRET_BYTES);
-        let cfg = Config::from_lookup(lookup(&[("SESSION_SECRET", &secret)])).unwrap();
-        assert_eq!(cfg.bind_addr, DEFAULT_BIND_ADDR);
-        assert_eq!(cfg.session_secret().len(), MIN_SECRET_BYTES);
-    }
-
-    #[test]
-    fn debug_redacts_secret() {
-        let secret = "rahasia-".repeat(5);
-        let cfg = Config::from_lookup(lookup(&[("SESSION_SECRET", &secret)])).unwrap();
-        let dbg = format!("{cfg:?}");
-        assert!(!dbg.contains("rahasia"));
-        assert!(dbg.contains("[REDACTED]"));
-    }
-
-    #[tokio::test]
-    async fn health_ok() {
-        let res = router()
-            .oneshot(Request::get("/health").body(Body::empty()).unwrap())
-            .await
-            .unwrap();
-        assert_eq!(res.status(), StatusCode::OK);
-        let body = res.into_body().collect().await.unwrap().to_bytes();
-        assert_eq!(&body[..], br#"{"status":"ok"}"#);
     }
 }
