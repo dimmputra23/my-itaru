@@ -11,6 +11,7 @@ use uuid::Uuid;
 
 use crate::AppState;
 use crate::crypto::{DUMMY_HASH, hash_cookie_value, new_session_token, verify_password};
+use crate::rbac::CurrentUser;
 
 pub const COOKIE_NAME: &str = "myitaru_session";
 pub const MAX_FAILED_LOGINS: i32 = 5;
@@ -34,6 +35,14 @@ pub struct ApiError {
 }
 
 impl ApiError {
+    pub(crate) const fn new(status: StatusCode, code: &'static str, message: &'static str) -> Self {
+        Self {
+            status,
+            code,
+            message,
+        }
+    }
+
     fn invalid_credentials() -> Self {
         // Pesan sama untuk user tidak ada, password salah, nonaktif, atau terkunci.
         Self {
@@ -43,7 +52,7 @@ impl ApiError {
         }
     }
 
-    fn unauthenticated() -> Self {
+    pub(crate) fn unauthenticated() -> Self {
         Self {
             status: StatusCode::UNAUTHORIZED,
             code: "UNAUTHENTICATED",
@@ -51,7 +60,7 @@ impl ApiError {
         }
     }
 
-    fn internal() -> Self {
+    pub(crate) fn internal() -> Self {
         Self {
             status: StatusCode::INTERNAL_SERVER_ERROR,
             code: "INTERNAL_ERROR",
@@ -76,7 +85,7 @@ impl From<sqlx::Error> for ApiError {
     }
 }
 
-pub(crate) fn db_error_kind(err: &sqlx::Error) -> &'static str {
+pub fn db_error_kind(err: &sqlx::Error) -> &'static str {
     match err {
         sqlx::Error::PoolTimedOut => "pool_timed_out",
         sqlx::Error::PoolClosed => "pool_closed",
@@ -104,12 +113,12 @@ pub struct LoginRequest {
     password: String,
 }
 
-#[derive(Serialize, sqlx::FromRow)]
+#[derive(Clone, Serialize, sqlx::FromRow)]
 pub struct StaffProfile {
-    id: Uuid,
-    username: String,
-    full_name: String,
-    role: String,
+    pub id: Uuid,
+    pub username: String,
+    pub full_name: String,
+    pub role: String,
 }
 
 #[derive(sqlx::FromRow)]
@@ -221,11 +230,16 @@ async fn record_failure(state: &AppState, user_id: Uuid) -> Result<(), ApiError>
     Ok(())
 }
 
-async fn me(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-) -> Result<Json<serde_json::Value>, ApiError> {
-    let hash = session_hash(&state, &headers).ok_or_else(ApiError::unauthenticated)?;
+async fn me(user: CurrentUser) -> Json<serde_json::Value> {
+    Json(json!({ "user": user.profile, "permissions": user.permissions }))
+}
+
+/// Profil staf dari cookie sesi yang masih aktif; memperbarui `last_seen_at`.
+pub(crate) async fn authenticate(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<StaffProfile, ApiError> {
+    let hash = session_hash(state, headers).ok_or_else(ApiError::unauthenticated)?;
     let profile: Option<StaffProfile> = sqlx::query_as(
         "UPDATE active_sessions s SET last_seen_at = now() \
          FROM staff_users u JOIN roles r ON r.id = u.role_id \
@@ -236,9 +250,7 @@ async fn me(
     .bind(&hash[..])
     .fetch_optional(&state.pool)
     .await?;
-    profile
-        .map(|p| Json(json!({ "user": p })))
-        .ok_or_else(ApiError::unauthenticated)
+    profile.ok_or_else(ApiError::unauthenticated)
 }
 
 async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Result<Response, ApiError> {
