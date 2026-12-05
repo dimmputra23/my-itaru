@@ -10,4 +10,6 @@
 - wa-gateway selesai: Laravel 13 API-only, /up + /api/v1/status, 3 test, pint bersih.
 - Postgres: infra/docker-compose.dev.yml (16-alpine, 127.0.0.1:5432, password wajib dari .env) + .env.example root; diuji: healthy, alembic upgrade head OK, lalu down -v.
 - CI: .github/workflows/ci.yml (turbo, core-api + Postgres service + alembic, cargo fmt/clippy/test, pint + artisan test, gitleaks). actionlint + gitleaks lokal bersih. packageManager pnpm@12.26.0 + pnpm-lock.yaml.
-- Berikut: commit + PR Fase 0 bagian 2; lalu Fase 1 (lihat docs/legacy-gap-analysis.md).
+- PR #1 dan #2 sudah merge. Branch feat/health-db-check: /health core-api ping DB nyata (503 bila tidak siap), 5 test.
+- Sisa Fase 0 di sisi owner: staging via Cloudflare Tunnel, rotasi token lama (Fonnte, Xendit, aksita).
+- Berikut: Fase 1 mulai 1a skema identitas+audit (Alembic).
