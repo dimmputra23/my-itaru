@@ -14,6 +14,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::AppState;
+use crate::audit::{self, Actor, Entry, Outcome};
 use crate::auth::{ApiError, StaffProfile, authenticate};
 
 pub const MANAGE_OVERRIDES: &str = "rbac.override.manage";
@@ -197,6 +198,7 @@ async fn put_override(
         ));
     }
 
+    let mut tx = state.pool.begin().await?;
     sqlx::query(
         "INSERT INTO user_permission_overrides (user_id, permission, effect, reason, granted_by, expires_at) \
          VALUES ($1, $2, $3, $4, $5, $6) \
@@ -210,8 +212,27 @@ async fn put_override(
     .bind(reason)
     .bind(actor.profile.id)
     .bind(req.expires_at)
-    .execute(&state.pool)
+    .execute(&mut *tx)
     .await?;
+    let target_str = target.to_string();
+    audit::record(
+        &mut *tx,
+        Entry {
+            actor: Actor::Staff(Some(actor.profile.id)),
+            session_id: Some(actor.profile.session_id),
+            action: "rbac.override.set",
+            resource: Some(("staff_user", &target_str)),
+            outcome: Outcome::Success,
+            // Alasan (teks bebas) tetap di tabel override, tidak disalin ke audit.
+            details: json!({
+                "permission": permission,
+                "effect": req.effect.as_str(),
+                "expires_at": req.expires_at,
+            }),
+        },
+    )
+    .await?;
+    tx.commit().await?;
     Ok(StatusCode::NO_CONTENT.into_response())
 }
 
@@ -221,10 +242,29 @@ async fn delete_override(
     Path((target, permission)): Path<(Uuid, String)>,
 ) -> Result<Response, ApiError> {
     ensure_target(&state, &actor, target).await?;
-    sqlx::query("DELETE FROM user_permission_overrides WHERE user_id = $1 AND permission = $2")
-        .bind(target)
-        .bind(&permission)
-        .execute(&state.pool)
+    let mut tx = state.pool.begin().await?;
+    let deleted =
+        sqlx::query("DELETE FROM user_permission_overrides WHERE user_id = $1 AND permission = $2")
+            .bind(target)
+            .bind(&permission)
+            .execute(&mut *tx)
+            .await?
+            .rows_affected();
+    if deleted > 0 {
+        let target_str = target.to_string();
+        audit::record(
+            &mut *tx,
+            Entry {
+                actor: Actor::Staff(Some(actor.profile.id)),
+                session_id: Some(actor.profile.session_id),
+                action: "rbac.override.delete",
+                resource: Some(("staff_user", &target_str)),
+                outcome: Outcome::Success,
+                details: json!({ "permission": permission }),
+            },
+        )
         .await?;
+    }
+    tx.commit().await?;
     Ok(StatusCode::NO_CONTENT.into_response())
 }

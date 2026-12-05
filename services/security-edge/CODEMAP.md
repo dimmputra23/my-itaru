@@ -5,7 +5,9 @@
 - `src/auth.rs` — `routes()`: `POST /auth/login`, `GET /auth/me` (profil + `permissions`), `POST /auth/logout`; `ApiError` (`{"error":{code,message}}`), `COOKIE_NAME`, `MAX_FAILED_LOGINS`, `LOCK_MINUTES`.
 - `src/rbac.rs` — `CurrentUser` (extractor, `require()`), `effective_permissions`, `routes()`: `GET /admin/users/{id}/overrides`, `PUT|DELETE /admin/users/{id}/overrides/{permission}`; `MANAGE_OVERRIDES`.
 - `src/bootstrap.rs` — `create_first_admin` (hanya bila staf kosong, kunci tabel), `BootstrapError`, `MIN_PASSWORD_CHARS`.
+- `src/audit.rs` — `record(exec, Entry)`, `verify(exec)` → `VerifyReport`, `routes()`: `GET /admin/audit/verify` (`audit.read`).
 - `src/lib.rs` — `AppState`, `lazy_pool`, `router()`, `GET /health` (ping DB nyata).
-- `src/main.rs` — tracing, serve, subcommand `create-admin`; error dicetak via Display.
+- `src/main.rs` — tracing, serve, subcommand `create-admin`, `verify-audit [file-jangkar]`; error dicetak via Display.
 - `tests/auth_flow.rs` — login/me/logout, anti-enumerasi, lockout, cookie palsu, user nonaktif (Postgres nyata).
 - `tests/rbac.rs` — izin tiap 14 peran, allow/deny/delete override, override kedaluwarsa, validasi request, bootstrap.
+- `tests/audit.rs` — event login/logout/override tercatat tanpa rahasia, verify butuh `audit.read`, manipulasi terdeteksi (di transaksi rollback).

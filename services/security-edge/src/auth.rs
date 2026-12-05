@@ -10,6 +10,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::AppState;
+use crate::audit::{self, Actor, Entry, Outcome};
 use crate::crypto::{DUMMY_HASH, hash_cookie_value, new_session_token, verify_password};
 use crate::rbac::CurrentUser;
 
@@ -115,6 +116,8 @@ pub struct LoginRequest {
 
 #[derive(Clone, Serialize, sqlx::FromRow)]
 pub struct StaffProfile {
+    #[serde(skip_serializing)]
+    pub session_id: Uuid,
     pub id: Uuid,
     pub username: String,
     pub full_name: String,
@@ -158,14 +161,19 @@ async fn login(
         .map_err(|_| ApiError::internal())?;
 
     let Some(user) = row else {
+        // Username yang dicoba tidak disimpan: bisa berisi salah ketik kata sandi.
+        audit_login_denied(&state, None, "unknown_user").await?;
         return Err(ApiError::invalid_credentials());
     };
     let locked = user.locked_until.is_some_and(|t| t > Utc::now());
     if !user.is_active || locked {
+        let reason = if user.is_active { "locked" } else { "inactive" };
+        audit_login_denied(&state, Some(user.id), reason).await?;
         return Err(ApiError::invalid_credentials());
     }
     if !password_ok {
         record_failure(&state, user.id).await?;
+        audit_login_denied(&state, Some(user.id), "bad_password").await?;
         return Err(ApiError::invalid_credentials());
     }
 
@@ -183,19 +191,32 @@ async fn login(
     .bind(user.id)
     .execute(&mut *tx)
     .await?;
-    sqlx::query(
+    let session_id: Uuid = sqlx::query_scalar(
         "INSERT INTO active_sessions (user_id, token_hash, expires_at, user_agent) \
-         VALUES ($1, $2, now() + make_interval(hours => $3), $4)",
+         VALUES ($1, $2, now() + make_interval(hours => $3), $4) RETURNING id",
     )
     .bind(user.id)
     .bind(&token.hash[..])
     .bind(i32::try_from(state.session_ttl_hours).map_err(|_| ApiError::internal())?)
     .bind(user_agent)
-    .execute(&mut *tx)
+    .fetch_one(&mut *tx)
+    .await?;
+    audit::record(
+        &mut *tx,
+        Entry {
+            actor: Actor::Staff(Some(user.id)),
+            session_id: Some(session_id),
+            action: "auth.login.success",
+            resource: None,
+            outcome: Outcome::Success,
+            details: json!({}),
+        },
+    )
     .await?;
     tx.commit().await?;
 
     let profile = StaffProfile {
+        session_id,
         id: user.id,
         username: user.username,
         full_name: user.full_name,
@@ -207,6 +228,26 @@ async fn login(
         Json(json!({ "user": profile })),
     )
         .into_response())
+}
+
+async fn audit_login_denied(
+    state: &AppState,
+    user_id: Option<Uuid>,
+    reason: &'static str,
+) -> Result<(), ApiError> {
+    audit::record(
+        &state.pool,
+        Entry {
+            actor: Actor::Staff(user_id),
+            session_id: None,
+            action: "auth.login.failure",
+            resource: None,
+            outcome: Outcome::Denied,
+            details: json!({ "reason": reason }),
+        },
+    )
+    .await?;
+    Ok(())
 }
 
 /// Gagal ke-5 mengunci akun 15 menit. Kunci yang sudah lewat mereset hitungan.
@@ -245,7 +286,7 @@ pub(crate) async fn authenticate(
          FROM staff_users u JOIN roles r ON r.id = u.role_id \
          WHERE s.user_id = u.id AND s.token_hash = $1 AND s.revoked_at IS NULL \
            AND s.expires_at > now() AND u.is_active \
-         RETURNING u.id, u.username, u.full_name, r.code AS role",
+         RETURNING s.id AS session_id, u.id, u.username, u.full_name, r.code AS role",
     )
     .bind(&hash[..])
     .fetch_optional(&state.pool)
@@ -255,13 +296,29 @@ pub(crate) async fn authenticate(
 
 async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Result<Response, ApiError> {
     if let Some(hash) = session_hash(&state, &headers) {
-        sqlx::query(
+        let mut tx = state.pool.begin().await?;
+        let revoked: Option<(Uuid, Uuid)> = sqlx::query_as(
             "UPDATE active_sessions SET revoked_at = now() \
-             WHERE token_hash = $1 AND revoked_at IS NULL",
+             WHERE token_hash = $1 AND revoked_at IS NULL RETURNING id, user_id",
         )
         .bind(&hash[..])
-        .execute(&state.pool)
+        .fetch_optional(&mut *tx)
         .await?;
+        if let Some((session_id, user_id)) = revoked {
+            audit::record(
+                &mut *tx,
+                Entry {
+                    actor: Actor::Staff(Some(user_id)),
+                    session_id: Some(session_id),
+                    action: "auth.logout",
+                    resource: None,
+                    outcome: Outcome::Success,
+                    details: json!({}),
+                },
+            )
+            .await?;
+        }
+        tx.commit().await?;
     }
     Ok((
         StatusCode::NO_CONTENT,
