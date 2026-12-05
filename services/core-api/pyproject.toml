@@ -36,6 +36,8 @@ select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+# Migrasi hasil autogenerate; direview manual, panjang baris tidak dipaksa.
+"migrations/versions/**" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

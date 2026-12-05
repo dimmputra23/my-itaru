@@ -9,8 +9,24 @@ def client_with(**env: str) -> TestClient:
     return TestClient(app)
 
 
-def test_health() -> None:
-    assert client_with().get("/health").json() == {"status": "ok"}
+def test_health_unconfigured_db_is_503() -> None:
+    res = client_with().get("/health")
+    assert res.status_code == 503
+    assert res.json() == {"status": "degraded", "checks": {"database": "unconfigured"}}
+
+
+def test_health_ok_with_reachable_db() -> None:
+    res = client_with(database_url="sqlite://").get("/health")
+    assert res.status_code == 200
+    assert res.json() == {"status": "ok", "checks": {"database": "ok"}}
+
+
+def test_health_unreachable_db_is_503_without_leaking_url() -> None:
+    url = "postgresql+psycopg://u:rahasia-db@127.0.0.1:1/x"
+    res = client_with(database_url=url).get("/health")
+    assert res.status_code == 503
+    assert res.json()["checks"]["database"] == "error"
+    assert "rahasia-db" not in res.text
 
 
 def test_integrations_unconfigured_by_default() -> None:
