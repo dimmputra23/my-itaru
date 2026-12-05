@@ -6,4 +6,5 @@
 - PR #3 (feat/health-db-check): /health ping DB nyata. Belum merge.
 - Fase 1a (branch feat/identity-schema, dibuat dari feat/health-db-check): model + migrasi domain 01 (roles, role_permissions, staff_users, user_permission_overrides, active_sessions); 11 test (6 constraint di Postgres via TEST_DATABASE_URL); upgrade/downgrade/check bersih; CI diperbarui. Belum commit.
 - Toolchain: refresh PATH di PowerShell tiap perintah; deny rule memblokir baca lockfile (pakai git status).
-- Berikut: ADR 0010-a tabel audit (hash-chain) → 1b auth security-edge (Argon2id, SQLx, cookie) → 1c RBAC → 1d audit → 1e QR signing → 1f seed → 1g domain lain → 1h OpenAPI+client TS.
+- PR #4 (Fase 1a) terbuka. ADR 0010-a audit Diterima (jangkar backup off-site terenkripsi; masa simpan ditunda sampai Fase 10).
+- Berikut: 1b auth security-edge (Argon2id, SQLx, cookie) → 1c RBAC → 1d audit → 1e QR signing → 1f seed → 1g domain lain → 1h OpenAPI+client TS.
