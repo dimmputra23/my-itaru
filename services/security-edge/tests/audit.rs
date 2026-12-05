@@ -22,11 +22,14 @@ async fn setup() -> Option<(Router, PgPool)> {
     let cfg = Config::from_lookup(|k| match k {
         "SESSION_SECRET" => Some(secret.clone()),
         "DATABASE_URL" => Some(url.clone()),
+        "QR_SIGNING_KEY" => Some("BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=".into()),
+        "QR_SIGNING_KEY_ID" => Some("uji".into()),
+        "FACILITY_NAME" => Some("RS Uji".into()),
         _ => None,
     })
     .unwrap();
     let pool = PgPool::connect(cfg.database_url()).await.unwrap();
-    Some((router(AppState::new(pool.clone(), &cfg)), pool))
+    Some((router(AppState::new(pool.clone(), &cfg).unwrap()), pool))
 }
 
 async fn create(pool: &PgPool, role: &str) -> (Uuid, String) {

@@ -72,7 +72,7 @@ async fn connect(config: &Config) -> Result<sqlx::PgPool, String> {
 }
 
 async fn serve(config: Config) -> Result<(), Box<dyn std::error::Error>> {
-    let state = AppState::new(lazy_pool(&config)?, &config);
+    let state = AppState::new(lazy_pool(&config)?, &config)?;
     let listener = tokio::net::TcpListener::bind(&config.bind_addr).await?;
     tracing::info!(addr = %config.bind_addr, "security-edge listening");
     axum::serve(listener, router(state))

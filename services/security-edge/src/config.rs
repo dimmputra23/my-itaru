@@ -1,5 +1,8 @@
 use std::fmt;
 
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+
 pub const MIN_SECRET_BYTES: usize = 32;
 pub const DEFAULT_BIND_ADDR: &str = "127.0.0.1:8100";
 pub const DEFAULT_SESSION_TTL_HOURS: i64 = 12;
@@ -9,6 +12,36 @@ pub struct Config {
     pub session_ttl_hours: i64,
     database_url: String,
     session_secret: Vec<u8>,
+    /// Kunci tanda tangan QR (ADR-0010-b).
+    pub qr: QrConfig,
+}
+
+pub struct QrConfig {
+    pub key_id: String,
+    pub facility_name: String,
+    seed: [u8; 32],
+    /// Kunci publik lama (key_id, kunci) agar dokumen lama tetap terverifikasi setelah rotasi.
+    pub previous_public_keys: Vec<(String, [u8; 32])>,
+}
+
+impl QrConfig {
+    pub fn seed(&self) -> &[u8; 32] {
+        &self.seed
+    }
+
+    #[cfg(test)]
+    pub(crate) fn for_test(
+        key_id: &str,
+        seed: [u8; 32],
+        previous_public_keys: Vec<(String, [u8; 32])>,
+    ) -> Self {
+        Self {
+            key_id: key_id.to_owned(),
+            facility_name: "RS Uji".to_owned(),
+            seed,
+            previous_public_keys,
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -17,6 +50,11 @@ pub enum ConfigError {
     SessionSecretTooShort(usize),
     MissingDatabaseUrl,
     InvalidSessionTtl,
+    MissingQrSigningKey,
+    InvalidQrSigningKey,
+    InvalidQrKeyId,
+    MissingFacilityName,
+    InvalidQrPreviousKeys,
 }
 
 impl fmt::Display for ConfigError {
@@ -31,6 +69,16 @@ impl fmt::Display for ConfigError {
             }
             Self::MissingDatabaseUrl => write!(f, "DATABASE_URL belum diisi"),
             Self::InvalidSessionTtl => write!(f, "SESSION_TTL_HOURS harus bilangan 1..=24"),
+            Self::MissingQrSigningKey => write!(f, "QR_SIGNING_KEY belum diisi"),
+            Self::InvalidQrSigningKey => {
+                write!(f, "QR_SIGNING_KEY harus base64 dari seed 32 byte")
+            }
+            Self::InvalidQrKeyId => write!(f, "QR_SIGNING_KEY_ID wajib, pola [a-z0-9_-]{{1,32}}"),
+            Self::MissingFacilityName => write!(f, "FACILITY_NAME belum diisi"),
+            Self::InvalidQrPreviousKeys => write!(
+                f,
+                "QR_PREVIOUS_PUBLIC_KEYS harus berbentuk id:base64[,id:base64]"
+            ),
         }
     }
 }
@@ -44,6 +92,8 @@ impl fmt::Debug for Config {
             .field("session_ttl_hours", &self.session_ttl_hours)
             .field("database_url", &"[REDACTED]")
             .field("session_secret", &"[REDACTED]")
+            .field("qr_key_id", &self.qr.key_id)
+            .field("qr_signing_key", &"[REDACTED]")
             .finish()
     }
 }
@@ -67,11 +117,39 @@ impl Config {
                 .ok_or(ConfigError::InvalidSessionTtl)?,
         };
 
+        let seed = non_empty("QR_SIGNING_KEY").ok_or(ConfigError::MissingQrSigningKey)?;
+        let seed = decode_key(&seed).ok_or(ConfigError::InvalidQrSigningKey)?;
+        let key_id = non_empty("QR_SIGNING_KEY_ID")
+            .filter(|k| valid_key_id(k))
+            .ok_or(ConfigError::InvalidQrKeyId)?;
+        let facility_name = non_empty("FACILITY_NAME")
+            .map(|s| s.trim().to_owned())
+            .filter(|s| !s.is_empty())
+            .ok_or(ConfigError::MissingFacilityName)?;
+        let previous_public_keys = match non_empty("QR_PREVIOUS_PUBLIC_KEYS") {
+            None => Vec::new(),
+            Some(v) => v
+                .split(',')
+                .map(|pair| {
+                    let (id, key) = pair.trim().split_once(':')?;
+                    (valid_key_id(id) && id != key_id).then_some(())?;
+                    Some((id.to_owned(), decode_key(key)?))
+                })
+                .collect::<Option<Vec<_>>>()
+                .ok_or(ConfigError::InvalidQrPreviousKeys)?,
+        };
+
         Ok(Self {
             bind_addr: non_empty("BIND_ADDR").unwrap_or_else(|| DEFAULT_BIND_ADDR.to_owned()),
             session_ttl_hours,
             database_url,
             session_secret: secret.into_bytes(),
+            qr: QrConfig {
+                key_id,
+                facility_name,
+                seed,
+                previous_public_keys,
+            },
         })
     }
 
@@ -86,6 +164,16 @@ impl Config {
     pub fn session_secret(&self) -> &[u8] {
         &self.session_secret
     }
+}
+
+fn decode_key(b64: &str) -> Option<[u8; 32]> {
+    STANDARD.decode(b64.trim()).ok()?.try_into().ok()
+}
+
+fn valid_key_id(k: &str) -> bool {
+    (1..=32).contains(&k.len())
+        && k.bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
 }
 
 #[cfg(test)]
@@ -103,6 +191,17 @@ mod tests {
     use super::*;
 
     const DB: (&str, &str) = ("DATABASE_URL", "postgresql://u:rahasia-db@h/db");
+    // base64 dari 32 byte 0x07.
+    const SEED: &str = "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
+    const QR: [(&str, &str); 3] = [
+        ("QR_SIGNING_KEY", SEED),
+        ("QR_SIGNING_KEY_ID", "k1"),
+        ("FACILITY_NAME", "RS Uji"),
+    ];
+
+    fn with_qr<'a>(base: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
+        base.iter().copied().chain(QR).collect()
+    }
 
     fn secret() -> String {
         "x".repeat(MIN_SECRET_BYTES)
@@ -144,7 +243,7 @@ mod tests {
     #[test]
     fn valid_config_uses_defaults() {
         let s = secret();
-        let cfg = Config::from_lookup(lookup(&[("SESSION_SECRET", &s), DB])).unwrap();
+        let cfg = Config::from_lookup(lookup(&with_qr(&[("SESSION_SECRET", &s), DB]))).unwrap();
         assert_eq!(cfg.bind_addr, DEFAULT_BIND_ADDR);
         assert_eq!(cfg.session_ttl_hours, DEFAULT_SESSION_TTL_HOURS);
     }
@@ -152,9 +251,62 @@ mod tests {
     #[test]
     fn debug_redacts_secrets() {
         let s = "rahasia-".repeat(5);
-        let cfg = Config::from_lookup(lookup(&[("SESSION_SECRET", &s), DB])).unwrap();
+        let cfg = Config::from_lookup(lookup(&with_qr(&[("SESSION_SECRET", &s), DB]))).unwrap();
         let dbg = format!("{cfg:?}");
         assert!(!dbg.contains("rahasia"));
         assert!(dbg.contains("[REDACTED]"));
+        assert!(!dbg.contains(SEED));
+    }
+
+    fn qr_err(extra: &[(&str, &str)], drop: &str) -> ConfigError {
+        let s = secret();
+        let mut pairs: Vec<_> = with_qr(&[("SESSION_SECRET", s.as_str()), DB])
+            .into_iter()
+            .filter(|(k, _)| *k != drop)
+            .collect();
+        pairs.extend_from_slice(extra);
+        // Nilai terakhir menang untuk kunci ganda.
+        let get = |k: &str| {
+            pairs
+                .iter()
+                .rev()
+                .find(|(n, _)| *n == k)
+                .map(|(_, v)| (*v).to_owned())
+        };
+        Config::from_lookup(get).unwrap_err()
+    }
+
+    #[test]
+    fn qr_settings_fail_closed() {
+        assert_eq!(
+            qr_err(&[], "QR_SIGNING_KEY"),
+            ConfigError::MissingQrSigningKey
+        );
+        assert_eq!(
+            qr_err(&[("QR_SIGNING_KEY", "cGVuZGVr")], ""),
+            ConfigError::InvalidQrSigningKey
+        );
+        assert_eq!(
+            qr_err(&[], "QR_SIGNING_KEY_ID"),
+            ConfigError::InvalidQrKeyId
+        );
+        assert_eq!(
+            qr_err(&[("QR_SIGNING_KEY_ID", "K 1")], ""),
+            ConfigError::InvalidQrKeyId
+        );
+        assert_eq!(
+            qr_err(&[("FACILITY_NAME", "  ")], ""),
+            ConfigError::MissingFacilityName
+        );
+        assert_eq!(
+            qr_err(&[("QR_PREVIOUS_PUBLIC_KEYS", "k0:salah")], ""),
+            ConfigError::InvalidQrPreviousKeys
+        );
+        // key_id lama tidak boleh sama dengan yang aktif.
+        let dup = format!("k1:{SEED}");
+        assert_eq!(
+            qr_err(&[("QR_PREVIOUS_PUBLIC_KEYS", dup.as_str())], ""),
+            ConfigError::InvalidQrPreviousKeys
+        );
     }
 }
