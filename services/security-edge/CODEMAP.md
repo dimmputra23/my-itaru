@@ -1,13 +1,15 @@
 # CODEMAP security-edge
 
-- `src/config.rs` — `Config` (`from_env`, `from_lookup`, `database_url()`, `session_secret()`, `session_ttl_hours`), `ConfigError`.
+- `src/config.rs` — `Config` (`from_env`, `from_lookup`, `database_url()`, `session_secret()`, `session_ttl_hours`, `qr: QrConfig`), `ConfigError`.
 - `src/crypto.rs` — `hash_password`, `verify_password`, `DUMMY_HASH`, `new_session_token`, `hash_cookie_value`.
 - `src/auth.rs` — `routes()`: `POST /auth/login`, `GET /auth/me` (profil + `permissions`), `POST /auth/logout`; `ApiError` (`{"error":{code,message}}`), `COOKIE_NAME`, `MAX_FAILED_LOGINS`, `LOCK_MINUTES`.
 - `src/rbac.rs` — `CurrentUser` (extractor, `require()`), `effective_permissions`, `routes()`: `GET /admin/users/{id}/overrides`, `PUT|DELETE /admin/users/{id}/overrides/{permission}`; `MANAGE_OVERRIDES`.
 - `src/bootstrap.rs` — `create_first_admin` (hanya bila staf kosong, kunci tabel), `BootstrapError`, `MIN_PASSWORD_CHARS`.
 - `src/audit.rs` — `record(exec, Entry)`, `verify(exec)` → `VerifyReport`, `routes()`: `GET /admin/audit/verify` (`audit.read`).
+- `src/documents.rs` — `DocSigner` (Ed25519, `token()`, `verify()`), `parse_token`, `routes()`: `POST /documents` (`document.issue`), `POST /documents/{id}/revoke` (`document.revoke`), publik `GET /v/{token}`.
 - `src/lib.rs` — `AppState`, `lazy_pool`, `router()`, `GET /health` (ping DB nyata).
 - `src/main.rs` — tracing, serve, subcommand `create-admin`, `verify-audit [file-jangkar]`; error dicetak via Display.
 - `tests/auth_flow.rs` — login/me/logout, anti-enumerasi, lockout, cookie palsu, user nonaktif (Postgres nyata).
 - `tests/rbac.rs` — izin tiap 14 peran, allow/deny/delete override, override kedaluwarsa, validasi request, bootstrap.
 - `tests/audit.rs` — event login/logout/override tercatat tanpa rahasia, verify butuh `audit.read`, manipulasi terdeteksi (di transaksi rollback).
+- `tests/documents.rs` — terbit/verifikasi/cabut, field publik minimal, token diubah/kunci lain/acak → invalid, izin + validasi input.

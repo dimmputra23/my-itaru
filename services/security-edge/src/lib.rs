@@ -5,6 +5,7 @@ pub mod auth;
 pub mod bootstrap;
 pub mod config;
 pub mod crypto;
+pub mod documents;
 pub mod rbac;
 
 use std::sync::Arc;
@@ -24,15 +25,18 @@ pub struct AppState {
     pub pool: PgPool,
     session_secret: Arc<[u8]>,
     session_ttl_hours: i64,
+    signer: Arc<documents::DocSigner>,
 }
 
 impl AppState {
-    pub fn new(pool: PgPool, config: &Config) -> Self {
-        Self {
+    /// Gagal bila kunci publik lama di konfigurasi tidak valid (fail-closed saat start).
+    pub fn new(pool: PgPool, config: &Config) -> Result<Self, &'static str> {
+        Ok(Self {
             pool,
             session_secret: Arc::from(config.session_secret()),
             session_ttl_hours: config.session_ttl_hours,
-        }
+            signer: Arc::new(documents::DocSigner::new(&config.qr)?),
+        })
     }
 }
 
@@ -50,6 +54,7 @@ pub fn router(state: AppState) -> Router {
         .merge(auth::routes())
         .merge(rbac::routes())
         .merge(audit::routes())
+        .merge(documents::routes())
         .with_state(state)
 }
 
