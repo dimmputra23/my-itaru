@@ -9,11 +9,16 @@ from core_api.models.identity import (
     StaffUser,
     UserPermissionOverride,
 )
+from core_api.models.masterdata import Clinic, Icd9cmCode, Icd10Code, Region
 
 __all__ = [
     "ActiveSession",
     "AuditEvent",
+    "Clinic",
     "DocumentRegistry",
+    "Icd9cmCode",
+    "Icd10Code",
+    "Region",
     "Role",
     "RolePermission",
     "StaffUser",

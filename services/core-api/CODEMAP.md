@@ -8,10 +8,14 @@
 - `migrations/versions/b057d05727c8_*` — `audit_events`, sequence, `audit_event_hash()`, trigger rantai + blokir UPDATE/DELETE/TRUNCATE, `audit_verify()`.
 - `src/core_api/models/documents.py` — `DocumentRegistry` (ADR-0010-b; tanpa PHI, pencabutan wajib lengkap).
 - `migrations/versions/c3d9e1f27a40_*` — `document_registry` + izin `document.issue` / `document.revoke`.
+- `src/core_api/models/masterdata.py` — `Icd10Code`, `Icd9cmCode`, `Region` (level/induk dari kode Kemendagri), `Clinic`; pola regex kode diekspor.
+- `migrations/versions/3fa43d79cac5_*` — tabel master ICD-10, ICD-9-CM, wilayah, poli (ADR-0010-c).
+- `src/core_api/masterdata.py` — CLI `python -m core_api.masterdata import KIND FILE.csv [--source-version V]`; `parse_rows`, `import_rows` (upsert, nonaktifkan yang hilang, audit `masterdata.import`).
 - `migrations/versions/4ac394675d6b_*` — seed 14 peran (PRD §5 + ADR-0008) dan izin bawaan; tanpa akun.
 - `src/core_api/db.py` — `Base` (naming convention), `get_engine(url)`, `ping(url)` → ok/unconfigured/error.
 - `migrations/env.py` — Alembic, URL dari `DATABASE_URL`, fail-closed bila kosong.
 - `tests/test_identity_schema.py` — constraint domain 01 di Postgres nyata (skip tanpa `TEST_DATABASE_URL`).
 - `tests/test_audit_chain.py` — trigger mengisi rantai, mutasi diblokir, manipulasi oleh pemilik tabel terdeteksi.
 - `tests/test_document_registry.py` — unik per jenis, check constraint, pencabutan lengkap, seed izin.
+- `tests/test_masterdata.py` — parsing CSV, CLI menolak file salah tanpa bocor isi, upsert/nonaktif, induk wilayah, id poli tetap.
 - `tests/conftest.py` — isolasi env developer; `tests/test_app.py` — health, status integrasi, tidak bocor rahasia.

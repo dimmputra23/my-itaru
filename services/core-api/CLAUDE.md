@@ -6,3 +6,4 @@
 - Cek: `uv run pytest -q --tb=short -x`, `uv run ruff check --output-format concise .`, `uv run ruff format --check .`.
 - Gotcha: `opentelemetry-api<1.46` di-constraint (fastapi 0.165 tidak kompatibel dengan 1.46).
 - Test constraint DB butuh `TEST_DATABASE_URL` (Postgres yang sudah `alembic upgrade head`); tanpa itu di-skip. CI menjalankannya.
+- Master data (ADR-0010-c): ICD/wilayah/poli tidak di-commit. Isi lewat `python -m core_api.masterdata import ...`; jangan tambah CSV data ke repo atau seed poli bawaan.
