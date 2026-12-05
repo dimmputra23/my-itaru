@@ -1,7 +1,9 @@
 {
   "name": "myitaru",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
@@ -11,5 +13,6 @@
   "devDependencies": {
     "turbo": "^2",
     "typescript": "^5"
-  }
+  },
+  "packageManager": "pnpm@12.26.0"
 }
