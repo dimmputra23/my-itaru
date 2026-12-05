@@ -96,6 +96,9 @@ jobs:
   gitleaks:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read  # gitleaks-action membaca daftar commit PR
     steps:
       - uses: actions/checkout@v4
         with:
