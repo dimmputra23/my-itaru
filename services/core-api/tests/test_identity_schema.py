@@ -4,6 +4,7 @@ Butuh TEST_DATABASE_URL yang sudah `alembic upgrade head`.
 """
 
 import os
+import uuid
 from collections.abc import Iterator
 
 import pytest
@@ -27,7 +28,9 @@ def conn() -> Iterator[Connection]:
     engine.dispose()
 
 
-def _role(conn: Connection, code: str = "dokter") -> str:
+def _role(conn: Connection) -> str:
+    # Kode unik agar tidak bentrok dengan peran hasil seed.
+    code = f"uji_{uuid.uuid4().hex[:12]}"
     return conn.execute(
         text("INSERT INTO roles (code, name) VALUES (:c, :c) RETURNING id"), {"c": code}
     ).scalar_one()
@@ -103,3 +106,52 @@ def test_role_in_use_cannot_be_deleted(conn: Connection) -> None:
     role = _role(conn)
     _user(conn, role)
     _expect_violation(conn, "DELETE FROM roles WHERE id = :r", {"r": role})
+
+
+SEEDED_ROLES = {
+    "super_admin",
+    "dokter",
+    "perawat_bidan",
+    "apoteker",
+    "analis_penunjang",
+    "pendaftaran_rm",
+    "kasir",
+    "validator_sppk",
+    "validator_sprad",
+    "kepala_unit",
+    "gizi",
+    "rehab",
+    "cssd",
+    "direksi",
+}
+
+
+def test_seed_has_all_roles_each_with_permissions(conn: Connection) -> None:
+    rows = conn.execute(
+        text(
+            "SELECT r.code, count(rp.permission) FROM roles r "
+            "LEFT JOIN role_permissions rp ON rp.role_id = r.id "
+            "WHERE r.code = ANY(:codes) GROUP BY r.code"
+        ),
+        {"codes": list(SEEDED_ROLES)},
+    ).all()
+    assert {code for code, _ in rows} == SEEDED_ROLES
+    assert all(n > 0 for _, n in rows)
+
+
+def test_only_super_admin_manages_overrides(conn: Connection) -> None:
+    holders = (
+        conn.execute(
+            text(
+                "SELECT r.code FROM role_permissions rp JOIN roles r ON r.id = rp.role_id "
+                "WHERE rp.permission = 'rbac.override.manage'"
+            )
+        )
+        .scalars()
+        .all()
+    )
+    assert holders == ["super_admin"]
+
+
+def test_seed_creates_no_accounts(conn: Connection) -> None:
+    assert conn.execute(text("SELECT count(*) FROM staff_users")).scalar_one() == 0

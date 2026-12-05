@@ -1,8 +1,10 @@
 //! Security edge: auth & sesi, Dynamic RBAC, Clinical Safety Engine, audit trail (ADR-0001).
 
 pub mod auth;
+pub mod bootstrap;
 pub mod config;
 pub mod crypto;
+pub mod rbac;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -45,6 +47,7 @@ pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/health", get(health))
         .merge(auth::routes())
+        .merge(rbac::routes())
         .with_state(state)
 }
 
