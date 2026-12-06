@@ -30,6 +30,60 @@
         ],
         "type": "object"
       },
+      "ClinicView": {
+        "properties": {
+          "bpjs_poli_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bpjs Poli Code"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "bpjs_poli_code"
+        ],
+        "title": "ClinicView",
+        "type": "object"
+      },
+      "CodeView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "display": {
+            "title": "Display",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "display"
+        ],
+        "title": "CodeView",
+        "type": "object"
+      },
       "CpptCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1096,6 +1150,44 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/clinics": {
+      "get": {
+        "operationId": "list_clinics_api_v1_clinics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ClinicView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Clinics Api V1 Clinics Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Clinics",
+        "tags": [
+          "masterdata"
+        ]
+      }
+    },
     "/api/v1/cppt/{entry_id}/addenda": {
       "post": {
         "operationId": "add_cppt_addendum_api_v1_cppt__entry_id__addenda_post",
@@ -2113,6 +2205,108 @@
         "summary": "Change Status",
         "tags": [
           "encounters"
+        ]
+      }
+    },
+    "/api/v1/icd10": {
+      "get": {
+        "operationId": "search_icd10_api_v1_icd10_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/CodeView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Search Icd10 Api V1 Icd10 Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Search Icd10",
+        "tags": [
+          "masterdata"
+        ]
+      }
+    },
+    "/api/v1/icd9cm": {
+      "get": {
+        "operationId": "search_icd9cm_api_v1_icd9cm_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/CodeView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Search Icd9Cm Api V1 Icd9Cm Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Search Icd9Cm",
+        "tags": [
+          "masterdata"
         ]
       }
     },

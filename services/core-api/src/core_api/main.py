@@ -4,7 +4,15 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from core_api import clinical_notes, cppt, dossiers, encounters, patients, procedures
+from core_api import (
+    clinical_notes,
+    cppt,
+    dossiers,
+    encounters,
+    masterdata_api,
+    patients,
+    procedures,
+)
 from core_api.config import Settings, get_settings
 from core_api.db import ping
 from core_api.errors import ApiError, api_error_handler
@@ -17,6 +25,7 @@ app.include_router(clinical_notes.router)
 app.include_router(cppt.router)
 app.include_router(procedures.router)
 app.include_router(dossiers.router)
+app.include_router(masterdata_api.router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -61,4 +70,5 @@ def integrations_status(settings: SettingsDep) -> dict[str, dict[str, object]]:
 def run() -> None:
     import uvicorn
 
-    uvicorn.run("core_api.main:app", host="127.0.0.1", port=8000)
+    # Access log uvicorn mencatat query string (mis. ?q= pencarian ICD) → melanggar zero-PHI.
+    uvicorn.run("core_api.main:app", host="127.0.0.1", port=8000, access_log=False)

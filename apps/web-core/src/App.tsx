@@ -1,0 +1,55 @@
+import type { ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { ErrorBanner } from "./components/ui";
+import { AuthProvider, useAuth } from "./lib/auth";
+import { RegistrationModule } from "./modules/registration/RegistrationModule";
+import { PatientDetailPage } from "./modules/registration/PatientDetail";
+import { RmeHome } from "./modules/rme/RmeHome";
+import { RmePage } from "./modules/rme/RmeModule";
+import { DashboardPage } from "./pages/Dashboard";
+import { LoginPage } from "./pages/Login";
+
+function RequireAuth({ permissions, children }: { permissions?: string[]; children: ReactNode }) {
+  const { state, can } = useAuth();
+  if (state.status === "loading") return <p className="p-6 text-sm text-slate-500">Memuat sesi…</p>;
+  if (state.status === "unavailable")
+    return (
+      <div className="p-6">
+        <ErrorBanner error={state.error} />
+      </div>
+    );
+  if (state.status === "anonymous") return <Navigate to="/login" replace />;
+  if (permissions && !can(...permissions))
+    return <p className="p-6 text-sm text-rose-700">Anda tidak memiliki izin untuk modul ini.</p>;
+  return <>{children}</>;
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
+      <Route
+        path="/pendaftaran"
+        element={<RequireAuth permissions={["patient.register", "patient.read"]}><RegistrationModule /></RequireAuth>}
+      />
+      <Route
+        path="/pasien/:id"
+        element={<RequireAuth permissions={["patient.register", "patient.read"]}><PatientDetailPage /></RequireAuth>}
+      />
+      <Route path="/rme" element={<RequireAuth permissions={["patient.read"]}><RmeHome /></RequireAuth>} />
+      <Route path="/rme/:encounterId" element={<RequireAuth permissions={["patient.read"]}><RmePage /></RequireAuth>} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}

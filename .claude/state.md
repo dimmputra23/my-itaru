@@ -14,7 +14,8 @@
 - Owner: kerjakan semua yang belum ada dulu, E2E lintas layanan di akhir. Urutan: domain 02 sisa → 1h OpenAPI+TS → frontend → domain 03–19 + integrasi.
 - Fase 1g-e: endpoint CPPT + tindakan ICD-9. PR #14 merge.
 - Fase 1g-f: ADR 0015 (Diusulkan), clinical_dossiers, 24 form + skor. PR #15 merge.
-- Fase 1h (branch feat/openapi-contracts): contracts/openapi (core generate + edge tangan + test drift), packages/api-client (openapi-fetch). PR dibuka.
+- Fase 1h: contracts/openapi + packages/api-client. PR #16 merge.
+- Fase 2a (feat/web-staff, belum commit): apps/web-core (login, dashboard, pendaftaran, pasien/kunjungan, RME 5 tab) + endpoint master poli/ICD; E2E stack nyata lulus; core-api access log dimatikan (zero-PHI).
 - Utang: SQLx belum `query!`/`sqlx prepare` (ADR-0002); role DB produksi INSERT/SELECT-only untuk audit; masa simpan audit (Fase 10).
-- Toolchain: refresh PATH di PowerShell tiap perintah; gh di "/c/Program Files/GitHub CLI"; deny rule memblokir baca lockfile.
-- Berikut: frontend (apps/) memakai @myitaru/api-client.
+- Toolchain: gh di "/c/Program Files/GitHub CLI"; deny rule blokir baca lockfile.
+- Berikut: Commit+PR Fase 2a → domain 03–19.
