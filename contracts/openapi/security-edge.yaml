@@ -1,0 +1,259 @@
+# Kontrak endpoint milik security-edge (ditulis tangan; Rust belum punya generator).
+# Path /api/* diteruskan ke core-api: lihat core-api.json (hasil generate).
+# tests/contract.rs di security-edge gagal bila ada rute yang tidak tercantum di sini.
+openapi: 3.1.0
+info:
+  title: MYITARU Security Edge
+  version: 0.1.0
+servers:
+  - url: /
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: myitaru_session
+  schemas:
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    StaffProfile:
+      type: object
+      required: [id, username, full_name, role]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        full_name: { type: string }
+        role: { type: string }
+    Override:
+      type: object
+      required: [permission, effect, reason, granted_by, expires_at, created_at]
+      properties:
+        permission: { type: string }
+        effect: { type: string, enum: [allow, deny] }
+        reason: { type: string }
+        granted_by: { type: string, format: uuid }
+        expires_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+    DocumentVerification:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [valid, revoked, invalid] }
+        doc_type: { type: string }
+        doc_number: { type: string }
+        issued_at: { type: string, format: date-time }
+        revoked_at: { type: string, format: date-time }
+        facility_name: { type: string }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+security:
+  - session: []
+paths:
+  /health:
+    get:
+      operationId: edge_health
+      security: []
+      responses:
+        "200":
+          description: Sehat
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, checks]
+                properties:
+                  status: { type: string, enum: [ok, degraded] }
+                  checks:
+                    type: object
+                    properties:
+                      database: { type: string }
+        "503":
+          description: Database tidak dapat dihubungi
+  /auth/login:
+    post:
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: Login berhasil; cookie sesi HttpOnly di-set
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user: { $ref: "#/components/schemas/StaffProfile" }
+        default: { $ref: "#/components/responses/Error" }
+  /auth/me:
+    get:
+      operationId: me
+      responses:
+        "200":
+          description: Profil dan izin efektif
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user, permissions]
+                properties:
+                  user: { $ref: "#/components/schemas/StaffProfile" }
+                  permissions:
+                    type: array
+                    items: { type: string }
+        default: { $ref: "#/components/responses/Error" }
+  /auth/logout:
+    post:
+      operationId: logout
+      responses:
+        "204": { description: Sesi dihapus; cookie dikosongkan }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/audit/verify:
+    get:
+      operationId: audit_verify
+      description: Butuh izin audit.read.
+      responses:
+        "200":
+          description: Hasil verifikasi rantai audit
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [checked, intact, first_broken_id, last_id, last_hash]
+                properties:
+                  checked: { type: integer }
+                  intact: { type: boolean }
+                  first_broken_id: { type: [integer, "null"] }
+                  last_id: { type: [integer, "null"] }
+                  last_hash: { type: [string, "null"] }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/users/{id}/overrides:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: list_overrides
+      description: Butuh izin rbac.override.manage.
+      responses:
+        "200":
+          description: Override izin staf
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [overrides]
+                properties:
+                  overrides:
+                    type: array
+                    items: { $ref: "#/components/schemas/Override" }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/users/{id}/overrides/{permission}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: permission, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: put_override
+      description: Butuh izin rbac.override.manage; tidak untuk diri sendiri.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [effect, reason]
+              properties:
+                effect: { type: string, enum: [allow, deny] }
+                reason: { type: string }
+                expires_at: { type: [string, "null"], format: date-time }
+      responses:
+        "204": { description: Disimpan }
+        default: { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: delete_override
+      responses:
+        "204": { description: Dihapus }
+        default: { $ref: "#/components/responses/Error" }
+  /documents:
+    post:
+      operationId: issue_document
+      description: Butuh izin document.issue.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [doc_type, doc_number, content_sha256]
+              properties:
+                doc_type: { type: string, pattern: "^[a-z0-9_]{1,64}$" }
+                doc_number: { type: string, maxLength: 128 }
+                content_sha256: { type: string, pattern: "^[0-9a-fA-F]{64}$" }
+      responses:
+        "201":
+          description: Terdaftar dan ditandatangani
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, issued_at, token, verify_url]
+                properties:
+                  id: { type: string, format: uuid }
+                  issued_at: { type: string, format: date-time }
+                  token: { type: string }
+                  verify_url: { type: string }
+        default: { $ref: "#/components/responses/Error" }
+  /documents/{id}/revoke:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: revoke_document
+      description: Butuh izin document.revoke.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        "204": { description: Dicabut }
+        default: { $ref: "#/components/responses/Error" }
+  /v/{token}:
+    parameters:
+      - { name: token, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: verify_document
+      security: []
+      responses:
+        "200":
+          description: Dokumen sah atau dicabut
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentVerification" }
+        "404":
+          description: Token tidak valid (satu jawaban untuk semua alasan)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentVerification" }

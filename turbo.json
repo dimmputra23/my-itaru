@@ -3,7 +3,7 @@
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
     "test": { "dependsOn": ["^build"] },
-    "lint": {},
-    "typecheck": { "dependsOn": ["^build"] }
+    "lint": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/**"] },
+    "typecheck": { "dependsOn": ["^build"], "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contracts/**"] }
   }
 }

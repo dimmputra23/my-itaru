@@ -51,6 +51,8 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check --output-format concise .
       - run: uv run ruff format --check .
+      - name: Kontrak OpenAPI core-api sesuai kode
+        run: uv run python -m core_api.openapi_export --check ../../contracts/openapi/core-api.json
       - name: Migrasi, test, downgrade, upgrade ulang, cek drift
         env:
           DATABASE_URL: postgresql+psycopg://myitaru:ci-only-not-a-secret@127.0.0.1:5432/myitaru

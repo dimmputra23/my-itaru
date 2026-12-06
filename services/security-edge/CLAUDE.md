@@ -14,3 +14,4 @@
 - Admin pertama: `security-edge create-admin <username> "<nama>"`, password dari stdin, hanya bila belum ada staf. Tidak ada seed akun.
 - Skema milik Alembic di core-api (ADR-0002); jangan buat migrasi di sini.
 - Cek: `cargo test -q` (test integrasi butuh `TEST_DATABASE_URL` ke Postgres yang sudah `alembic upgrade head`, kalau kosong di-skip), `cargo clippy -q --all-targets -- -D warnings`, `cargo fmt --check`.
+- Kontrak: rute baru wajib dicantumkan di `contracts/openapi/security-edge.yaml` (`tests/contract.rs` membandingkan).
