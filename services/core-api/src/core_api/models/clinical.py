@@ -122,3 +122,129 @@ class Encounter(Base):
             name="outpatient_has_clinic",
         ),
     )
+
+
+def _author() -> Mapped[uuid.UUID]:
+    return mapped_column(ForeignKey("staff_users.id", ondelete="RESTRICT"))
+
+
+def _encounter() -> Mapped[uuid.UUID]:
+    return mapped_column(ForeignKey("encounters.id", ondelete="RESTRICT"))
+
+
+_SOAP_PRESENT = (
+    "coalesce(length(btrim(subjective)), 0) + coalesce(length(btrim(objective)), 0) + "
+    "coalesce(length(btrim(assessment)), 0) + coalesce(length(btrim(plan)), 0) > 0"
+)
+
+
+class SoapNote(Base):
+    """SOAP dokter. Terkunci = tidak bisa diubah/dihapus (trigger); koreksi lewat addendum."""
+
+    __tablename__ = "soap_notes"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    encounter_id: Mapped[uuid.UUID] = _encounter()
+    author_id: Mapped[uuid.UUID] = _author()
+    subjective: Mapped[str | None] = mapped_column(Text)
+    objective: Mapped[str | None] = mapped_column(Text)
+    assessment: Mapped[str | None] = mapped_column(Text)
+    plan: Mapped[str | None] = mapped_column(Text)
+    amends_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("soap_notes.id", ondelete="RESTRICT")
+    )
+    locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (
+        Index("ix_soap_notes_encounter_id", "encounter_id"),
+        Index("ix_soap_notes_author_id", "author_id"),
+        Index("ix_soap_notes_amends_id", "amends_id"),
+        CheckConstraint(_SOAP_PRESENT, name="content_required"),
+        CheckConstraint("amends_id IS NULL OR locked_at IS NOT NULL", name="addendum_locked"),
+        CheckConstraint("amends_id IS NULL OR amends_id <> id", name="addendum_not_self"),
+    )
+
+
+class CpptEntry(Base):
+    """CPPT lintas profesi. Terkunci sejak dibuat; hanya verifikasi DPJP sekali yang boleh."""
+
+    __tablename__ = "cppt_entries"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    encounter_id: Mapped[uuid.UUID] = _encounter()
+    author_id: Mapped[uuid.UUID] = _author()
+    profession: Mapped[str] = mapped_column(String(16))
+    subjective: Mapped[str | None] = mapped_column(Text)
+    objective: Mapped[str | None] = mapped_column(Text)
+    assessment: Mapped[str | None] = mapped_column(Text)
+    plan: Mapped[str | None] = mapped_column(Text)
+    instruction: Mapped[str | None] = mapped_column(Text)
+    amends_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("cppt_entries.id", ondelete="RESTRICT")
+    )
+    verified_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("staff_users.id", ondelete="RESTRICT")
+    )
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()
+
+    __table_args__ = (
+        Index("ix_cppt_entries_encounter_id", "encounter_id"),
+        Index("ix_cppt_entries_author_id", "author_id"),
+        Index("ix_cppt_entries_amends_id", "amends_id"),
+        Index("ix_cppt_entries_verified_by", "verified_by"),
+        CheckConstraint(
+            "profession IN ('dokter', 'perawat', 'bidan', 'apoteker', 'gizi', 'rehab', 'lainnya')",
+            name="profession_valid",
+        ),
+        CheckConstraint(_SOAP_PRESENT, name="content_required"),
+        CheckConstraint(
+            "(verified_by IS NULL) = (verified_at IS NULL)", name="verification_complete"
+        ),
+        CheckConstraint("amends_id IS NULL OR amends_id <> id", name="addendum_not_self"),
+    )
+
+
+class DiagnosisIcd10(Base):
+    __tablename__ = "diagnoses_icd10"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    encounter_id: Mapped[uuid.UUID] = _encounter()
+    icd10_code: Mapped[str] = mapped_column(ForeignKey("icd10_codes.code", ondelete="RESTRICT"))
+    rank: Mapped[str] = mapped_column(String(9))
+    author_id: Mapped[uuid.UUID] = _author()
+    created_at: Mapped[datetime] = _created_at()
+
+    __table_args__ = (
+        Index("uq_diagnoses_icd10_encounter_code", "encounter_id", "icd10_code", unique=True),
+        Index(
+            "uq_diagnoses_icd10_one_primary",
+            "encounter_id",
+            unique=True,
+            postgresql_where=text("rank = 'primary'"),
+        ),
+        Index("ix_diagnoses_icd10_icd10_code", "icd10_code"),
+        Index("ix_diagnoses_icd10_author_id", "author_id"),
+        CheckConstraint("rank IN ('primary', 'secondary')", name="rank_valid"),
+    )
+
+
+class ProcedureIcd9(Base):
+    __tablename__ = "procedures_icd9"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    encounter_id: Mapped[uuid.UUID] = _encounter()
+    icd9cm_code: Mapped[str] = mapped_column(ForeignKey("icd9cm_codes.code", ondelete="RESTRICT"))
+    performed_at: Mapped[datetime] = _created_at()
+    author_id: Mapped[uuid.UUID] = _author()
+    created_at: Mapped[datetime] = _created_at()
+
+    __table_args__ = (
+        Index("ix_procedures_icd9_encounter_id", "encounter_id"),
+        Index("ix_procedures_icd9_icd9cm_code", "icd9cm_code"),
+        Index("ix_procedures_icd9_author_id", "author_id"),
+    )
