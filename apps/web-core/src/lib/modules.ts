@@ -1,4 +1,4 @@
-import { ClipboardCheck, ClipboardList, type LucideIcon, Pill, Users } from "lucide-react";
+import { ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, Users } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -35,6 +35,14 @@ export const MODULES: ModuleDef[] = [
     icon: Pill,
     category: "Penunjang",
     permissions: ["pharmacy.rx.review", "pharmacy.label.print", "pharmacy.stock.manage", "pharmacy.narcotic.dispense", "pharmacy.defecta.manage"],
+  },
+  {
+    id: "icu",
+    label: "Intensive Care (ICU)",
+    path: "/icu",
+    icon: HeartPulse,
+    category: "Unit Khusus",
+    permissions: ["icu.admission.manage", "icu.ventilator.write", "vitals.write", "fluid_balance.write"],
   },
   {
     id: "sdm",

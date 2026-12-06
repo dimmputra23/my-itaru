@@ -19,6 +19,7 @@ from core_api.models.hr import (
     ShiftRoster,
     ShiftSwapRequest,
 )
+from core_api.models.icu import IcuAdmission, IcuFluidBalance, IcuVitalFlow, VentilatorLog
 from core_api.models.identity import (
     ActiveSession,
     Role,
@@ -43,6 +44,10 @@ from core_api.models.pharmacy import (
 )
 
 __all__ = [
+    "IcuAdmission",
+    "IcuFluidBalance",
+    "IcuVitalFlow",
+    "VentilatorLog",
     "DefectaOrder",
     "ItemBatch",
     "ItemCatalog",
