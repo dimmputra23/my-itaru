@@ -17,6 +17,8 @@
 - `src/core_api/patients.py` — `POST /api/v1/patients` (`patient.register`), `POST /api/v1/patients/search` (mrn/nik, `patient.read`|`patient.register`), `GET /api/v1/patients/{id}`; NIK hanya `nik_masked`; audit `patient.create|search|read`.
 - `src/core_api/encounters.py` — `POST /api/v1/encounters` (status awal `arrived`; IGD juga `triage.write`), `GET /api/v1/encounters/{id}`, `POST /api/v1/encounters/{id}/status` (`TRANSITIONS`, `STATUS_PERMISSIONS`), `GET /api/v1/patients/{id}/encounters` (50 terbaru); audit `encounter.create|read|status|list`.
 - `src/core_api/clinical_notes.py` — SOAP: `POST /api/v1/encounters/{id}/soap`, `PUT /api/v1/soap-notes/{id}`, `POST .../lock`, `POST .../addenda`, `GET /api/v1/encounters/{id}/soap`; diagnosis: `POST|GET /api/v1/encounters/{id}/diagnoses`, `DELETE /api/v1/diagnoses/{id}`; `lock_drafts()` dipanggil saat kunjungan selesai/batal.
+- `src/core_api/cppt.py` — `POST /api/v1/encounters/{id}/cppt` (kunjungan arrived/in-progress), `POST /api/v1/cppt/{id}/verify` (dokter, bukan penulis, DPJP bila tercatat), `POST /api/v1/cppt/{id}/addenda`, `GET /api/v1/encounters/{id}/cppt`.
+- `src/core_api/procedures.py` — `POST|GET /api/v1/encounters/{id}/procedures` (kode ICD-9-CM aktif, `performed_at` antara awal kunjungan dan sekarang), `DELETE /api/v1/procedures/{id}`.
 - `src/core_api/audit.py` — `record(conn, staff, action, resource, details)`.
 - `src/core_api/errors.py` — `ApiError`, `unconfigured()`, handler `{"error":{code,message}}`; `main.py` juga mengganti 422 bawaan agar input tidak dipantulkan.
 - `src/core_api/models/masterdata.py` — `Icd10Code`, `Icd9cmCode`, `Region` (level/induk dari kode Kemendagri), `Clinic`; pola regex kode diekspor.
@@ -36,5 +38,6 @@
 - `tests/conftest.py` juga memuat fixture API ber-DB (`conn`, `client`, `staff_id`) yang di-rollback.
 - `tests/test_clinical_notes_api.py` — draf/kunci/addendum, kunci otomatis saat selesai, hanya penulis, diagnosis + izin, audit tanpa isi/kode.
 - `tests/test_clinical_notes_schema.py` — trigger SOAP/CPPT menolak ubah/hapus/TRUNCATE, aturan addendum, verifikasi CPPT sekali, constraint diagnosis.
+- `tests/test_cppt_procedures_api.py` — CPPT buat/addendum/daftar, aturan verifikasi DPJP, tindakan ICD-9 + validasi waktu, audit tanpa isi/kode.
 - `tests/test_masterdata.py` — parsing CSV, CLI menolak file salah tanpa bocor isi, upsert/nonaktif, induk wilayah, id poli tetap.
 - `tests/conftest.py` — isolasi env developer; `tests/test_app.py` — health, status integrasi, tidak bocor rahasia.

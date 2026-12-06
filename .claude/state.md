@@ -10,7 +10,9 @@
 - Fase 1g-a: ADR 0012, patients + encounters (d9d7f17d70ea), core_api.phi. PR #10 merge.
 - Fase 1g-b: ADR 0013 gateway (HMAC INTERNAL_AUTH_SECRET), endpoint pasien. PR #11 merge.
 - Fase 1g-c: endpoint kunjungan. PR #12 merge.
-- Fase 1g-d (branch feat/clinical-notes): ADR 0014 kunci+addendum; soap_notes, cppt_entries, diagnoses_icd10, procedures_icd9 + trigger (63f71016de19); endpoint SOAP + diagnosis. py 98 lulus. PR dibuka.
+- Fase 1g-d: ADR 0014, catatan klinis + trigger, endpoint SOAP/diagnosis. PR #13 merge.
+- Owner: kerjakan semua yang belum ada dulu, E2E lintas layanan di akhir. Urutan: domain 02 sisa → 1h OpenAPI+TS → frontend → domain 03–19 + integrasi.
+- Fase 1g-e (branch feat/cppt-procedures): endpoint CPPT + tindakan ICD-9. py 101 lulus. PR dibuka.
 - Utang: SQLx belum `query!`/`sqlx prepare` (ADR-0002); role DB produksi INSERT/SELECT-only untuk audit; masa simpan audit (Fase 10).
 - Toolchain: refresh PATH di PowerShell tiap perintah; gh di "/c/Program Files/GitHub CLI"; deny rule memblokir baca lockfile.
-- Berikut: endpoint CPPT + tindakan ICD-9 → 1h OpenAPI + client TS.
+- Berikut: clinical_dossiers (ADR-0007) → 1h OpenAPI + client TS.
