@@ -1,0 +1,216 @@
+"""Endpoint kunjungan (domain 02, PRD §3 alur 1–2). Hanya lewat gateway security-edge.
+
+Kunjungan dibuat berstatus `arrived` (pasien sudah hadir di loket/IGD). Transisi status
+mengikuti FHIR Encounter; setiap akses dicatat di audit trail tanpa PHI.
+"""
+
+import uuid
+from datetime import datetime
+from typing import Literal
+
+from fastapi import APIRouter, status
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import Connection, RowMapping, text
+
+from core_api import audit
+from core_api.edge_auth import Staff, StaffContext
+from core_api.errors import ApiError
+from core_api.patients import READ, REGISTER, Conn
+
+router = APIRouter(tags=["encounters"])
+
+EncounterClass = Literal["AMB", "EMER", "IMP"]
+Status = Literal["planned", "arrived", "in-progress", "finished", "cancelled"]
+
+# status asal -> status tujuan yang boleh
+TRANSITIONS: dict[str, set[str]] = {
+    "planned": {"arrived", "cancelled"},
+    "arrived": {"in-progress", "cancelled"},
+    "in-progress": {"finished"},
+}
+# status tujuan -> izin (salah satu)
+STATUS_PERMISSIONS: dict[str, tuple[str, ...]] = {
+    "arrived": (REGISTER, "queue.poli.manage", "triage.write"),
+    "cancelled": (REGISTER, "queue.poli.manage", "triage.write"),
+    "in-progress": ("rme.soap.write", "rme.cppt.write"),
+    "finished": ("rme.soap.write", "rme.cppt.write"),
+}
+LIST_LIMIT = 50
+
+
+class EncounterCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    patient_id: uuid.UUID
+    encounter_class: EncounterClass
+    payer_type: Literal["umum", "bpjs", "asuransi"]
+    clinic_id: uuid.UUID | None = None
+    practitioner_id: uuid.UUID | None = None
+
+
+class StatusChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: Status
+
+
+class EncounterView(BaseModel):
+    id: uuid.UUID
+    patient_id: uuid.UUID
+    encounter_class: str
+    status: str
+    clinic_id: uuid.UUID | None
+    practitioner_id: uuid.UUID | None
+    payer_type: str
+    started_at: datetime
+    ended_at: datetime | None
+
+
+_COLUMNS = (
+    "id, patient_id, encounter_class, status, clinic_id, practitioner_id, payer_type, "
+    "started_at, ended_at"
+)
+
+
+def _view(row: RowMapping) -> EncounterView:
+    return EncounterView(**dict(row))
+
+
+def _exists(conn: Connection, sql: str, value: uuid.UUID) -> bool:
+    return conn.execute(text(sql), {"v": value}).scalar_one_or_none() is not None
+
+
+def _not_found() -> ApiError:
+    return ApiError(404, "ENCOUNTER_NOT_FOUND", "Kunjungan tidak ditemukan.")
+
+
+def _can_create(staff: StaffContext, encounter_class: str) -> None:
+    # Perawat triase boleh mendaftarkan pasien IGD; kelas lain lewat pendaftaran.
+    allowed = (REGISTER, "triage.write") if encounter_class == "EMER" else (REGISTER,)
+    staff.require_any(*allowed)
+
+
+@router.post("/api/v1/encounters", status_code=status.HTTP_201_CREATED)
+def create_encounter(body: EncounterCreate, staff: Staff, conn: Conn) -> EncounterView:
+    _can_create(staff, body.encounter_class)
+    if body.encounter_class == "AMB" and body.clinic_id is None:
+        raise ApiError(422, "CLINIC_REQUIRED", "Kunjungan rawat jalan wajib memilih poli.")
+    if not _exists(conn, "SELECT 1 FROM patients WHERE id = :v AND is_active", body.patient_id):
+        raise ApiError(422, "UNKNOWN_PATIENT", "Pasien tidak ditemukan atau nonaktif.")
+    if body.clinic_id and not _exists(
+        conn, "SELECT 1 FROM clinics WHERE id = :v AND is_active", body.clinic_id
+    ):
+        raise ApiError(422, "UNKNOWN_CLINIC", "Poli tidak ditemukan atau nonaktif.")
+    if body.practitioner_id and not _exists(
+        conn, "SELECT 1 FROM staff_users WHERE id = :v AND is_active", body.practitioner_id
+    ):
+        raise ApiError(422, "UNKNOWN_PRACTITIONER", "Tenaga medis tidak ditemukan atau nonaktif.")
+
+    row = (
+        conn.execute(
+            text(
+                "INSERT INTO encounters (patient_id, encounter_class, status, clinic_id, "  # noqa: S608 - konstan
+                "practitioner_id, payer_type, created_by) VALUES (:p, :c, 'arrived', :clinic, "
+                f":pr, :payer, :by) RETURNING {_COLUMNS}"
+            ),
+            {
+                "p": body.patient_id,
+                "c": body.encounter_class,
+                "clinic": body.clinic_id,
+                "pr": body.practitioner_id,
+                "payer": body.payer_type,
+                "by": staff.user_id,
+            },
+        )
+        .mappings()
+        .one()
+    )
+    audit.record(
+        conn,
+        staff,
+        "encounter.create",
+        ("encounter", str(row["id"])),
+        {"patient_id": str(body.patient_id), "class": body.encounter_class},
+    )
+    return _view(row)
+
+
+@router.get("/api/v1/encounters/{encounter_id}")
+def get_encounter(encounter_id: uuid.UUID, staff: Staff, conn: Conn) -> EncounterView:
+    staff.require_any(READ, REGISTER)
+    row = (
+        conn.execute(
+            text(f"SELECT {_COLUMNS} FROM encounters WHERE id = :id"),  # noqa: S608 - konstan
+            {"id": encounter_id},
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if row is None:
+        raise _not_found()
+    audit.record(conn, staff, "encounter.read", ("encounter", str(encounter_id)))
+    return _view(row)
+
+
+@router.post("/api/v1/encounters/{encounter_id}/status")
+def change_status(
+    encounter_id: uuid.UUID, body: StatusChange, staff: Staff, conn: Conn
+) -> EncounterView:
+    staff.require_any(*STATUS_PERMISSIONS.get(body.status, ()))
+    current = conn.execute(
+        text("SELECT status FROM encounters WHERE id = :id FOR UPDATE"), {"id": encounter_id}
+    ).scalar_one_or_none()
+    if current is None:
+        raise _not_found()
+    if body.status not in TRANSITIONS.get(current, set()):
+        raise ApiError(
+            409, "INVALID_TRANSITION", "Perubahan status tidak diizinkan dari status saat ini."
+        )
+    row = (
+        conn.execute(
+            text(
+                "UPDATE encounters SET status = :s, "  # noqa: S608 - konstan
+                "ended_at = CASE WHEN :ends THEN now() ELSE ended_at END "
+                f"WHERE id = :id RETURNING {_COLUMNS}"
+            ),
+            {
+                "s": body.status,
+                "ends": body.status in ("finished", "cancelled"),
+                "id": encounter_id,
+            },
+        )
+        .mappings()
+        .one()
+    )
+    audit.record(
+        conn,
+        staff,
+        "encounter.status",
+        ("encounter", str(encounter_id)),
+        {"from": current, "to": body.status},
+    )
+    return _view(row)
+
+
+@router.get("/api/v1/patients/{patient_id}/encounters")
+def list_patient_encounters(
+    patient_id: uuid.UUID, staff: Staff, conn: Conn
+) -> dict[str, list[EncounterView]]:
+    staff.require_any(READ, REGISTER)
+    if not _exists(conn, "SELECT 1 FROM patients WHERE id = :v", patient_id):
+        raise ApiError(404, "PATIENT_NOT_FOUND", "Pasien tidak ditemukan.")
+    rows = (
+        conn.execute(
+            text(
+                f"SELECT {_COLUMNS} FROM encounters WHERE patient_id = :p "  # noqa: S608 - konstan
+                "ORDER BY started_at DESC LIMIT :n"
+            ),
+            {"p": patient_id, "n": LIST_LIMIT},
+        )
+        .mappings()
+        .all()
+    )
+    audit.record(
+        conn, staff, "encounter.list", ("patient", str(patient_id)), {"returned": len(rows)}
+    )
+    return {"encounters": [_view(r) for r in rows]}

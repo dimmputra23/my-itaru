@@ -1,74 +1,22 @@
 """Endpoint pasien lewat identitas gateway (ADR-0012/0013). Butuh TEST_DATABASE_URL; di-rollback."""
 
-import base64
 import json
 import os
 import uuid
-from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.engine import Connection
-from test_edge_auth import SECRET, USER, signed_headers
+from test_edge_auth import SECRET, signed_headers
 
 from core_api.config import Settings, get_settings
 from core_api.main import app
-from core_api.patients import get_conn
 
 DB_URL = os.environ.get("TEST_DATABASE_URL", "")
 pytestmark = pytest.mark.skipif(not DB_URL, reason="TEST_DATABASE_URL tidak diisi")
 
-ARGON = "$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA"
 NIK = "3578010101900001"
-K1 = base64.b64encode(b"\x01" * 32).decode()
-K2 = base64.b64encode(b"\x02" * 32).decode()
-
-
-@pytest.fixture
-def conn() -> Iterator[Connection]:
-    engine = create_engine(DB_URL)
-    with engine.connect() as c:
-        tx = c.begin()
-        yield c
-        tx.rollback()
-    engine.dispose()
-
-
-@pytest.fixture
-def client(conn: Connection) -> Iterator[TestClient]:
-    def settings() -> Settings:
-        return Settings(
-            database_url=DB_URL,
-            internal_auth_secret=SECRET,
-            phi_encryption_key=K1,
-            phi_blind_index_key=K2,
-        )
-
-    def shared_conn() -> Iterator[Connection]:
-        yield conn
-
-    app.dependency_overrides[get_settings] = settings
-    app.dependency_overrides[get_conn] = shared_conn
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def staff_id(conn: Connection) -> str:
-    # Header gateway memakai USER dari test_edge_auth; staf itu harus ada untuk FK created_by.
-    role = conn.execute(
-        text("INSERT INTO roles (code, name) VALUES (:c, :c) RETURNING id"),
-        {"c": f"uji_{uuid.uuid4().hex[:12]}"},
-    ).scalar_one()
-    conn.execute(
-        text(
-            "INSERT INTO staff_users (id, username, full_name, password_hash, role_id) "
-            "VALUES (:id, :u, 'Staf', :p, :r)"
-        ),
-        {"id": USER, "u": f"u{uuid.uuid4().hex[:8]}", "p": ARGON, "r": role},
-    )
-    return USER
 
 
 def call(client: TestClient, method: str, path: str, body: object = None, perms: str = ""):  # noqa: ANN201
