@@ -5,7 +5,7 @@ import { MODULES } from "../lib/modules";
 
 export function DashboardPage() {
   const { can } = useAuth();
-  const visible = MODULES.filter((m) => can(...m.permissions));
+  const visible = MODULES.filter((m) => m.permissions.length === 0 || can(...m.permissions));
   return (
     <AppShell crumbs={[]}>
       {visible.length === 0 ? (

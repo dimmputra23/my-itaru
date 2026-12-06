@@ -9,6 +9,9 @@ from core_api import (
     cppt,
     dossiers,
     encounters,
+    hr,
+    hr_attendance,
+    hr_duty,
     masterdata_api,
     patients,
     procedures,
@@ -28,6 +31,9 @@ app.include_router(procedures.router)
 app.include_router(dossiers.router)
 app.include_router(masterdata_api.router)
 app.include_router(satusehat_api.router)
+app.include_router(hr.router)
+app.include_router(hr_duty.router)
+app.include_router(hr_attendance.router)
 
 
 @app.exception_handler(RequestValidationError)

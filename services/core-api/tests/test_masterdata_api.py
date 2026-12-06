@@ -31,6 +31,7 @@ def test_clinics_active_only(client: TestClient, master: None) -> None:
     names = [c["name"] for c in r.json()["clinics"]]
     assert "Zz Poli Aktif" in names and "Zz Poli Nonaktif" not in names
     assert call(client, "GET", "/api/v1/clinics", perms="billing.manage").status_code == 403
+    assert call(client, "GET", "/api/v1/clinics", perms="hr.employee.manage").status_code == 200
 
 
 def test_icd_search(client: TestClient, master: None) -> None:

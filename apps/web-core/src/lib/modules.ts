@@ -1,4 +1,4 @@
-import { ClipboardCheck, ClipboardList, type LucideIcon } from "lucide-react";
+import { ClipboardCheck, ClipboardList, type LucideIcon, Users } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -6,7 +6,7 @@ export type ModuleDef = {
   path: string;
   icon: LucideIcon;
   category: string;
-  /** Salah satu izin ini membuka modul (server tetap memeriksa tiap aksi). */
+  /** Salah satu izin ini membuka modul; kosong = semua staf (server tetap memeriksa tiap aksi). */
   permissions: string[];
 };
 
@@ -27,5 +27,13 @@ export const MODULES: ModuleDef[] = [
     icon: ClipboardCheck,
     category: "Pelayanan",
     permissions: ["patient.read"],
+  },
+  {
+    id: "sdm",
+    label: "SDM & Shift",
+    path: "/sdm",
+    icon: Users,
+    category: "Manajemen",
+    permissions: [],
   },
 ];

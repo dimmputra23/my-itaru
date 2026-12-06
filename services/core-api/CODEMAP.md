@@ -1,6 +1,6 @@
 # CODEMAP core-api
 
-- `src/core_api/config.py` — `Settings` (env), `get_settings()`, properti `satusehat_configured`, `bpjs_vclaim_configured`, `ai_configured`.
+- `src/core_api/config.py` — `Settings` (env), `get_settings()`, properti `satusehat_configured`, `bpjs_vclaim_configured`, `ai_configured`; `facility_timezone` (ADR-0017).
 - `src/core_api/main.py` — `app`; `GET /health` (ping DB nyata, 503 bila unconfigured/error); `GET /api/v1/integrations/status`; `run()`.
 - `src/core_api/models/identity.py` — domain 01: `Role`, `RolePermission`, `StaffUser` (Argon2id wajib, username unik case-insensitive), `UserPermissionOverride` (allow/deny + alasan), `ActiveSession` (SHA-256 token, bukan token mentah).
 - `migrations/versions/bff19bcce6e0_*` — migrasi domain 01.
@@ -53,3 +53,8 @@
 - `src/core_api/satusehat.py` — `SatusehatClient` (OAuth2 cache token, `create`, `find_patient_ihs`), `enqueue_encounter` (dipanggil saat kunjungan `finished`), `build_encounter`/`build_condition` (payload dari DB saat kirim), `process_one`/`process_due` (backoff, dead-letter).
 - `src/core_api/satusehat_worker.py` — CLI `python -m core_api.satusehat_worker [--once]`; kredensial kosong → keluar 3 tanpa kirim.
 - `src/core_api/satusehat_api.py` — `GET /api/v1/satusehat/status|queue`, `POST /api/v1/satusehat/queue/{id}/retry`, `POST /api/v1/patients/{id}/ihs-lookup` (503 tanpa kredensial), `PUT /api/v1/practitioners/{id}/ihs`, `PUT /api/v1/clinics/{id}/satusehat-location`; `tests/test_satusehat.py`.
+- `src/core_api/models/hr.py` — domain 04 (ADR-0017): `Employee` (tanpa NIK, `staff_user_id` opsional unik, unit = kode teks), `DoctorSchedule`, `ShiftRoster`, `ShiftSwapRequest` (partial unique pengajuan terbuka), `AttendanceLog`, `LeaveRequest` (berjenjang).
+- `migrations/versions/dcf097a6cbd7_*` — tabel domain 04, izin `hr.employee.manage` (super_admin).
+- `src/core_api/hr.py` — helper `my_employee`, `approver_unit`, `require_unit_scope`, `checked`, `facility_today`, `month_range`; `/api/v1/hr/employees` (POST/PATCH/GET direktori/GET detail), `/api/v1/hr/me`, `/api/v1/hr/credentials/expiring`, `/api/v1/hr/doctor-schedules`.
+- `src/core_api/hr_duty.py` — `/api/v1/hr/rosters`, `/api/v1/hr/me/rosters`, `/api/v1/hr/shift-swaps` (+ `/respond`, `/decide`, `/cancel`).
+- `src/core_api/hr_attendance.py` — `/api/v1/hr/me/attendance/clock-in|clock-out`, `/api/v1/hr/me/attendance`, `/api/v1/hr/attendance/recap`, `/api/v1/hr/me/leave-requests` (+ `/cancel`), `/api/v1/hr/leave-requests` (+ `/decide`); `tests/test_hr.py`.

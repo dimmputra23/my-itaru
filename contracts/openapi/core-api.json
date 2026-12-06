@@ -30,6 +30,45 @@
         ],
         "type": "object"
       },
+      "AttendanceView": {
+        "properties": {
+          "clock_in_at": {
+            "format": "date-time",
+            "title": "Clock In At",
+            "type": "string"
+          },
+          "clock_out_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Out At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "work_date": {
+            "format": "date",
+            "title": "Work Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "work_date",
+          "clock_in_at",
+          "clock_out_at"
+        ],
+        "title": "AttendanceView",
+        "type": "object"
+      },
       "ClinicView": {
         "properties": {
           "bpjs_poli_code": {
@@ -303,6 +342,64 @@
         "title": "CpptView",
         "type": "object"
       },
+      "CredentialAlert": {
+        "properties": {
+          "document": {
+            "enum": [
+              "STR",
+              "SIP"
+            ],
+            "title": "Document",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "employee_id",
+          "full_name",
+          "unit",
+          "document",
+          "expires_on",
+          "expired"
+        ],
+        "title": "CredentialAlert",
+        "type": "object"
+      },
+      "Decision": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "approve"
+        ],
+        "title": "Decision",
+        "type": "object"
+      },
       "DiagnosisBody": {
         "additionalProperties": false,
         "properties": {
@@ -373,6 +470,74 @@
           "created_at"
         ],
         "title": "DiagnosisView",
+        "type": "object"
+      },
+      "DirectoryEntry": {
+        "properties": {
+          "employee_no": {
+            "title": "Employee No",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "profession": {
+            "title": "Profession",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "work_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Email"
+          },
+          "work_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Phone"
+          }
+        },
+        "required": [
+          "id",
+          "employee_no",
+          "full_name",
+          "unit",
+          "position",
+          "profession",
+          "is_active",
+          "work_phone",
+          "work_email"
+        ],
+        "title": "DirectoryEntry",
         "type": "object"
       },
       "DossierCreate": {
@@ -535,6 +700,482 @@
         "title": "DossierView",
         "type": "object"
       },
+      "EmployeeCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "employee_no": {
+            "pattern": "^[A-Za-z0-9./-]{1,32}$",
+            "title": "Employee No",
+            "type": "string"
+          },
+          "full_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Full Name",
+            "type": "string"
+          },
+          "hired_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hired On"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "position": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Position",
+            "type": "string"
+          },
+          "profession": {
+            "enum": [
+              "medis",
+              "keperawatan",
+              "kebidanan",
+              "farmasi",
+              "penunjang",
+              "non_medis"
+            ],
+            "title": "Profession",
+            "type": "string"
+          },
+          "sip_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sip Expires On"
+          },
+          "sip_number": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sip Number"
+          },
+          "staff_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff User Id"
+          },
+          "str_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Str Expires On"
+          },
+          "str_number": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Str Number"
+          },
+          "unit": {
+            "pattern": "^[a-z0-9_]{1,64}$",
+            "title": "Unit",
+            "type": "string"
+          },
+          "work_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Email"
+          },
+          "work_phone": {
+            "anyOf": [
+              {
+                "pattern": "^\\+?[0-9]{6,20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Phone"
+          }
+        },
+        "required": [
+          "full_name",
+          "unit",
+          "position",
+          "profession",
+          "employee_no"
+        ],
+        "title": "EmployeeCreate",
+        "type": "object"
+      },
+      "EmployeeUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "full_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "hired_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hired On"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "profession": {
+            "anyOf": [
+              {
+                "enum": [
+                  "medis",
+                  "keperawatan",
+                  "kebidanan",
+                  "farmasi",
+                  "penunjang",
+                  "non_medis"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profession"
+          },
+          "sip_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sip Expires On"
+          },
+          "sip_number": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sip Number"
+          },
+          "staff_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff User Id"
+          },
+          "str_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Str Expires On"
+          },
+          "str_number": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Str Number"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "work_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Email"
+          },
+          "work_phone": {
+            "anyOf": [
+              {
+                "pattern": "^\\+?[0-9]{6,20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Phone"
+          }
+        },
+        "title": "EmployeeUpdate",
+        "type": "object"
+      },
+      "EmployeeView": {
+        "properties": {
+          "employee_no": {
+            "title": "Employee No",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "hired_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hired On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "profession": {
+            "title": "Profession",
+            "type": "string"
+          },
+          "sip_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sip Expires On"
+          },
+          "sip_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sip Number"
+          },
+          "staff_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff User Id"
+          },
+          "str_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Str Expires On"
+          },
+          "str_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Str Number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "work_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Email"
+          },
+          "work_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Phone"
+          }
+        },
+        "required": [
+          "id",
+          "employee_no",
+          "full_name",
+          "unit",
+          "position",
+          "profession",
+          "is_active",
+          "work_phone",
+          "work_email",
+          "staff_user_id",
+          "hired_on",
+          "str_number",
+          "str_expires_on",
+          "sip_number",
+          "sip_expires_on"
+        ],
+        "title": "EmployeeView",
+        "type": "object"
+      },
       "EncounterCreate": {
         "additionalProperties": false,
         "properties": {
@@ -687,6 +1328,133 @@
           "ihs_number"
         ],
         "title": "IhsInput",
+        "type": "object"
+      },
+      "LeaveCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "leave_type": {
+            "enum": [
+              "tahunan",
+              "sakit",
+              "izin"
+            ],
+            "title": "Leave Type",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leave_type",
+          "start_date",
+          "end_date",
+          "reason"
+        ],
+        "title": "LeaveCreate",
+        "type": "object"
+      },
+      "LeaveView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "leave_type": {
+            "title": "Leave Type",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "unit_approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Approved At"
+          }
+        },
+        "required": [
+          "id",
+          "employee_id",
+          "full_name",
+          "unit",
+          "leave_type",
+          "start_date",
+          "end_date",
+          "reason",
+          "status",
+          "unit_approved_at",
+          "decided_at",
+          "created_at"
+        ],
+        "title": "LeaveView",
         "type": "object"
       },
       "LocationInput": {
@@ -1075,6 +1843,122 @@
         "title": "QueueItem",
         "type": "object"
       },
+      "RecapRow": {
+        "properties": {
+          "days_complete": {
+            "title": "Days Complete",
+            "type": "integer"
+          },
+          "days_present": {
+            "title": "Days Present",
+            "type": "integer"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "employee_no": {
+            "title": "Employee No",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "leave_days": {
+            "title": "Leave Days",
+            "type": "integer"
+          },
+          "rostered_shifts": {
+            "title": "Rostered Shifts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "employee_id",
+          "employee_no",
+          "full_name",
+          "rostered_shifts",
+          "days_present",
+          "days_complete",
+          "leave_days"
+        ],
+        "title": "RecapRow",
+        "type": "object"
+      },
+      "RosterCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "duty_date": {
+            "format": "date",
+            "title": "Duty Date",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "shift": {
+            "enum": [
+              "pagi",
+              "siang",
+              "malam"
+            ],
+            "title": "Shift",
+            "type": "string"
+          }
+        },
+        "required": [
+          "employee_id",
+          "duty_date",
+          "shift"
+        ],
+        "title": "RosterCreate",
+        "type": "object"
+      },
+      "RosterView": {
+        "properties": {
+          "duty_date": {
+            "format": "date",
+            "title": "Duty Date",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "shift": {
+            "title": "Shift",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "employee_id",
+          "full_name",
+          "unit",
+          "duty_date",
+          "shift"
+        ],
+        "title": "RosterView",
+        "type": "object"
+      },
       "SatusehatStatus": {
         "properties": {
           "configured": {
@@ -1104,6 +1988,161 @@
           "queue"
         ],
         "title": "SatusehatStatus",
+        "type": "object"
+      },
+      "ScheduleCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "clinic_id": {
+            "format": "uuid",
+            "title": "Clinic Id",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "end_time": {
+            "format": "time",
+            "title": "End Time",
+            "type": "string"
+          },
+          "quota": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quota"
+          },
+          "start_time": {
+            "format": "time",
+            "title": "Start Time",
+            "type": "string"
+          },
+          "valid_from": {
+            "format": "date",
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "weekday": {
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "employee_id",
+          "clinic_id",
+          "weekday",
+          "start_time",
+          "end_time",
+          "valid_from"
+        ],
+        "title": "ScheduleCreate",
+        "type": "object"
+      },
+      "ScheduleView": {
+        "properties": {
+          "clinic_id": {
+            "format": "uuid",
+            "title": "Clinic Id",
+            "type": "string"
+          },
+          "clinic_name": {
+            "title": "Clinic Name",
+            "type": "string"
+          },
+          "doctor_name": {
+            "title": "Doctor Name",
+            "type": "string"
+          },
+          "employee_id": {
+            "format": "uuid",
+            "title": "Employee Id",
+            "type": "string"
+          },
+          "end_time": {
+            "format": "time",
+            "title": "End Time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "quota": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quota"
+          },
+          "start_time": {
+            "format": "time",
+            "title": "Start Time",
+            "type": "string"
+          },
+          "valid_from": {
+            "format": "date",
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "weekday": {
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "employee_id",
+          "doctor_name",
+          "clinic_id",
+          "clinic_name",
+          "weekday",
+          "start_time",
+          "end_time",
+          "quota",
+          "valid_from",
+          "valid_until"
+        ],
+        "title": "ScheduleView",
         "type": "object"
       },
       "SoapBody": {
@@ -1292,6 +2331,95 @@
           "status"
         ],
         "title": "StatusChange",
+        "type": "object"
+      },
+      "SwapCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "requester_roster_id": {
+            "format": "uuid",
+            "title": "Requester Roster Id",
+            "type": "string"
+          },
+          "target_roster_id": {
+            "format": "uuid",
+            "title": "Target Roster Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requester_roster_id",
+          "target_roster_id"
+        ],
+        "title": "SwapCreate",
+        "type": "object"
+      },
+      "SwapView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "requester_employee_id": {
+            "format": "uuid",
+            "title": "Requester Employee Id",
+            "type": "string"
+          },
+          "requester_name": {
+            "title": "Requester Name",
+            "type": "string"
+          },
+          "requester_roster": {
+            "$ref": "#/components/schemas/RosterView"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "target_employee_id": {
+            "format": "uuid",
+            "title": "Target Employee Id",
+            "type": "string"
+          },
+          "target_name": {
+            "title": "Target Name",
+            "type": "string"
+          },
+          "target_roster": {
+            "$ref": "#/components/schemas/RosterView"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "requester_employee_id",
+          "requester_name",
+          "requester_roster",
+          "target_employee_id",
+          "target_name",
+          "target_roster",
+          "decided_at",
+          "created_at"
+        ],
+        "title": "SwapView",
         "type": "object"
       }
     }
@@ -2410,6 +3538,1367 @@
         "summary": "Change Status",
         "tags": [
           "encounters"
+        ]
+      }
+    },
+    "/api/v1/hr/attendance/recap": {
+      "get": {
+        "description": "Rekap bulanan per pegawai aktif satu unit (EMP-04). Cuti dihitung hanya yang disetujui.",
+        "operationId": "attendance_recap_api_v1_hr_attendance_recap_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}$",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9_]{1,64}$",
+              "title": "Unit",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/RecapRow"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Attendance Recap Api V1 Hr Attendance Recap Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Attendance Recap",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/credentials/expiring": {
+      "get": {
+        "description": "STR/SIP pegawai aktif yang sudah atau akan kedaluwarsa dalam `days` hari (EMP-04).",
+        "operationId": "expiring_credentials_api_v1_hr_credentials_expiring_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/CredentialAlert"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Expiring Credentials Api V1 Hr Credentials Expiring Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Expiring Credentials",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/doctor-schedules": {
+      "get": {
+        "description": "Jadwal yang berlaku pada tanggal `on`; semua staf terautentikasi.",
+        "operationId": "list_schedules_api_v1_hr_doctor_schedules_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "clinic_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Clinic Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "employee_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Employee Id"
+            }
+          },
+          {
+            "description": "Tanggal acuan; default hari ini",
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tanggal acuan; default hari ini",
+              "title": "On"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ScheduleView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Schedules Api V1 Hr Doctor Schedules Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Schedules",
+        "tags": [
+          "hr"
+        ]
+      },
+      "post": {
+        "operationId": "create_schedule_api_v1_hr_doctor_schedules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Schedule",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/doctor-schedules/{schedule_id}": {
+      "delete": {
+        "operationId": "delete_schedule_api_v1_hr_doctor_schedules__schedule_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Schedule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete Schedule",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/employees": {
+      "get": {
+        "description": "Direktori internal (EMP-04): semua staf terautentikasi, tanpa STR/SIP.",
+        "operationId": "employee_directory_api_v1_hr_employees_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/DirectoryEntry"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Employee Directory Api V1 Hr Employees Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Employee Directory",
+        "tags": [
+          "hr"
+        ]
+      },
+      "post": {
+        "operationId": "create_employee_api_v1_hr_employees_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Employee",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/employees/{employee_id}": {
+      "get": {
+        "operationId": "read_employee_api_v1_hr_employees__employee_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employee_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Employee Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Read Employee",
+        "tags": [
+          "hr"
+        ]
+      },
+      "patch": {
+        "operationId": "update_employee_api_v1_hr_employees__employee_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employee_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Employee Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update Employee",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/leave-requests": {
+      "get": {
+        "description": "Daftar persetujuan: SDM semua unit (opsional filter unit), Kepala Unit unitnya sendiri.",
+        "operationId": "list_leaves_api_v1_hr_leave_requests_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "enum": [
+                "pending",
+                "unit_approved",
+                "approved",
+                "rejected",
+                "cancelled"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/LeaveView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Leaves Api V1 Hr Leave Requests Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Leaves",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/leave-requests/{leave_id}/decide": {
+      "post": {
+        "description": "Tingkat 1 (`pending`): Kepala Unit unitnya atau SDM. Tingkat 2 (`unit_approved`): SDM.",
+        "operationId": "decide_leave_api_v1_hr_leave_requests__leave_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "leave_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Leave Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Decide Leave",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/me": {
+      "get": {
+        "operationId": "read_me_api_v1_hr_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Read Me",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/me/attendance": {
+      "get": {
+        "operationId": "my_attendance_api_v1_hr_me_attendance_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}$",
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/AttendanceView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response My Attendance Api V1 Hr Me Attendance Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "My Attendance",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/me/attendance/clock-in": {
+      "post": {
+        "operationId": "clock_in_api_v1_hr_me_attendance_clock_in_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Clock In",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/me/attendance/clock-out": {
+      "post": {
+        "operationId": "clock_out_api_v1_hr_me_attendance_clock_out_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Clock Out",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/me/leave-requests": {
+      "get": {
+        "operationId": "my_leaves_api_v1_hr_me_leave_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/LeaveView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response My Leaves Api V1 Hr Me Leave Requests Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "My Leaves",
+        "tags": [
+          "hr"
+        ]
+      },
+      "post": {
+        "operationId": "create_leave_api_v1_hr_me_leave_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaveCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Leave",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/me/leave-requests/{leave_id}/cancel": {
+      "post": {
+        "operationId": "cancel_leave_api_v1_hr_me_leave_requests__leave_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "leave_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Leave Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cancel Leave",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/me/rosters": {
+      "get": {
+        "operationId": "my_rosters_api_v1_hr_me_rosters_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/RosterView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response My Rosters Api V1 Hr Me Rosters Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "My Rosters",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/rosters": {
+      "get": {
+        "description": "Roster satu unit (EMP-02): SDM semua unit; pegawai lain hanya unitnya sendiri.",
+        "operationId": "list_rosters_api_v1_hr_rosters_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9_]{1,64}$",
+              "title": "Unit",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/RosterView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Rosters Api V1 Hr Rosters Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Rosters",
+        "tags": [
+          "hr"
+        ]
+      },
+      "post": {
+        "operationId": "create_roster_api_v1_hr_rosters_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RosterCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Roster",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/rosters/{roster_id}": {
+      "delete": {
+        "operationId": "delete_roster_api_v1_hr_rosters__roster_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "roster_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Roster Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Delete Roster",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/shift-swaps": {
+      "get": {
+        "description": "`mine`: pengajuan saya (pengaju/rekan). `approval`: menunggu Kepala Unit di `unit`.",
+        "operationId": "list_swaps_api_v1_hr_shift_swaps_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "mine",
+              "enum": [
+                "mine",
+                "approval"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/SwapView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Swaps Api V1 Hr Shift Swaps Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Swaps",
+        "tags": [
+          "hr"
+        ]
+      },
+      "post": {
+        "operationId": "create_swap_api_v1_hr_shift_swaps_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwapCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwapView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Swap",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/shift-swaps/{swap_id}/cancel": {
+      "post": {
+        "operationId": "cancel_swap_api_v1_hr_shift_swaps__swap_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "swap_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Swap Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwapView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cancel Swap",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/shift-swaps/{swap_id}/decide": {
+      "post": {
+        "operationId": "decide_swap_api_v1_hr_shift_swaps__swap_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "swap_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Swap Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwapView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Decide Swap",
+        "tags": [
+          "hr"
+        ]
+      }
+    },
+    "/api/v1/hr/shift-swaps/{swap_id}/respond": {
+      "post": {
+        "description": "Rekan menerima (lanjut ke Kepala Unit) atau menolak.",
+        "operationId": "respond_swap_api_v1_hr_shift_swaps__swap_id__respond_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "swap_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Swap Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwapView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Respond Swap",
+        "tags": [
+          "hr"
         ]
       }
     },

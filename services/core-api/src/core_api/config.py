@@ -2,8 +2,9 @@
 
 from functools import lru_cache
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,6 +31,18 @@ class Settings(BaseSettings):
 
     # ADR-0013: sama dengan security-edge, minimal 32 byte. Kosong = endpoint ber-auth 503.
     internal_auth_secret: SecretStr = SecretStr("")
+
+    # ADR-0017: zona tanggal kerja presensi, nama IANA (WIB/WITA/WIT).
+    facility_timezone: str = "Asia/Jakarta"
+
+    @field_validator("facility_timezone")
+    @classmethod
+    def _valid_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError("FACILITY_TIMEZONE bukan nama zona IANA") from exc
+        return value
 
     @property
     def satusehat_configured(self) -> bool:

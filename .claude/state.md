@@ -8,6 +8,7 @@
 - Fase 2a (PR #17): apps/web-core (login, dashboard, pendaftaran, pasien/kunjungan, RME 5 tab) + endpoint master poli/ICD; E2E stack nyata lulus; core-api access log dimatikan (zero-PHI).
 - Utang: SQLx belum `query!`/`sqlx prepare` (ADR-0002); role DB produksi INSERT/SELECT-only untuk audit; masa simpan audit (Fase 10).
 - Toolchain: gh di "/c/Program Files/GitHub CLI"; deny rule blokir baca lockfile.
-- Fase 3a (feat/satusehat-outbox, belum commit): ADR 0016, domain 03 outbox SATUSEHAT + worker + API admin.
+- Fase 3a (PR #18, merge): ADR 0016, domain 03 outbox SATUSEHAT.
+- Fase 3b (feat/hr-sdm, belum commit): ADR 0017, domain 04 SDM (pegawai, jadwal dokter, roster, tukar shift, presensi, cuti berjenjang, rekap, STR/SIP) + UI web-core /sdm; E2E stack nyata lulus.
 - Referensi UI: docs/legacy/app-inti-map.md (app lama db-inti).
-- Berikut: domain 04 SDM.
+- Berikut: commit+PR 3b, lalu domain 05.
