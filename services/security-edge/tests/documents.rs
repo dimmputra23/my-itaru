@@ -34,6 +34,7 @@ fn app_for(pool: &PgPool, url: &str, seed: &str, key_id: &str) -> Router {
         "QR_SIGNING_KEY" => Some(seed.to_owned()),
         "QR_SIGNING_KEY_ID" => Some(key_id.to_owned()),
         "FACILITY_NAME" => Some("RS Uji".into()),
+        "INTERNAL_AUTH_SECRET" => Some("i".repeat(40)),
         _ => None,
     })
     .unwrap();

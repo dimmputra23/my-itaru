@@ -1,11 +1,34 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Response
+from fastapi import Depends, FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
+from core_api import patients
 from core_api.config import Settings, get_settings
 from core_api.db import ping
+from core_api.errors import ApiError, api_error_handler
 
 app = FastAPI(title="MYITARU Core API", version="0.1.0")
+app.add_exception_handler(ApiError, api_error_handler)
+app.include_router(patients.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+    """Hanya lokasi field; nilai input (bisa NIK/nama) tidak pernah dipantulkan."""
+    fields = sorted({".".join(str(p) for p in e["loc"][1:]) or "body" for e in exc.errors()})
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Data tidak valid.",
+                "fields": fields,
+            }
+        },
+    )
+
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 

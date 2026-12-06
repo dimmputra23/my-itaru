@@ -9,6 +9,7 @@
 - RBAC: izin efektif = peran ∪ override allow − override deny (belum kedaluwarsa); deny menang. Endpoint baru wajib `user.require("izin")`. Katalog izin = isi `role_permissions` dari seed Alembic; override hanya untuk izin yang dikenal; override diri sendiri ditolak.
 - Audit (ADR-0010-a): aksi penting wajib `audit::record` di transaksi yang sama dengan perubahannya. `details` hanya ID/kode; jangan masukkan username yang dicoba, password, token, alasan teks bebas, atau PHI. Hash/urutan/waktu diisi trigger DB.
 - QR dokumen: `QR_SIGNING_KEY`, `QR_SIGNING_KEY_ID`, `FACILITY_NAME` wajib saat start. `GET /v/{token}` publik: satu jawaban 404 `invalid` untuk semua kegagalan, field minimal tanpa PHI.
+- Gateway (ADR-0013): `/api/*` diteruskan ke `CORE_API_URL` dengan HMAC `INTERNAL_AUTH_SECRET` (wajib saat start). Format kanonik harus sama dengan `core_api.edge_auth`; ubah keduanya bersamaan (ada vektor uji bersama).
 - Jangkar audit: `security-edge verify-audit <file>` menambahkan hash terakhir ke file; file itu ikut backup off-site.
 - Admin pertama: `security-edge create-admin <username> "<nama>"`, password dari stdin, hanya bila belum ada staf. Tidak ada seed akun.
 - Skema milik Alembic di core-api (ADR-0002); jangan buat migrasi di sini.

@@ -11,6 +11,10 @@
 - `src/core_api/models/clinical.py` — domain 02: `Patient` (No. RM 8 digit dari `patients_mrn_seq`, NIK terenkripsi + blind index), `Encounter` (kelas/status FHIR, penjamin sementara).
 - `migrations/versions/d9d7f17d70ea_*` — `patients`, `encounters`, sequence No. RM (NO CYCLE).
 - `src/core_api/phi.py` — `NikCipher` (AES-256-GCM, `blind_index`, `from_settings`), `normalize_nik`, `PhiKeyError`, `InvalidNik`, `DecryptionFailed`.
+- `src/core_api/edge_auth.py` — `current_staff` / `Staff` (verifikasi header gateway ADR-0013), `StaffContext.require_any`, `canonical`, `sign`.
+- `src/core_api/patients.py` — `POST /api/v1/patients` (`patient.register`), `POST /api/v1/patients/search` (mrn/nik, `patient.read`|`patient.register`), `GET /api/v1/patients/{id}`; NIK hanya `nik_masked`; audit `patient.create|search|read`.
+- `src/core_api/audit.py` — `record(conn, staff, action, resource, details)`.
+- `src/core_api/errors.py` — `ApiError`, `unconfigured()`, handler `{"error":{code,message}}`; `main.py` juga mengganti 422 bawaan agar input tidak dipantulkan.
 - `src/core_api/models/masterdata.py` — `Icd10Code`, `Icd9cmCode`, `Region` (level/induk dari kode Kemendagri), `Clinic`; pola regex kode diekspor.
 - `migrations/versions/3fa43d79cac5_*` — tabel master ICD-10, ICD-9-CM, wilayah, poli (ADR-0010-c).
 - `src/core_api/masterdata.py` — CLI `python -m core_api.masterdata import KIND FILE.csv [--source-version V]`; `parse_rows`, `import_rows` (upsert, nonaktifkan yang hilang, audit `masterdata.import`).
@@ -22,5 +26,7 @@
 - `tests/test_document_registry.py` — unik per jenis, check constraint, pencabutan lengkap, seed izin.
 - `tests/test_phi.py` — roundtrip, tamper/kunci salah, kunci gagal tertutup, rahasia tidak muncul di repr.
 - `tests/test_clinical_schema.py` — No. RM berurutan, pasangan/unik NIK, check pasien & kunjungan, pasien berkunjungan tak bisa dihapus.
+- `tests/test_edge_auth.py` — vektor tanda tangan bersama Rust, tamper → 401, izin → 403, secret pendek → 503.
+- `tests/test_patients_api.py` — buat/cari/baca + audit tanpa PHI, NIK ganda 409, validasi tanpa echo, izin, kunci PHI kosong 503.
 - `tests/test_masterdata.py` — parsing CSV, CLI menolak file salah tanpa bocor isi, upsert/nonaktif, induk wilayah, id poli tetap.
 - `tests/conftest.py` — isolasi env developer; `tests/test_app.py` — health, status integrasi, tidak bocor rahasia.
