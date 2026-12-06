@@ -8,7 +8,17 @@ SIMK/SIMRS polyglot (TypeScript/React, Python FastAPI, Rust Axum, Laravel WA Gat
 - Tanpa fitur di luar PRD Bagian 4 & 7 tanpa persetujuan owner.
 - Detail per paket ada di `<paket>/CLAUDE.md` + `<paket>/CODEMAP.md`.
 
-## Token Discipline (WAJIB)
+## Token Discipline (WAJIB, target −90% per tugas; detail `docs/token-discipline.md` §7)
+
+### Sesi & turn (tuas terbesar: biaya = ukuran konteks × jumlah turn)
+- Satu domain/PR = satu sesi. Setelah PR dibuka atau di-merge: perbarui `.claude/state.md`, lalu minta owner mulai sesi baru. Jangan lanjut domain berikutnya di sesi yang sama sampai auto-compact.
+- Target ≤40 turn per domain. Gabungkan langkah: satu panggilan Bash berisi beberapa perintah read-only; satu script (python/sed/heredoc) untuk banyak edit mekanis; panggilan independen paralel dalam satu pesan.
+- Tulis file baru utuh sekali jadi; jangan pecah jadi banyak Edit kecil. Jangan Read ulang file yang baru ditulis/diedit.
+- Verifikasi E2E/API lewat SATU script yang mencetak `PASS/FAIL` per langkah, bukan puluhan panggilan curl/browser terpisah.
+- Browser: `get_page_text`/`find` dulu; screenshot hanya untuk bukti visual akhir, `scale` ≤0.5, maksimal 2 per tugas.
+- Test: jalankan file terdampak saja; seluruh suite hanya sekali sebelum commit.
+- Subagent/workflow dilarang kecuali owner memintanya.
+- Pesan status ke owner ≤1 baris; balasan akhir ≤15 baris.
 
 ### Membaca & mencari
 - Cari dulu, baru baca: Grep output_mode=files_with_matches + head_limit 30, selalu dengan path/glob/type. Jangan grep root monorepo tanpa filter.
