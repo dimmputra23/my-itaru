@@ -14,6 +14,7 @@ from core_api import (
     hr_duty,
     icu,
     masterdata_api,
+    nutrition,
     patients,
     pharmacy,
     pharmacy_rx,
@@ -42,6 +43,7 @@ app.include_router(pharmacy.router)
 app.include_router(pharmacy_rx.router)
 app.include_router(icu.router)
 app.include_router(surgery.router)
+app.include_router(nutrition.router)
 
 
 @app.exception_handler(RequestValidationError)
