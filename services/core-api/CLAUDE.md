@@ -4,6 +4,7 @@
 - Semua env lewat `config.Settings`; kredensial kosong → `*_configured` False → endpoint integrasi balas 503, tanpa mock.
 - Model baru turunkan dari `db.Base`; migrasi `uv run alembic revision --autogenerate -m "..."`, review manual sebelum commit.
 - Cek: `uv run pytest -q --tb=short -x`, `uv run ruff check --output-format concise .`, `uv run ruff format --check .`.
+- Jalankan lewat `core-api` (access log mati). Bila memanggil uvicorn langsung wajib `--no-access-log`: query string bisa memuat istilah diagnosis.
 - Gotcha: `opentelemetry-api<1.46` di-constraint (fastapi 0.165 tidak kompatibel dengan 1.46).
 - Test constraint DB butuh `TEST_DATABASE_URL` (Postgres yang sudah `alembic upgrade head`); tanpa itu di-skip. CI menjalankannya.
 - Master data (ADR-0010-c): ICD/wilayah/poli tidak di-commit. Isi lewat `python -m core_api.masterdata import ...`; jangan tambah CSV data ke repo atau seed poli bawaan.

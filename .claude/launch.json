@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-core",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["-F", "@myitaru/web-core", "dev"],
+      "port": 5173
+    }
+  ]
+}
