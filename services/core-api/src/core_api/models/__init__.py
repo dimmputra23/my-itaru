@@ -18,6 +18,12 @@ from core_api.models.identity import (
     StaffUser,
     UserPermissionOverride,
 )
+from core_api.models.interop import (
+    FhirSyncQueue,
+    FhirTransactionLog,
+    IhsPatientMapping,
+    IhsPractitionerMapping,
+)
 from core_api.models.masterdata import Clinic, Icd9cmCode, Icd10Code, Region
 
 __all__ = [
@@ -29,8 +35,12 @@ __all__ = [
     "DiagnosisIcd10",
     "DocumentRegistry",
     "Encounter",
+    "FhirSyncQueue",
+    "FhirTransactionLog",
     "Icd9cmCode",
     "Icd10Code",
+    "IhsPatientMapping",
+    "IhsPractitionerMapping",
     "Patient",
     "ProcedureIcd9",
     "Region",

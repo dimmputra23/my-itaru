@@ -48,3 +48,8 @@
 - `tests/test_dossiers_api.py` — draf→final→addendum, izin per form, penulis, kunci otomatis saat kunjungan ditutup, trigger, audit tanpa isi/skor.
 - `src/core_api/openapi_export.py` — ekspor kontrak publik ke `contracts/openapi/core-api.json` (`--check` untuk CI); `tests/test_openapi_export.py`.
 - `src/core_api/masterdata_api.py` — `GET /api/v1/clinics` (poli aktif), `GET /api/v1/icd10?q=`, `GET /api/v1/icd9cm?q=` (maks 20, wildcard di-escape); `tests/test_masterdata_api.py`.
+- `src/core_api/models/interop.py` — domain 03 (ADR-0016): `IhsPatientMapping`, `IhsPractitionerMapping`, `FhirSyncQueue` (referensi saja, tanpa payload), `FhirTransactionLog` (append-only); `clinics.satusehat_location_id`, `encounters.in_progress_at`.
+- `migrations/versions/385040ecf688_*` — tabel domain 03, trigger append-only log, izin `integration.satusehat.manage` (super_admin).
+- `src/core_api/satusehat.py` — `SatusehatClient` (OAuth2 cache token, `create`, `find_patient_ihs`), `enqueue_encounter` (dipanggil saat kunjungan `finished`), `build_encounter`/`build_condition` (payload dari DB saat kirim), `process_one`/`process_due` (backoff, dead-letter).
+- `src/core_api/satusehat_worker.py` — CLI `python -m core_api.satusehat_worker [--once]`; kredensial kosong → keluar 3 tanpa kirim.
+- `src/core_api/satusehat_api.py` — `GET /api/v1/satusehat/status|queue`, `POST /api/v1/satusehat/queue/{id}/retry`, `POST /api/v1/patients/{id}/ihs-lookup` (503 tanpa kredensial), `PUT /api/v1/practitioners/{id}/ihs`, `PUT /api/v1/clinics/{id}/satusehat-location`; `tests/test_satusehat.py`.
