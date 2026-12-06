@@ -6,6 +6,7 @@ pub mod bootstrap;
 pub mod config;
 pub mod crypto;
 pub mod documents;
+pub mod gateway;
 pub mod rbac;
 
 use std::sync::Arc;
@@ -26,6 +27,9 @@ pub struct AppState {
     session_secret: Arc<[u8]>,
     session_ttl_hours: i64,
     signer: Arc<documents::DocSigner>,
+    http: reqwest::Client,
+    core_api_url: Arc<str>,
+    internal_auth_secret: Arc<[u8]>,
 }
 
 impl AppState {
@@ -36,7 +40,18 @@ impl AppState {
             session_secret: Arc::from(config.session_secret()),
             session_ttl_hours: config.session_ttl_hours,
             signer: Arc::new(documents::DocSigner::new(&config.qr)?),
+            http: reqwest::Client::builder()
+                .timeout(Duration::from_secs(30))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .map_err(|_| "HTTP client gagal dibuat")?,
+            core_api_url: Arc::from(config.core_api_url.as_str()),
+            internal_auth_secret: Arc::from(config.internal_auth_secret()),
         })
+    }
+
+    pub(crate) fn internal_auth_secret(&self) -> &[u8] {
+        &self.internal_auth_secret
     }
 }
 
@@ -55,6 +70,7 @@ pub fn router(state: AppState) -> Router {
         .merge(rbac::routes())
         .merge(audit::routes())
         .merge(documents::routes())
+        .merge(gateway::routes())
         .with_state(state)
 }
 

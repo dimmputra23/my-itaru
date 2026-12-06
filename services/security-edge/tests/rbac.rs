@@ -55,6 +55,7 @@ async fn setup() -> Option<Ctx> {
         "QR_SIGNING_KEY" => Some("BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=".into()),
         "QR_SIGNING_KEY_ID" => Some("uji".into()),
         "FACILITY_NAME" => Some("RS Uji".into()),
+        "INTERNAL_AUTH_SECRET" => Some("i".repeat(40)),
         _ => None,
     })
     .unwrap();

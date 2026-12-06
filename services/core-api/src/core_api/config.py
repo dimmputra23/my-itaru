@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     phi_encryption_key: SecretStr = SecretStr("")
     phi_blind_index_key: SecretStr = SecretStr("")
 
+    # ADR-0013: sama dengan security-edge, minimal 32 byte. Kosong = endpoint ber-auth 503.
+    internal_auth_secret: SecretStr = SecretStr("")
+
     @property
     def satusehat_configured(self) -> bool:
         return all((self.satusehat_client_id, self.satusehat_client_secret, self.satusehat_org_id))

@@ -6,6 +6,7 @@ use base64::engine::general_purpose::STANDARD;
 pub const MIN_SECRET_BYTES: usize = 32;
 pub const DEFAULT_BIND_ADDR: &str = "127.0.0.1:8100";
 pub const DEFAULT_SESSION_TTL_HOURS: i64 = 12;
+pub const DEFAULT_CORE_API_URL: &str = "http://127.0.0.1:8000";
 
 pub struct Config {
     pub bind_addr: String,
@@ -14,6 +15,9 @@ pub struct Config {
     session_secret: Vec<u8>,
     /// Kunci tanda tangan QR (ADR-0010-b).
     pub qr: QrConfig,
+    /// Gateway ke core-api (ADR-0013).
+    pub core_api_url: String,
+    internal_auth_secret: Vec<u8>,
 }
 
 pub struct QrConfig {
@@ -55,6 +59,9 @@ pub enum ConfigError {
     InvalidQrKeyId,
     MissingFacilityName,
     InvalidQrPreviousKeys,
+    MissingInternalSecret,
+    InternalSecretTooShort(usize),
+    InvalidCoreApiUrl,
 }
 
 impl fmt::Display for ConfigError {
@@ -75,6 +82,14 @@ impl fmt::Display for ConfigError {
             }
             Self::InvalidQrKeyId => write!(f, "QR_SIGNING_KEY_ID wajib, pola [a-z0-9_-]{{1,32}}"),
             Self::MissingFacilityName => write!(f, "FACILITY_NAME belum diisi"),
+            Self::MissingInternalSecret => write!(f, "INTERNAL_AUTH_SECRET belum diisi"),
+            Self::InternalSecretTooShort(n) => write!(
+                f,
+                "INTERNAL_AUTH_SECRET {n} byte, minimal {MIN_SECRET_BYTES} byte"
+            ),
+            Self::InvalidCoreApiUrl => {
+                write!(f, "CORE_API_URL harus http://host:port tanpa path")
+            }
             Self::InvalidQrPreviousKeys => write!(
                 f,
                 "QR_PREVIOUS_PUBLIC_KEYS harus berbentuk id:base64[,id:base64]"
@@ -94,6 +109,8 @@ impl fmt::Debug for Config {
             .field("session_secret", &"[REDACTED]")
             .field("qr_key_id", &self.qr.key_id)
             .field("qr_signing_key", &"[REDACTED]")
+            .field("core_api_url", &self.core_api_url)
+            .field("internal_auth_secret", &"[REDACTED]")
             .finish()
     }
 }
@@ -139,6 +156,23 @@ impl Config {
                 .ok_or(ConfigError::InvalidQrPreviousKeys)?,
         };
 
+        let internal =
+            non_empty("INTERNAL_AUTH_SECRET").ok_or(ConfigError::MissingInternalSecret)?;
+        if internal.len() < MIN_SECRET_BYTES {
+            return Err(ConfigError::InternalSecretTooShort(internal.len()));
+        }
+        let core_api_url = non_empty("CORE_API_URL")
+            .unwrap_or_else(|| DEFAULT_CORE_API_URL.to_owned())
+            .trim_end_matches('/')
+            .to_owned();
+        // Hanya http polos ke host internal; path diatur gateway.
+        let host = core_api_url
+            .strip_prefix("http://")
+            .ok_or(ConfigError::InvalidCoreApiUrl)?;
+        if host.is_empty() || host.contains(['/', '?', '#', '@']) {
+            return Err(ConfigError::InvalidCoreApiUrl);
+        }
+
         Ok(Self {
             bind_addr: non_empty("BIND_ADDR").unwrap_or_else(|| DEFAULT_BIND_ADDR.to_owned()),
             session_ttl_hours,
@@ -150,6 +184,8 @@ impl Config {
                 seed,
                 previous_public_keys,
             },
+            core_api_url,
+            internal_auth_secret: internal.into_bytes(),
         })
     }
 
@@ -163,6 +199,10 @@ impl Config {
 
     pub fn session_secret(&self) -> &[u8] {
         &self.session_secret
+    }
+
+    pub fn internal_auth_secret(&self) -> &[u8] {
+        &self.internal_auth_secret
     }
 }
 
@@ -193,10 +233,14 @@ mod tests {
     const DB: (&str, &str) = ("DATABASE_URL", "postgresql://u:rahasia-db@h/db");
     // base64 dari 32 byte 0x07.
     const SEED: &str = "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
-    const QR: [(&str, &str); 3] = [
+    const QR: [(&str, &str); 4] = [
         ("QR_SIGNING_KEY", SEED),
         ("QR_SIGNING_KEY_ID", "k1"),
         ("FACILITY_NAME", "RS Uji"),
+        (
+            "INTERNAL_AUTH_SECRET",
+            "rahasia-internal-rahasia-internal-1234",
+        ),
     ];
 
     fn with_qr<'a>(base: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
@@ -246,6 +290,7 @@ mod tests {
         let cfg = Config::from_lookup(lookup(&with_qr(&[("SESSION_SECRET", &s), DB]))).unwrap();
         assert_eq!(cfg.bind_addr, DEFAULT_BIND_ADDR);
         assert_eq!(cfg.session_ttl_hours, DEFAULT_SESSION_TTL_HOURS);
+        assert_eq!(cfg.core_api_url, DEFAULT_CORE_API_URL);
     }
 
     #[test]
@@ -256,6 +301,7 @@ mod tests {
         assert!(!dbg.contains("rahasia"));
         assert!(dbg.contains("[REDACTED]"));
         assert!(!dbg.contains(SEED));
+        assert!(!dbg.contains("rahasia-internal"));
     }
 
     fn qr_err(extra: &[(&str, &str)], drop: &str) -> ConfigError {
@@ -274,6 +320,25 @@ mod tests {
                 .map(|(_, v)| (*v).to_owned())
         };
         Config::from_lookup(get).unwrap_err()
+    }
+
+    #[test]
+    fn gateway_settings_fail_closed() {
+        assert_eq!(
+            qr_err(&[], "INTERNAL_AUTH_SECRET"),
+            ConfigError::MissingInternalSecret
+        );
+        assert_eq!(
+            qr_err(&[("INTERNAL_AUTH_SECRET", "pendek")], ""),
+            ConfigError::InternalSecretTooShort(6)
+        );
+        for bad in ["https://core:8000", "http://", "http://h/x", "ftp://h"] {
+            assert_eq!(
+                qr_err(&[("CORE_API_URL", bad)], ""),
+                ConfigError::InvalidCoreApiUrl,
+                "{bad}"
+            );
+        }
     }
 
     #[test]
