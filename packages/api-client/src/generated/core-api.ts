@@ -246,6 +246,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/encounters/{encounter_id}/nutrition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Encounter Nutrition
+         * @description Skrining terkini (terbaru dulu) dan riwayat order diet satu kunjungan.
+         */
+        get: operations["encounter_nutrition_api_v1_encounters__encounter_id__nutrition_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/encounters/{encounter_id}/prescriptions": {
         parameters: {
             query?: never;
@@ -907,6 +927,123 @@ export interface paths {
         get: operations["integrations_status_api_v1_integrations_status_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/diet-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Diet Order
+         * @description Order diet rawat inap; order aktif sebelumnya otomatis dihentikan (ganti diet).
+         */
+        post: operations["create_diet_order_api_v1_nutrition_diet_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/diet-orders/{order_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop Diet Order */
+        post: operations["stop_diet_order_api_v1_nutrition_diet_orders__order_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/meal-distributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Distribute Meal
+         * @description Catat distribusi satu waktu makan; hanya hari ini atau terlambat 1 hari.
+         */
+        post: operations["distribute_meal_api_v1_nutrition_meal_distributions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/meal-distributions/{meal_id}/intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Intake
+         * @description Catat sisa/asupan makan sekali per distribusi yang diantar.
+         */
+        post: operations["record_intake_api_v1_nutrition_meal_distributions__meal_id__intake_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/meal-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meal Plan
+         * @description Menu diet harian rawat inap per waktu makan + rekap porsi dapur (tanpa diet puasa).
+         */
+        get: operations["meal_plan_api_v1_nutrition_meal_plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/screenings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Screening
+         * @description Skrining gizi; risiko dihitung server. Koreksi lewat `supersedes_id`.
+         */
+        post: operations["create_screening_api_v1_nutrition_screenings_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2249,6 +2386,65 @@ export interface components {
             /** Rank */
             rank: string;
         };
+        /** DietOrderCreate */
+        DietOrderCreate: {
+            /**
+             * Diet Code
+             * @enum {string}
+             */
+            diet_code: "biasa" | "dm" | "rendah_garam" | "rendah_lemak" | "rendah_protein" | "tktp" | "rendah_purin" | "lambung" | "hati" | "cair_jernih" | "puasa" | "lainnya";
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Energy Kcal */
+            energy_kcal?: number | null;
+            /** Notes */
+            notes?: string | null;
+            /** Protein G */
+            protein_g?: number | null;
+            /**
+             * Texture
+             * @default biasa
+             * @enum {string}
+             */
+            texture: "biasa" | "lunak" | "saring" | "cair";
+        };
+        /** DietOrderView */
+        DietOrderView: {
+            /** Diet Code */
+            diet_code: string;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Energy Kcal */
+            energy_kcal: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Ordered At
+             * Format: date-time
+             */
+            ordered_at: string;
+            /** Ordered By Name */
+            ordered_by_name: string;
+            /** Protein G */
+            protein_g: number | null;
+            /** Status */
+            status: string;
+            /** Stopped At */
+            stopped_at: string | null;
+            /** Texture */
+            texture: string;
+        };
         /** DirectoryEntry */
         DirectoryEntry: {
             /** Employee No */
@@ -2474,6 +2670,13 @@ export interface components {
             payer_type: "umum" | "bpjs" | "asuransi";
             /** Practitioner Id */
             practitioner_id?: string | null;
+        };
+        /** EncounterNutrition */
+        EncounterNutrition: {
+            /** Diet Orders */
+            diet_orders: components["schemas"]["DietOrderView"][];
+            /** Screenings */
+            screenings: components["schemas"]["NutritionScreeningView"][];
         };
         /** EncounterView */
         EncounterView: {
@@ -2875,6 +3078,135 @@ export interface components {
             /** Mapped */
             mapped: boolean;
         };
+        /** MealDistributionCreate */
+        MealDistributionCreate: {
+            /**
+             * Diet Order Id
+             * Format: uuid
+             */
+            diet_order_id: string;
+            /**
+             * Meal Time
+             * @enum {string}
+             */
+            meal_time: "pagi" | "selingan_pagi" | "siang" | "selingan_sore" | "malam";
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "diantar" | "tidak_diantar";
+            /**
+             * Service Date
+             * Format: date
+             */
+            service_date: string;
+            /** Skip Reason */
+            skip_reason?: ("puasa" | "pemeriksaan" | "pasien_tidak_ada" | "menolak" | "lainnya") | null;
+        };
+        /** MealDistributionView */
+        MealDistributionView: {
+            /**
+             * Diet Order Id
+             * Format: uuid
+             */
+            diet_order_id: string;
+            /**
+             * Distributed At
+             * Format: date-time
+             */
+            distributed_at: string;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Intake */
+            intake: string | null;
+            /** Meal Time */
+            meal_time: string;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Service Date
+             * Format: date
+             */
+            service_date: string;
+            /** Skip Reason */
+            skip_reason: string | null;
+        };
+        /** MealIntakeRecord */
+        MealIntakeRecord: {
+            /**
+             * Intake
+             * @enum {string}
+             */
+            intake: "habis" | "sebagian" | "sedikit" | "tidak_dimakan";
+        };
+        /** MealPlan */
+        MealPlan: {
+            /** Meal Time */
+            meal_time: string;
+            /** Portions */
+            portions: components["schemas"]["MealPortion"][];
+            /** Rows */
+            rows: components["schemas"]["MealPlanRow"][];
+            /**
+             * Service Date
+             * Format: date
+             */
+            service_date: string;
+        };
+        /** MealPlanRow */
+        MealPlanRow: {
+            /** Diet Code */
+            diet_code: string;
+            /**
+             * Diet Order Id
+             * Format: uuid
+             */
+            diet_order_id: string;
+            /** Distribution Id */
+            distribution_id: string | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Energy Kcal */
+            energy_kcal: number | null;
+            /** Intake */
+            intake: string | null;
+            /** Mrn */
+            mrn: string;
+            /** Notes */
+            notes: string | null;
+            /** Outcome */
+            outcome: string | null;
+            /** Patient Name */
+            patient_name: string;
+            /** Protein G */
+            protein_g: number | null;
+            /** Risk */
+            risk: string | null;
+            /** Skip Reason */
+            skip_reason: string | null;
+            /** Texture */
+            texture: string;
+        };
+        /** MealPortion */
+        MealPortion: {
+            /** Diet Code */
+            diet_code: string;
+            /** Portions */
+            portions: number;
+            /** Texture */
+            texture: string;
+        };
         /** MoveResult */
         MoveResult: {
             /** Balance */
@@ -2884,6 +3216,65 @@ export interface components {
              * Format: uuid
              */
             batch_id: string;
+        };
+        /** NutritionScreeningCreate */
+        NutritionScreeningCreate: {
+            /** Assessed At */
+            assessed_at?: string | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Height Cm */
+            height_cm?: number | string | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "mst" | "nrs_2002" | "strong_kids";
+            /** Score */
+            score: number;
+            /** Supersedes Id */
+            supersedes_id?: string | null;
+            /** Weight Kg */
+            weight_kg?: number | string | null;
+        };
+        /** NutritionScreeningView */
+        NutritionScreeningView: {
+            /**
+             * Assessed At
+             * Format: date-time
+             */
+            assessed_at: string;
+            /** Assessed By Name */
+            assessed_by_name: string;
+            /** Bmi */
+            bmi: string | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Height Cm */
+            height_cm: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Method */
+            method: string;
+            /** Needs Full Assessment */
+            needs_full_assessment: boolean;
+            /** Risk */
+            risk: string;
+            /** Score */
+            score: number;
+            /** Supersedes Id */
+            supersedes_id: string | null;
+            /** Weight Kg */
+            weight_kg: string | null;
         };
         /** PackageCreate */
         PackageCreate: {
@@ -4438,6 +4829,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DossierView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    encounter_nutrition_api_v1_encounters__encounter_id__nutrition_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterNutrition"];
                 };
             };
             /** @description Error */
@@ -6076,6 +6498,203 @@ export interface operations {
                             [key: string]: unknown;
                         };
                     };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_diet_order_api_v1_nutrition_diet_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DietOrderCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DietOrderView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    stop_diet_order_api_v1_nutrition_diet_orders__order_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DietOrderView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    distribute_meal_api_v1_nutrition_meal_distributions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealDistributionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealDistributionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    record_intake_api_v1_nutrition_meal_distributions__meal_id__intake_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealIntakeRecord"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealDistributionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    meal_plan_api_v1_nutrition_meal_plan_get: {
+        parameters: {
+            query: {
+                meal_time: "pagi" | "selingan_pagi" | "siang" | "selingan_sore" | "malam";
+                service_date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlan"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_screening_api_v1_nutrition_screenings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NutritionScreeningCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NutritionScreeningView"];
                 };
             };
             /** @description Error */

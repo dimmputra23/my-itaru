@@ -34,6 +34,7 @@ from core_api.models.interop import (
     IhsPractitionerMapping,
 )
 from core_api.models.masterdata import Clinic, Icd9cmCode, Icd10Code, Region
+from core_api.models.nutrition import DietOrder, MealDistribution, NutritionAssessment
 from core_api.models.pharmacy import (
     DefectaOrder,
     ItemBatch,
@@ -50,6 +51,9 @@ from core_api.models.surgery import (
 )
 
 __all__ = [
+    "DietOrder",
+    "MealDistribution",
+    "NutritionAssessment",
     "SurgeryBooking",
     "SurgeryConsumable",
     "SurgeryPackage",

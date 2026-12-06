@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ErrorBanner } from "./components/ui";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { HrModule } from "./modules/hr/HrModule";
+import { GiziModule } from "./modules/gizi/GiziModule";
+import { GIZI_PERMISSIONS } from "./modules/gizi/shared";
 import { IcuModule } from "./modules/icu/IcuModule";
 import { OkModule } from "./modules/ok/OkModule";
 import { OK_PERMISSIONS } from "./modules/ok/shared";
@@ -47,6 +49,7 @@ export function AppRoutes() {
       <Route path="/rme/:encounterId" element={<RequireAuth permissions={["patient.read"]}><RmePage /></RequireAuth>} />
       <Route path="/sdm" element={<RequireAuth><HrModule /></RequireAuth>} />
       <Route path="/ok" element={<RequireAuth permissions={[...OK_PERMISSIONS, "patient.read"]}><OkModule /></RequireAuth>} />
+      <Route path="/gizi" element={<RequireAuth permissions={GIZI_PERMISSIONS}><GiziModule /></RequireAuth>} />
       <Route path="/icu" element={<RequireAuth permissions={ICU_PERMISSIONS}><IcuModule /></RequireAuth>} />
       <Route path="/farmasi" element={<RequireAuth permissions={PHARMACY_PERMISSIONS}><PharmacyModule /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

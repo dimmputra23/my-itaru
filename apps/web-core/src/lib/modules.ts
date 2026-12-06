@@ -1,4 +1,4 @@
-import { ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, Scissors, Users } from "lucide-react";
+import { ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, Scissors, Users, Utensils } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -51,6 +51,14 @@ export const MODULES: ModuleDef[] = [
     icon: HeartPulse,
     category: "Unit Khusus",
     permissions: ["icu.admission.manage", "icu.ventilator.write", "vitals.write", "fluid_balance.write"],
+  },
+  {
+    id: "gizi",
+    label: "Gizi Klinik",
+    path: "/gizi",
+    icon: Utensils,
+    category: "Unit Khusus",
+    permissions: ["nutrition.screening.write", "nutrition.diet_order.write", "nutrition.meal.distribute"],
   },
   {
     id: "sdm",

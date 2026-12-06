@@ -1494,6 +1494,184 @@
         "title": "DiagnosisView",
         "type": "object"
       },
+      "DietOrderCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "diet_code": {
+            "enum": [
+              "biasa",
+              "dm",
+              "rendah_garam",
+              "rendah_lemak",
+              "rendah_protein",
+              "tktp",
+              "rendah_purin",
+              "lambung",
+              "hati",
+              "cair_jernih",
+              "puasa",
+              "lainnya"
+            ],
+            "title": "Diet Code",
+            "type": "string"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "energy_kcal": {
+            "anyOf": [
+              {
+                "maximum": 6000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kcal"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "maximum": 400.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          },
+          "texture": {
+            "default": "biasa",
+            "enum": [
+              "biasa",
+              "lunak",
+              "saring",
+              "cair"
+            ],
+            "title": "Texture",
+            "type": "string"
+          }
+        },
+        "required": [
+          "encounter_id",
+          "diet_code"
+        ],
+        "title": "DietOrderCreate",
+        "type": "object"
+      },
+      "DietOrderView": {
+        "properties": {
+          "diet_code": {
+            "title": "Diet Code",
+            "type": "string"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "energy_kcal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kcal"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "ordered_at": {
+            "format": "date-time",
+            "title": "Ordered At",
+            "type": "string"
+          },
+          "ordered_by_name": {
+            "title": "Ordered By Name",
+            "type": "string"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "stopped_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped At"
+          },
+          "texture": {
+            "title": "Texture",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "diet_code",
+          "texture",
+          "energy_kcal",
+          "protein_g",
+          "notes",
+          "status",
+          "ordered_at",
+          "ordered_by_name",
+          "stopped_at"
+        ],
+        "title": "DietOrderView",
+        "type": "object"
+      },
       "DirectoryEntry": {
         "properties": {
           "employee_no": {
@@ -2316,6 +2494,30 @@
           "payer_type"
         ],
         "title": "EncounterCreate",
+        "type": "object"
+      },
+      "EncounterNutrition": {
+        "properties": {
+          "diet_orders": {
+            "items": {
+              "$ref": "#/components/schemas/DietOrderView"
+            },
+            "title": "Diet Orders",
+            "type": "array"
+          },
+          "screenings": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionScreeningView"
+            },
+            "title": "Screenings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "screenings",
+          "diet_orders"
+        ],
+        "title": "EncounterNutrition",
         "type": "object"
       },
       "EncounterView": {
@@ -3360,6 +3562,353 @@
         "title": "Mapped",
         "type": "object"
       },
+      "MealDistributionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "diet_order_id": {
+            "format": "uuid",
+            "title": "Diet Order Id",
+            "type": "string"
+          },
+          "meal_time": {
+            "enum": [
+              "pagi",
+              "selingan_pagi",
+              "siang",
+              "selingan_sore",
+              "malam"
+            ],
+            "title": "Meal Time",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "diantar",
+              "tidak_diantar"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "service_date": {
+            "format": "date",
+            "title": "Service Date",
+            "type": "string"
+          },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "puasa",
+                  "pemeriksaan",
+                  "pasien_tidak_ada",
+                  "menolak",
+                  "lainnya"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          }
+        },
+        "required": [
+          "diet_order_id",
+          "service_date",
+          "meal_time",
+          "outcome"
+        ],
+        "title": "MealDistributionCreate",
+        "type": "object"
+      },
+      "MealDistributionView": {
+        "properties": {
+          "diet_order_id": {
+            "format": "uuid",
+            "title": "Diet Order Id",
+            "type": "string"
+          },
+          "distributed_at": {
+            "format": "date-time",
+            "title": "Distributed At",
+            "type": "string"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "intake": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intake"
+          },
+          "meal_time": {
+            "title": "Meal Time",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "service_date": {
+            "format": "date",
+            "title": "Service Date",
+            "type": "string"
+          },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          }
+        },
+        "required": [
+          "id",
+          "diet_order_id",
+          "encounter_id",
+          "service_date",
+          "meal_time",
+          "outcome",
+          "skip_reason",
+          "distributed_at",
+          "intake"
+        ],
+        "title": "MealDistributionView",
+        "type": "object"
+      },
+      "MealIntakeRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "intake": {
+            "enum": [
+              "habis",
+              "sebagian",
+              "sedikit",
+              "tidak_dimakan"
+            ],
+            "title": "Intake",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intake"
+        ],
+        "title": "MealIntakeRecord",
+        "type": "object"
+      },
+      "MealPlan": {
+        "properties": {
+          "meal_time": {
+            "title": "Meal Time",
+            "type": "string"
+          },
+          "portions": {
+            "items": {
+              "$ref": "#/components/schemas/MealPortion"
+            },
+            "title": "Portions",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/MealPlanRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "service_date": {
+            "format": "date",
+            "title": "Service Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service_date",
+          "meal_time",
+          "rows",
+          "portions"
+        ],
+        "title": "MealPlan",
+        "type": "object"
+      },
+      "MealPlanRow": {
+        "properties": {
+          "diet_code": {
+            "title": "Diet Code",
+            "type": "string"
+          },
+          "diet_order_id": {
+            "format": "uuid",
+            "title": "Diet Order Id",
+            "type": "string"
+          },
+          "distribution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distribution Id"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "energy_kcal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kcal"
+          },
+          "intake": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intake"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk"
+          },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          },
+          "texture": {
+            "title": "Texture",
+            "type": "string"
+          }
+        },
+        "required": [
+          "diet_order_id",
+          "encounter_id",
+          "patient_name",
+          "mrn",
+          "diet_code",
+          "texture",
+          "energy_kcal",
+          "protein_g",
+          "notes",
+          "risk",
+          "distribution_id",
+          "outcome",
+          "skip_reason",
+          "intake"
+        ],
+        "title": "MealPlanRow",
+        "type": "object"
+      },
+      "MealPortion": {
+        "properties": {
+          "diet_code": {
+            "title": "Diet Code",
+            "type": "string"
+          },
+          "portions": {
+            "title": "Portions",
+            "type": "integer"
+          },
+          "texture": {
+            "title": "Texture",
+            "type": "string"
+          }
+        },
+        "required": [
+          "diet_code",
+          "texture",
+          "portions"
+        ],
+        "title": "MealPortion",
+        "type": "object"
+      },
       "MoveResult": {
         "properties": {
           "balance": {
@@ -3377,6 +3926,194 @@
           "balance"
         ],
         "title": "MoveResult",
+        "type": "object"
+      },
+      "NutritionScreeningCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessed At"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "maximum": 250.0,
+                "minimum": 20.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "method": {
+            "enum": [
+              "mst",
+              "nrs_2002",
+              "strong_kids"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "score": {
+            "maximum": 7.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "integer"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "maximum": 400.0,
+                "minimum": 0.3,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "required": [
+          "encounter_id",
+          "method",
+          "score"
+        ],
+        "title": "NutritionScreeningCreate",
+        "type": "object"
+      },
+      "NutritionScreeningView": {
+        "properties": {
+          "assessed_at": {
+            "format": "date-time",
+            "title": "Assessed At",
+            "type": "string"
+          },
+          "assessed_by_name": {
+            "title": "Assessed By Name",
+            "type": "string"
+          },
+          "bmi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bmi"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "needs_full_assessment": {
+            "title": "Needs Full Assessment",
+            "type": "boolean"
+          },
+          "risk": {
+            "title": "Risk",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "supersedes_id",
+          "method",
+          "score",
+          "risk",
+          "weight_kg",
+          "height_cm",
+          "bmi",
+          "needs_full_assessment",
+          "assessed_at",
+          "assessed_by_name"
+        ],
+        "title": "NutritionScreeningView",
         "type": "object"
       },
       "PackageCreate": {
@@ -6976,6 +7713,50 @@
         ]
       }
     },
+    "/api/v1/encounters/{encounter_id}/nutrition": {
+      "get": {
+        "description": "Skrining terkini (terbaru dulu) dan riwayat order diet satu kunjungan.",
+        "operationId": "encounter_nutrition_api_v1_encounters__encounter_id__nutrition_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterNutrition"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Encounter Nutrition",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/v1/encounters/{encounter_id}/prescriptions": {
       "get": {
         "operationId": "encounter_prescriptions_api_v1_encounters__encounter_id__prescriptions_get",
@@ -9573,6 +10354,296 @@
           }
         },
         "summary": "Integrations Status"
+      }
+    },
+    "/api/v1/nutrition/diet-orders": {
+      "post": {
+        "description": "Order diet rawat inap; order aktif sebelumnya otomatis dihentikan (ganti diet).",
+        "operationId": "create_diet_order_api_v1_nutrition_diet_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DietOrderCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DietOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Diet Order",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/diet-orders/{order_id}/stop": {
+      "post": {
+        "operationId": "stop_diet_order_api_v1_nutrition_diet_orders__order_id__stop_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DietOrderView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Stop Diet Order",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/meal-distributions": {
+      "post": {
+        "description": "Catat distribusi satu waktu makan; hanya hari ini atau terlambat 1 hari.",
+        "operationId": "distribute_meal_api_v1_nutrition_meal_distributions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealDistributionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealDistributionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Distribute Meal",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/meal-distributions/{meal_id}/intake": {
+      "post": {
+        "description": "Catat sisa/asupan makan sekali per distribusi yang diantar.",
+        "operationId": "record_intake_api_v1_nutrition_meal_distributions__meal_id__intake_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealIntakeRecord"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealDistributionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Record Intake",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/meal-plan": {
+      "get": {
+        "description": "Menu diet harian rawat inap per waktu makan + rekap porsi dapur (tanpa diet puasa).",
+        "operationId": "meal_plan_api_v1_nutrition_meal_plan_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "meal_time",
+            "required": true,
+            "schema": {
+              "enum": [
+                "pagi",
+                "selingan_pagi",
+                "siang",
+                "selingan_sore",
+                "malam"
+              ],
+              "title": "Meal Time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "service_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Service Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Meal Plan",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/screenings": {
+      "post": {
+        "description": "Skrining gizi; risiko dihitung server. Koreksi lewat `supersedes_id`.",
+        "operationId": "create_screening_api_v1_nutrition_screenings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NutritionScreeningCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionScreeningView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Screening",
+        "tags": [
+          "nutrition"
+        ]
       }
     },
     "/api/v1/ok/bookings": {

@@ -15,5 +15,5 @@
 - Referensi UI: docs/legacy/app-inti-map.md (app lama db-inti).
 - Fase 3d (PR #21, merge): ADR 0019, domain 06 ICU + UI /icu.
 - Dev DB: container myitaru-dev-postgres-1 (docker start), password dari env container.
-- Fase 3e (feat/ok): ADR 0020, domain 07 OK (paket, booking + bentrok kamar, status intra-operasi, BMHP FEFO via kartu stok, laporan operasi) + UI /ok; direktori pegawai kini memuat staff_user_id.
-- Berikut: review/merge PR 3e, lalu domain 08 Gizi (sesi baru).
+- Fase 3e (PR #22, merge): ADR 0020, domain 07 OK (paket, booking + bentrok kamar, status intra-operasi, BMHP FEFO via kartu stok, laporan operasi) + UI /ok; direktori pegawai kini memuat staff_user_id.
+- Berikut: domain 08 Gizi (branch feat/gizi dari main).
