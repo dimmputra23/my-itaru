@@ -46,3 +46,4 @@
 - `migrations/versions/1df779526be2_*` — `clinical_dossiers` + trigger `clinical_dossiers_guard` (final tak bisa ubah/hapus, addendum ke akar final form sama), blokir TRUNCATE.
 - `tests/test_dossier_forms.py` — integritas katalog (izin ada di seed), skor Morse/Humpty Dumpty/Barthel/APGAR/nyeri/fluid balance, validasi tanpa echo.
 - `tests/test_dossiers_api.py` — draf→final→addendum, izin per form, penulis, kunci otomatis saat kunjungan ditutup, trigger, audit tanpa isi/skor.
+- `src/core_api/openapi_export.py` — ekspor kontrak publik ke `contracts/openapi/core-api.json` (`--check` untuk CI); `tests/test_openapi_export.py`.

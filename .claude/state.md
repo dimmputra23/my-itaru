@@ -13,7 +13,8 @@
 - Fase 1g-d: ADR 0014, catatan klinis + trigger, endpoint SOAP/diagnosis. PR #13 merge.
 - Owner: kerjakan semua yang belum ada dulu, E2E lintas layanan di akhir. Urutan: domain 02 sisa → 1h OpenAPI+TS → frontend → domain 03–19 + integrasi.
 - Fase 1g-e: endpoint CPPT + tindakan ICD-9. PR #14 merge.
-- Fase 1g-f (branch feat/clinical-dossiers): ADR 0015 (Diusulkan), clinical_dossiers (1df779526be2), 24 form + skor, endpoint. py 133 lulus. PR dibuka.
+- Fase 1g-f: ADR 0015 (Diusulkan), clinical_dossiers, 24 form + skor. PR #15 merge.
+- Fase 1h (branch feat/openapi-contracts): contracts/openapi (core generate + edge tangan + test drift), packages/api-client (openapi-fetch). PR dibuka.
 - Utang: SQLx belum `query!`/`sqlx prepare` (ADR-0002); role DB produksi INSERT/SELECT-only untuk audit; masa simpan audit (Fase 10).
 - Toolchain: refresh PATH di PowerShell tiap perintah; gh di "/c/Program Files/GitHub CLI"; deny rule memblokir baca lockfile.
-- Berikut: 1h OpenAPI + client TS → frontend.
+- Berikut: frontend (apps/) memakai @myitaru/api-client.

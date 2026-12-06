@@ -1,0 +1,22 @@
+{
+  "name": "@myitaru/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Client TS bertipe dari contracts/openapi (sumber kebenaran kontrak API).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript ../../contracts/openapi/core-api.json -o src/generated/core-api.ts && openapi-typescript ../../contracts/openapi/security-edge.yaml -o src/generated/security-edge.ts",
+    "lint": "openapi-typescript ../../contracts/openapi/core-api.json -o src/generated/core-api.ts --check && openapi-typescript ../../contracts/openapi/security-edge.yaml -o src/generated/security-edge.ts --check",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}
