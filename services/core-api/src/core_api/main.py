@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from core_api import clinical_notes, encounters, patients
+from core_api import clinical_notes, cppt, encounters, patients, procedures
 from core_api.config import Settings, get_settings
 from core_api.db import ping
 from core_api.errors import ApiError, api_error_handler
@@ -14,6 +14,8 @@ app.add_exception_handler(ApiError, api_error_handler)
 app.include_router(patients.router)
 app.include_router(encounters.router)
 app.include_router(clinical_notes.router)
+app.include_router(cppt.router)
+app.include_router(procedures.router)
 
 
 @app.exception_handler(RequestValidationError)

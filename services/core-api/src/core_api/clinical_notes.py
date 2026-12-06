@@ -24,16 +24,16 @@ MAX_FIELD_CHARS = 20_000
 
 router = APIRouter(tags=["clinical-notes"])
 
-Field20k = Field(default=None, max_length=MAX_FIELD_CHARS)
+OptionalText = Field(default=None, max_length=MAX_FIELD_CHARS)
 
 
 class SoapBody(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    subjective: str | None = Field20k
-    objective: str | None = Field20k
-    assessment: str | None = Field20k
-    plan: str | None = Field20k
+    subjective: str | None = OptionalText
+    objective: str | None = OptionalText
+    assessment: str | None = OptionalText
+    plan: str | None = OptionalText
 
     @model_validator(mode="after")
     def not_empty(self) -> "SoapBody":
@@ -91,7 +91,7 @@ def _soap(row: RowMapping) -> SoapView:
     return SoapView(**dict(row))
 
 
-def _encounter_status(conn: Connection, encounter_id: uuid.UUID) -> str:
+def encounter_status(conn: Connection, encounter_id: uuid.UUID) -> str:
     # FOR SHARE: kunjungan tidak bisa diselesaikan bersamaan dengan penulisan catatan.
     current = conn.execute(
         text("SELECT status FROM encounters WHERE id = :id FOR SHARE"), {"id": encounter_id}
@@ -101,8 +101,8 @@ def _encounter_status(conn: Connection, encounter_id: uuid.UUID) -> str:
     return current
 
 
-def _require_active(conn: Connection, encounter_id: uuid.UUID) -> None:
-    if _encounter_status(conn, encounter_id) != "in-progress":
+def require_active(conn: Connection, encounter_id: uuid.UUID) -> None:
+    if encounter_status(conn, encounter_id) != "in-progress":
         raise ApiError(
             409, "ENCOUNTER_NOT_ACTIVE", "Kunjungan harus berstatus sedang diperiksa (in-progress)."
         )
@@ -126,7 +126,7 @@ def _editable_draft(conn: Connection, note_id: uuid.UUID, author: uuid.UUID) -> 
         raise ApiError(403, "NOT_AUTHOR", "Hanya penulis yang dapat mengubah draf ini.")
     if row["locked_at"] is not None:
         raise ApiError(409, "SOAP_LOCKED", "Catatan sudah dikunci; gunakan addendum.")
-    _require_active(conn, row["encounter_id"])
+    require_active(conn, row["encounter_id"])
     return row
 
 
@@ -146,7 +146,7 @@ def lock_drafts(conn: Connection, encounter_id: uuid.UUID) -> int:
 @router.post("/api/v1/encounters/{encounter_id}/soap", status_code=status.HTTP_201_CREATED)
 def create_soap(encounter_id: uuid.UUID, body: SoapBody, staff: Staff, conn: Conn) -> SoapView:
     staff.require_any(SOAP_WRITE)
-    _require_active(conn, encounter_id)
+    require_active(conn, encounter_id)
     row = (
         conn.execute(
             text(
@@ -229,7 +229,7 @@ def add_addendum(note_id: uuid.UUID, body: SoapBody, staff: Staff, conn: Conn) -
 @router.get("/api/v1/encounters/{encounter_id}/soap")
 def list_soap(encounter_id: uuid.UUID, staff: Staff, conn: Conn) -> dict[str, list[SoapView]]:
     staff.require_any(READ)
-    _encounter_status(conn, encounter_id)
+    encounter_status(conn, encounter_id)
     rows = (
         conn.execute(
             text(
@@ -260,7 +260,7 @@ def add_diagnosis(
     encounter_id: uuid.UUID, body: DiagnosisBody, staff: Staff, conn: Conn
 ) -> DiagnosisView:
     staff.require_any(ICD_WRITE)
-    _require_active(conn, encounter_id)
+    require_active(conn, encounter_id)
     code = body.icd10_code.upper()
     active = conn.execute(
         text("SELECT 1 FROM icd10_codes WHERE code = :c AND is_active"), {"c": code}
@@ -302,7 +302,7 @@ def remove_diagnosis(diagnosis_id: uuid.UUID, staff: Staff, conn: Conn) -> Respo
     ).scalar_one_or_none()
     if encounter_id is None:
         raise ApiError(404, "DIAGNOSIS_NOT_FOUND", "Diagnosis tidak ditemukan.")
-    _require_active(conn, encounter_id)
+    require_active(conn, encounter_id)
     conn.execute(text("DELETE FROM diagnoses_icd10 WHERE id = :id"), {"id": diagnosis_id})
     audit.record(conn, staff, "diagnosis.remove", ("diagnosis", str(diagnosis_id)))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -313,7 +313,7 @@ def list_diagnoses(
     encounter_id: uuid.UUID, staff: Staff, conn: Conn
 ) -> dict[str, list[DiagnosisView]]:
     staff.require_any(READ)
-    _encounter_status(conn, encounter_id)
+    encounter_status(conn, encounter_id)
     rows = (
         conn.execute(
             text(f"{_DX_SELECT} WHERE d.encounter_id = :e ORDER BY d.rank, d.created_at"),
