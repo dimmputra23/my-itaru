@@ -8,7 +8,8 @@
 - Fase 1e: document_registry (c3d9e1f27a40), Ed25519 QR, /documents, publik /v/{token}; env QR_SIGNING_KEY/_ID/FACILITY_NAME wajib.
 - Fase 1f: master ICD/wilayah/poli (3fa43d79cac5) + CLI core_api.masterdata; data via CSV. PR #9 merge.
 - Fase 1g-a: ADR 0012, patients + encounters (d9d7f17d70ea), core_api.phi. PR #10 merge.
-- Fase 1g-b (branch feat/gateway-patients): ADR 0013 gateway; security-edge gateway.rs (/api/* → core-api, HMAC INTERNAL_AUTH_SECRET); core-api edge_auth + endpoint pasien (buat/cari/baca, audit). py 81 + rust 40 lulus. PR dibuka.
+- Fase 1g-b: ADR 0013 gateway (HMAC INTERNAL_AUTH_SECRET), endpoint pasien. PR #11 merge.
+- Fase 1g-c (branch feat/encounters): endpoint kunjungan (buat/baca/status/daftar, transisi FHIR, izin per status, audit). py 89 lulus. PR dibuka.
 - Utang: SQLx belum `query!`/`sqlx prepare` (ADR-0002); role DB produksi INSERT/SELECT-only untuk audit; masa simpan audit (Fase 10).
 - Toolchain: refresh PATH di PowerShell tiap perintah; gh di "/c/Program Files/GitHub CLI"; deny rule memblokir baca lockfile.
-- Berikut: endpoint kunjungan → 1h OpenAPI + client TS.
+- Berikut: SOAP/CPPT + diagnosis ICD (domain 02 sisa) → 1h OpenAPI + client TS.
