@@ -42,8 +42,18 @@ from core_api.models.pharmacy import (
     PrescriptionItem,
     StockCard,
 )
+from core_api.models.surgery import (
+    SurgeryBooking,
+    SurgeryConsumable,
+    SurgeryPackage,
+    SurgeryReport,
+)
 
 __all__ = [
+    "SurgeryBooking",
+    "SurgeryConsumable",
+    "SurgeryPackage",
+    "SurgeryReport",
     "IcuAdmission",
     "IcuFluidBalance",
     "IcuVitalFlow",

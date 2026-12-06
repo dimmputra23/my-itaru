@@ -25,6 +25,8 @@ export const MOVEMENT: Record<string, string> = {
   transfer_out: "Mutasi keluar",
   transfer_in: "Mutasi masuk",
   adjust: "Penyesuaian",
+  surgery_use: "Pemakaian OK",
+  surgery_return: "Pengembalian OK",
 };
 export const WARNING: Record<string, string> = {
   inactive: "Nonaktif",

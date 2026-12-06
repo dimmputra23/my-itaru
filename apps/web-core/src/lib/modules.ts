@@ -1,4 +1,4 @@
-import { ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, Users } from "lucide-react";
+import { ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, Scissors, Users } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -35,6 +35,14 @@ export const MODULES: ModuleDef[] = [
     icon: Pill,
     category: "Penunjang",
     permissions: ["pharmacy.rx.review", "pharmacy.label.print", "pharmacy.stock.manage", "pharmacy.narcotic.dispense", "pharmacy.defecta.manage"],
+  },
+  {
+    id: "ok",
+    label: "Kamar Operasi (OK)",
+    path: "/ok",
+    icon: Scissors,
+    category: "Penunjang",
+    permissions: ["order.ok.create", "ok.schedule.manage", "ok.package.manage"],
   },
   {
     id: "icu",

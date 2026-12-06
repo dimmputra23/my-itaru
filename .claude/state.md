@@ -13,6 +13,7 @@
 - Fase 3b (PR #19, merge): ADR 0017, domain 04 SDM + UI /sdm.
 - Fase 3c (PR #20, merge): ADR 0018, domain 05 farmasi (katalog, stok batch FEFO, kartu stok append-only, e-resep + safety check, verifikasi ganda, etiket, lap. narkotika, defecta) + UI /farmasi + tab E-Resep RME; E2E stack nyata lulus.
 - Referensi UI: docs/legacy/app-inti-map.md (app lama db-inti).
-- Fase 3d (feat/icu): ADR 0019, domain 06 ICU (admisi, flowsheet vital/ventilator/balance cairan append-only + koreksi supersedes) + UI /icu; tes core-api & web-core lulus; E2E lintas layanan belum (dikumpulkan di akhir).
+- Fase 3d (PR #21, merge): ADR 0019, domain 06 ICU + UI /icu.
 - Dev DB: container myitaru-dev-postgres-1 (docker start), password dari env container.
-- Berikut: review/merge PR 3d, lalu domain 07 OK (sesi baru).
+- Fase 3e (feat/ok): ADR 0020, domain 07 OK (paket, booking + bentrok kamar, status intra-operasi, BMHP FEFO via kartu stok, laporan operasi) + UI /ok; direktori pegawai kini memuat staff_user_id.
+- Berikut: review/merge PR 3e, lalu domain 08 Gizi (sesi baru).

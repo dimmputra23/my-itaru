@@ -91,7 +91,8 @@ EMPLOYEE_COLS = (
 )
 EMPLOYEE_BY_ID = f"SELECT {EMPLOYEE_COLS} FROM employees WHERE id = :id"  # noqa: S608 - konstan
 DIRECTORY_COLS = (
-    "id, employee_no, full_name, unit, position, profession, is_active, work_phone, work_email"
+    "id, employee_no, full_name, unit, position, profession, is_active, work_phone, work_email, "
+    "staff_user_id"
 )
 
 
@@ -144,6 +145,7 @@ class DirectoryEntry(BaseModel):
     is_active: bool
     work_phone: str | None
     work_email: str | None
+    staff_user_id: uuid.UUID | None
 
 
 class EmployeeView(DirectoryEntry):

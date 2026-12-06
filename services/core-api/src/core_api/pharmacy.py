@@ -187,7 +187,8 @@ def list_items(
     include_inactive: bool = False,
 ) -> dict[str, list[ItemView]]:
     """Katalog untuk dokter (e-resep) dan farmasi; item nonaktif hanya untuk pengelola stok."""
-    staff.require_any(RX_WRITE, *PHARMACY_ANY)
+    # Petugas OK memilih BMHP operasi dan isi paket (ADR-0020).
+    staff.require_any(RX_WRITE, *PHARMACY_ANY, "ok.schedule.manage", "ok.package.manage")
     if include_inactive:
         staff.require_any(STOCK)
     clauses = ["(:all OR is_active)"]
@@ -218,6 +219,7 @@ def move_stock(
     verified_by: uuid.UUID | None = None,
     prescription_item_id: uuid.UUID | None = None,
     defecta_order_id: uuid.UUID | None = None,
+    surgery_consumable_id: uuid.UUID | None = None,
     note: str | None = None,
 ) -> int:
     """Ubah saldo batch yang SUDAH dikunci pemanggil dan tulis kartu stok. Kembalikan saldo baru."""
@@ -231,8 +233,9 @@ def move_stock(
     conn.execute(
         text(
             "INSERT INTO stock_cards (batch_id, item_id, location, movement, qty_delta, "
-            "balance_after, prescription_item_id, defecta_order_id, note, performed_by, "
-            "verified_by) VALUES (:b, :i, :l, :m, :d, :bal, :rx, :df, :note, :by, :ver)"
+            "balance_after, prescription_item_id, defecta_order_id, surgery_consumable_id, note, "
+            "performed_by, verified_by) "
+            "VALUES (:b, :i, :l, :m, :d, :bal, :rx, :df, :sc, :note, :by, :ver)"
         ),
         {
             "b": batch["id"],
@@ -243,6 +246,7 @@ def move_stock(
             "bal": balance,
             "rx": prescription_item_id,
             "df": defecta_order_id,
+            "sc": surgery_consumable_id,
             "note": note,
             "by": staff.user_id,
             "ver": verified_by,
