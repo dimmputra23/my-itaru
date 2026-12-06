@@ -2,6 +2,7 @@
 
 from core_api.models.audit import AuditEvent
 from core_api.models.clinical import (
+    ClinicalDossier,
     CpptEntry,
     DiagnosisIcd10,
     Encounter,
@@ -23,6 +24,7 @@ __all__ = [
     "ActiveSession",
     "AuditEvent",
     "Clinic",
+    "ClinicalDossier",
     "CpptEntry",
     "DiagnosisIcd10",
     "DocumentRegistry",
