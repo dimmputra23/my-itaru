@@ -12,6 +12,7 @@ from core_api import (
     masterdata_api,
     patients,
     procedures,
+    satusehat_api,
 )
 from core_api.config import Settings, get_settings
 from core_api.db import ping
@@ -26,6 +27,7 @@ app.include_router(cppt.router)
 app.include_router(procedures.router)
 app.include_router(dossiers.router)
 app.include_router(masterdata_api.router)
+app.include_router(satusehat_api.router)
 
 
 @app.exception_handler(RequestValidationError)

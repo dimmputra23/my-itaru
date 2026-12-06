@@ -18,6 +18,7 @@ from core_api.dossiers import finalize_drafts
 from core_api.edge_auth import Staff, StaffContext
 from core_api.errors import ApiError
 from core_api.patients import READ, REGISTER, Conn
+from core_api.satusehat import enqueue_encounter
 
 router = APIRouter(tags=["encounters"])
 
@@ -172,12 +173,15 @@ def change_status(
         conn.execute(
             text(
                 "UPDATE encounters SET status = :s, "  # noqa: S608 - konstan
-                "ended_at = CASE WHEN :ends THEN now() ELSE ended_at END "
+                "ended_at = CASE WHEN :ends THEN now() ELSE ended_at END, "
+                "in_progress_at = CASE WHEN :starts "
+                "THEN coalesce(in_progress_at, now()) ELSE in_progress_at END "
                 f"WHERE id = :id RETURNING {_COLUMNS}"
             ),
             {
                 "s": body.status,
                 "ends": body.status in ("finished", "cancelled"),
+                "starts": body.status == "in-progress",
                 "id": encounter_id,
             },
         )
@@ -188,6 +192,9 @@ def change_status(
         # ADR-0014/0015: draf SOAP dan dossier ikut terkunci saat kunjungan ditutup.
         lock_drafts(conn, encounter_id)
         finalize_drafts(conn, encounter_id)
+    if body.status == "finished":
+        # ADR-0016: antre kirim SATUSEHAT di transaksi yang sama; terkirim saat kredensial ada.
+        enqueue_encounter(conn, encounter_id)
     audit.record(
         conn,
         staff,

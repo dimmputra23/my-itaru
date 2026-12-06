@@ -101,6 +101,8 @@ class Encounter(Base):
     )
     payer_type: Mapped[str] = mapped_column(String(16))
     started_at: Mapped[datetime] = _created_at()
+    # ADR-0016: waktu pertama masuk in-progress, untuk statusHistory FHIR.
+    in_progress_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff_users.id", ondelete="RESTRICT"))
     created_at: Mapped[datetime] = _created_at()

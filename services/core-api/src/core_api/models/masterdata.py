@@ -85,6 +85,8 @@ class Clinic(Base):
     code: Mapped[str] = mapped_column(String(32), unique=True)
     name: Mapped[str] = mapped_column(String(128))
     bpjs_poli_code: Mapped[str | None] = mapped_column(String(16))
+    # ADR-0016: id Location SATUSEHAT, diisi admin dari portal SATUSEHAT.
+    satusehat_location_id: Mapped[str | None] = mapped_column(String(64))
     is_active: Mapped[bool] = _active()
 
     __table_args__ = (

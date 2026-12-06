@@ -674,6 +674,49 @@
         "title": "EncounterView",
         "type": "object"
       },
+      "IhsInput": {
+        "additionalProperties": false,
+        "properties": {
+          "ihs_number": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "title": "Ihs Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ihs_number"
+        ],
+        "title": "IhsInput",
+        "type": "object"
+      },
+      "LocationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "location_id": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "title": "Location Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location_id"
+        ],
+        "title": "LocationInput",
+        "type": "object"
+      },
+      "Mapped": {
+        "properties": {
+          "mapped": {
+            "title": "Mapped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mapped"
+        ],
+        "title": "Mapped",
+        "type": "object"
+      },
       "PatientCreate": {
         "additionalProperties": false,
         "properties": {
@@ -954,6 +997,115 @@
         "title": "ProcedureView",
         "type": "object"
       },
+      "QueueItem": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "fhir_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fhir Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Code"
+          },
+          "next_attempt_at": {
+            "format": "date-time",
+            "title": "Next Attempt At",
+            "type": "string"
+          },
+          "resource_type": {
+            "title": "Resource Type",
+            "type": "string"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "resource_type",
+          "status",
+          "attempts",
+          "next_attempt_at",
+          "last_error_code",
+          "fhir_id",
+          "sent_at"
+        ],
+        "title": "QueueItem",
+        "type": "object"
+      },
+      "SatusehatStatus": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "env": {
+            "title": "Env",
+            "type": "string"
+          },
+          "queue": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Queue",
+            "type": "object"
+          },
+          "waiting_credentials": {
+            "title": "Waiting Credentials",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "env",
+          "waiting_credentials",
+          "queue"
+        ],
+        "title": "SatusehatStatus",
+        "type": "object"
+      },
       "SoapBody": {
         "additionalProperties": false,
         "properties": {
@@ -1185,6 +1337,59 @@
         "summary": "List Clinics",
         "tags": [
           "masterdata"
+        ]
+      }
+    },
+    "/api/v1/clinics/{clinic_id}/satusehat-location": {
+      "put": {
+        "operationId": "map_clinic_location_api_v1_clinics__clinic_id__satusehat_location_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clinic_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Clinic Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mapped"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Map Clinic Location",
+        "tags": [
+          "satusehat"
         ]
       }
     },
@@ -2526,6 +2731,102 @@
         ]
       }
     },
+    "/api/v1/patients/{patient_id}/ihs-lookup": {
+      "post": {
+        "operationId": "lookup_patient_ihs_api_v1_patients__patient_id__ihs_lookup_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Patient Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mapped"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Lookup Patient Ihs",
+        "tags": [
+          "satusehat"
+        ]
+      }
+    },
+    "/api/v1/practitioners/{staff_user_id}/ihs": {
+      "put": {
+        "operationId": "map_practitioner_api_v1_practitioners__staff_user_id__ihs_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "staff_user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Staff User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IhsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mapped"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Map Practitioner",
+        "tags": [
+          "satusehat"
+        ]
+      }
+    },
     "/api/v1/procedures/{procedure_id}": {
       "delete": {
         "operationId": "remove_procedure_api_v1_procedures__procedure_id__delete",
@@ -2559,6 +2860,135 @@
         "summary": "Remove Procedure",
         "tags": [
           "procedures"
+        ]
+      }
+    },
+    "/api/v1/satusehat/queue": {
+      "get": {
+        "operationId": "list_queue_api_v1_satusehat_queue_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "enum": [
+                "pending",
+                "sent",
+                "dead"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/QueueItem"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Queue Api V1 Satusehat Queue Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Queue",
+        "tags": [
+          "satusehat"
+        ]
+      }
+    },
+    "/api/v1/satusehat/queue/{queue_id}/retry": {
+      "post": {
+        "operationId": "retry_queue_item_api_v1_satusehat_queue__queue_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "queue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Queue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Retry Queue Item",
+        "tags": [
+          "satusehat"
+        ]
+      }
+    },
+    "/api/v1/satusehat/status": {
+      "get": {
+        "operationId": "satusehat_status_api_v1_satusehat_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatusehatStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Satusehat Status",
+        "tags": [
+          "satusehat"
         ]
       }
     },
