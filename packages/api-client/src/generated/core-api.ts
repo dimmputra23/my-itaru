@@ -317,6 +317,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/encounters/{encounter_id}/surgery-bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Encounter Bookings */
+        get: operations["encounter_bookings_api_v1_encounters__encounter_id__surgery_bookings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hr/attendance/recap": {
         parameters: {
             query?: never;
@@ -894,6 +911,168 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ok/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Bookings
+         * @description Jadwal OK per hari (default hari ini), urut kamar dan jam; termasuk yang dibatalkan.
+         */
+        get: operations["list_bookings_api_v1_ok_bookings_get"];
+        put?: never;
+        /**
+         * Create Booking
+         * @description Booking kamar operasi untuk kunjungan aktif; bentrok kamar → 409 ROOM_CONFLICT.
+         */
+        post: operations["create_booking_api_v1_ok_bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ok/bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Booking */
+        get: operations["get_booking_api_v1_ok_bookings__booking_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Reschedule
+         * @description Jadwal ulang/ganti kamar/anestesi selama masih `scheduled`.
+         */
+        patch: operations["reschedule_api_v1_ok_bookings__booking_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/ok/bookings/{booking_id}/consumables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Consumables */
+        get: operations["list_consumables_api_v1_ok_bookings__booking_id__consumables_get"];
+        put?: never;
+        /**
+         * Use Consumable
+         * @description Pakai obat/BMHP dari depo dengan FEFO (satu baris per batch); narkotika → 409.
+         */
+        post: operations["use_consumable_api_v1_ok_bookings__booking_id__consumables_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ok/bookings/{booking_id}/consumables/{consumable_id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return Consumable
+         * @description Kembalikan BMHP tak terpakai ke batch asalnya (maks sisa yang belum dikembalikan).
+         */
+        post: operations["return_consumable_api_v1_ok_bookings__booking_id__consumables__consumable_id__return_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ok/bookings/{booking_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["get_report_api_v1_ok_bookings__booking_id__report_get"];
+        put?: never;
+        /**
+         * Create Report
+         * @description Laporan operasi terstruktur oleh operator; narasi = dossier `laporan_operasi` final.
+         */
+        post: operations["create_report_api_v1_ok_bookings__booking_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ok/bookings/{booking_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Status
+         * @description Status intra-operasi; `completed` wajib laporan operasi + Surgical Safety Checklist final.
+         */
+        post: operations["change_status_api_v1_ok_bookings__booking_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ok/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Packages */
+        get: operations["list_packages_api_v1_ok_packages_get"];
+        put?: never;
+        /** Create Package */
+        post: operations["create_package_api_v1_ok_packages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ok/packages/{package_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Package */
+        patch: operations["update_package_api_v1_ok_packages__package_id__patch"];
         trace?: never;
     };
     "/api/v1/patients": {
@@ -1632,6 +1811,130 @@ export interface components {
             /** Uom */
             uom: string;
         };
+        /** BookingCreate */
+        BookingCreate: {
+            /**
+             * Anesthesia Type
+             * @enum {string}
+             */
+            anesthesia_type: "umum" | "regional" | "lokal" | "sedasi";
+            /** Anesthetist Id */
+            anesthetist_id?: string | null;
+            /** Duration Min */
+            duration_min?: number | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Package Id */
+            package_id?: string | null;
+            /** Procedure Name */
+            procedure_name?: string | null;
+            /** Room Code */
+            room_code: string;
+            /**
+             * Scheduled Start
+             * Format: date-time
+             */
+            scheduled_start: string;
+            /**
+             * Surgeon Id
+             * Format: uuid
+             */
+            surgeon_id: string;
+            /**
+             * Urgency
+             * @default elektif
+             * @enum {string}
+             */
+            urgency: "elektif" | "cito";
+        };
+        /** BookingStatusChange */
+        BookingStatusChange: {
+            /** At */
+            at?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pre_op" | "in_surgery" | "recovery" | "completed" | "cancelled";
+        };
+        /** BookingView */
+        BookingView: {
+            /** Anesthesia Type */
+            anesthesia_type: string;
+            /** Anesthetist Id */
+            anesthetist_id: string | null;
+            /** Anesthetist Name */
+            anesthetist_name: string | null;
+            /** Arrived At */
+            arrived_at: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Closure At */
+            closure_at: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Duration Min */
+            duration_min: number;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Has Report */
+            has_report: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Incision At */
+            incision_at: string | null;
+            /** Mrn */
+            mrn: string;
+            /** Package Code */
+            package_code: string | null;
+            /** Package Id */
+            package_id: string | null;
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Procedure Name */
+            procedure_name: string;
+            /** Room Code */
+            room_code: string;
+            /**
+             * Scheduled Start
+             * Format: date-time
+             */
+            scheduled_start: string;
+            /** Status */
+            status: string;
+            /**
+             * Surgeon Id
+             * Format: uuid
+             */
+            surgeon_id: string;
+            /** Surgeon Name */
+            surgeon_name: string;
+            /** Urgency */
+            urgency: string;
+        };
         /** ClinicView */
         ClinicView: {
             /** Bpjs Poli Code */
@@ -1652,6 +1955,71 @@ export interface components {
             code: string;
             /** Display */
             display: string;
+        };
+        /** ConsumableReturn */
+        ConsumableReturn: {
+            /** Quantity */
+            quantity: number;
+        };
+        /** ConsumableUse */
+        ConsumableUse: {
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Location */
+            location: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** ConsumableView */
+        ConsumableView: {
+            /**
+             * Batch Id
+             * Format: uuid
+             */
+            batch_id: string;
+            /** Batch No */
+            batch_no: string;
+            /** Code */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Kind */
+            kind: string;
+            /** Location */
+            location: string;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Recorded By Name */
+            recorded_by_name: string;
+            /** Returned */
+            returned: number;
+            /** Returns Id */
+            returns_id: string | null;
+            /** Uom */
+            uom: string;
         };
         /** ControlledRow */
         ControlledRow: {
@@ -1898,6 +2266,8 @@ export interface components {
             position: string;
             /** Profession */
             profession: string;
+            /** Staff User Id */
+            staff_user_id: string | null;
             /** Unit */
             unit: string;
             /** Work Email */
@@ -2515,6 +2885,81 @@ export interface components {
              */
             batch_id: string;
         };
+        /** PackageCreate */
+        PackageCreate: {
+            /** Code */
+            code: string;
+            /**
+             * Default Items
+             * @default []
+             */
+            default_items: components["schemas"]["PackageItem"][];
+            /** Est Duration Min */
+            est_duration_min: number;
+            /** Icd9 Code */
+            icd9_code?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** PackageItem */
+        PackageItem: {
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** PackageItemView */
+        PackageItemView: {
+            /** Code */
+            code: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Uom */
+            uom: string;
+        };
+        /** PackageUpdate */
+        PackageUpdate: {
+            /** Default Items */
+            default_items?: components["schemas"]["PackageItem"][] | null;
+            /** Est Duration Min */
+            est_duration_min?: number | null;
+            /** Icd9 Code */
+            icd9_code?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** PackageView */
+        PackageView: {
+            /** Code */
+            code: string;
+            /** Default Items */
+            default_items: components["schemas"]["PackageItemView"][];
+            /** Est Duration Min */
+            est_duration_min: number;
+            /** Icd9 Code */
+            icd9_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+        };
         /** PatientCreate */
         PatientCreate: {
             /** Address Line */
@@ -2722,6 +3167,75 @@ export interface components {
             location: string;
             /** Quantity */
             quantity: number;
+        };
+        /** ReportCreate */
+        ReportCreate: {
+            /** Blood Loss Ml */
+            blood_loss_ml: number;
+            /** Complications */
+            complications?: string | null;
+            /** Procedure Icd9 */
+            procedure_icd9: string;
+            /**
+             * Report Dossier Id
+             * Format: uuid
+             */
+            report_dossier_id: string;
+            /** Specimen Pa */
+            specimen_pa: boolean;
+            /**
+             * Wound Class
+             * @enum {string}
+             */
+            wound_class: "bersih" | "bersih_terkontaminasi" | "terkontaminasi" | "kotor";
+        };
+        /** ReportView */
+        ReportView: {
+            /** Author Name */
+            author_name: string;
+            /** Blood Loss Ml */
+            blood_loss_ml: number;
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Complications */
+            complications: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Procedure Display */
+            procedure_display: string;
+            /** Procedure Icd9 */
+            procedure_icd9: string;
+            /**
+             * Report Dossier Id
+             * Format: uuid
+             */
+            report_dossier_id: string;
+            /** Specimen Pa */
+            specimen_pa: boolean;
+            /** Wound Class */
+            wound_class: string;
+        };
+        /** Reschedule */
+        Reschedule: {
+            /** Anesthetist Id */
+            anesthetist_id?: string | null;
+            /** Duration Min */
+            duration_min?: number | null;
+            /** Room Code */
+            room_code?: string | null;
+            /** Scheduled Start */
+            scheduled_start?: string | null;
         };
         /** Review */
         Review: {
@@ -4176,6 +4690,39 @@ export interface operations {
             };
         };
     };
+    encounter_bookings_api_v1_encounters__encounter_id__surgery_bookings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["BookingView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     attendance_recap_api_v1_hr_attendance_recap_get: {
         parameters: {
             query: {
@@ -5529,6 +6076,448 @@ export interface operations {
                             [key: string]: unknown;
                         };
                     };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_bookings_api_v1_ok_bookings_get: {
+        parameters: {
+            query?: {
+                /** @description Tanggal jadwal (zona faskes) */
+                on?: string | null;
+                room?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["BookingView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_booking_api_v1_ok_bookings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    get_booking_api_v1_ok_bookings__booking_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    reschedule_api_v1_ok_bookings__booking_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reschedule"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_consumables_api_v1_ok_bookings__booking_id__consumables_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["ConsumableView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    use_consumable_api_v1_ok_bookings__booking_id__consumables_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsumableUse"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["ConsumableView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    return_consumable_api_v1_ok_bookings__booking_id__consumables__consumable_id__return_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                consumable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsumableReturn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsumableView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_ok_bookings__booking_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_report_api_v1_ok_bookings__booking_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    change_status_api_v1_ok_bookings__booking_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingStatusChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_packages_api_v1_ok_packages_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["PackageView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_package_api_v1_ok_packages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    update_package_api_v1_ok_packages__package_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                package_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageView"];
                 };
             };
             /** @description Error */

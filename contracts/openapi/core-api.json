@@ -329,6 +329,376 @@
         "title": "BatchView",
         "type": "object"
       },
+      "BookingCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "anesthesia_type": {
+            "enum": [
+              "umum",
+              "regional",
+              "lokal",
+              "sedasi"
+            ],
+            "title": "Anesthesia Type",
+            "type": "string"
+          },
+          "anesthetist_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anesthetist Id"
+          },
+          "duration_min": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Min"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "package_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Id"
+          },
+          "procedure_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Procedure Name"
+          },
+          "room_code": {
+            "pattern": "^[a-z0-9_]{1,32}$",
+            "title": "Room Code",
+            "type": "string"
+          },
+          "scheduled_start": {
+            "format": "date-time",
+            "title": "Scheduled Start",
+            "type": "string"
+          },
+          "surgeon_id": {
+            "format": "uuid",
+            "title": "Surgeon Id",
+            "type": "string"
+          },
+          "urgency": {
+            "default": "elektif",
+            "enum": [
+              "elektif",
+              "cito"
+            ],
+            "title": "Urgency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "encounter_id",
+          "room_code",
+          "scheduled_start",
+          "surgeon_id",
+          "anesthesia_type"
+        ],
+        "title": "BookingCreate",
+        "type": "object"
+      },
+      "BookingStatusChange": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "pre_op",
+              "in_surgery",
+              "recovery",
+              "completed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "BookingStatusChange",
+        "type": "object"
+      },
+      "BookingView": {
+        "properties": {
+          "anesthesia_type": {
+            "title": "Anesthesia Type",
+            "type": "string"
+          },
+          "anesthetist_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anesthetist Id"
+          },
+          "anesthetist_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anesthetist Name"
+          },
+          "arrived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrived At"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "closure_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closure At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "duration_min": {
+            "title": "Duration Min",
+            "type": "integer"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "has_report": {
+            "title": "Has Report",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incision_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incision At"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "package_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Code"
+          },
+          "package_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Id"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "procedure_name": {
+            "title": "Procedure Name",
+            "type": "string"
+          },
+          "room_code": {
+            "title": "Room Code",
+            "type": "string"
+          },
+          "scheduled_start": {
+            "format": "date-time",
+            "title": "Scheduled Start",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "surgeon_id": {
+            "format": "uuid",
+            "title": "Surgeon Id",
+            "type": "string"
+          },
+          "surgeon_name": {
+            "title": "Surgeon Name",
+            "type": "string"
+          },
+          "urgency": {
+            "title": "Urgency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "patient_id",
+          "patient_name",
+          "mrn",
+          "package_id",
+          "package_code",
+          "procedure_name",
+          "room_code",
+          "scheduled_start",
+          "duration_min",
+          "surgeon_id",
+          "surgeon_name",
+          "anesthetist_id",
+          "anesthetist_name",
+          "anesthesia_type",
+          "urgency",
+          "status",
+          "arrived_at",
+          "incision_at",
+          "closure_at",
+          "completed_at",
+          "cancelled_at",
+          "cancel_reason",
+          "created_by",
+          "has_report"
+        ],
+        "title": "BookingView",
+        "type": "object"
+      },
       "ClinicView": {
         "properties": {
           "bpjs_poli_code": {
@@ -381,6 +751,146 @@
           "display"
         ],
         "title": "CodeView",
+        "type": "object"
+      },
+      "ConsumableReturn": {
+        "additionalProperties": false,
+        "properties": {
+          "quantity": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "quantity"
+        ],
+        "title": "ConsumableReturn",
+        "type": "object"
+      },
+      "ConsumableUse": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "location": {
+            "pattern": "^[a-z0-9_]{1,64}$",
+            "title": "Location",
+            "type": "string"
+          },
+          "quantity": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_id",
+          "quantity",
+          "location"
+        ],
+        "title": "ConsumableUse",
+        "type": "object"
+      },
+      "ConsumableView": {
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "batch_no": {
+            "title": "Batch No",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "recorded_by_name": {
+            "title": "Recorded By Name",
+            "type": "string"
+          },
+          "returned": {
+            "title": "Returned",
+            "type": "integer"
+          },
+          "returns_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returns Id"
+          },
+          "uom": {
+            "title": "Uom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item_id",
+          "code",
+          "name",
+          "uom",
+          "batch_id",
+          "batch_no",
+          "expires_on",
+          "location",
+          "kind",
+          "quantity",
+          "returned",
+          "returns_id",
+          "recorded_by_name",
+          "created_at"
+        ],
+        "title": "ConsumableView",
         "type": "object"
       },
       "ControlledRow": {
@@ -1011,6 +1521,18 @@
             "title": "Profession",
             "type": "string"
           },
+          "staff_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff User Id"
+          },
           "unit": {
             "title": "Unit",
             "type": "string"
@@ -1047,7 +1569,8 @@
           "profession",
           "is_active",
           "work_phone",
-          "work_email"
+          "work_email",
+          "staff_user_id"
         ],
         "title": "DirectoryEntry",
         "type": "object"
@@ -2856,6 +3379,239 @@
         "title": "MoveResult",
         "type": "object"
       },
+      "PackageCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Za-z0-9_.-]{1,32}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "default_items": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PackageItem"
+            },
+            "maxItems": 50,
+            "title": "Default Items",
+            "type": "array"
+          },
+          "est_duration_min": {
+            "maximum": 1440.0,
+            "minimum": 5.0,
+            "title": "Est Duration Min",
+            "type": "integer"
+          },
+          "icd9_code": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icd9 Code"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "est_duration_min"
+        ],
+        "title": "PackageCreate",
+        "type": "object"
+      },
+      "PackageItem": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "quantity": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_id",
+          "quantity"
+        ],
+        "title": "PackageItem",
+        "type": "object"
+      },
+      "PackageItemView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "uom": {
+            "title": "Uom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "quantity",
+          "code",
+          "name",
+          "uom"
+        ],
+        "title": "PackageItemView",
+        "type": "object"
+      },
+      "PackageUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "default_items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PackageItem"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Items"
+          },
+          "est_duration_min": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Duration Min"
+          },
+          "icd9_code": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icd9 Code"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "PackageUpdate",
+        "type": "object"
+      },
+      "PackageView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "default_items": {
+            "items": {
+              "$ref": "#/components/schemas/PackageItemView"
+            },
+            "title": "Default Items",
+            "type": "array"
+          },
+          "est_duration_min": {
+            "title": "Est Duration Min",
+            "type": "integer"
+          },
+          "icd9_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icd9 Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "icd9_code",
+          "est_duration_min",
+          "default_items",
+          "is_active"
+        ],
+        "title": "PackageView",
+        "type": "object"
+      },
       "PatientCreate": {
         "additionalProperties": false,
         "properties": {
@@ -3383,6 +4139,193 @@
           "quantity"
         ],
         "title": "Receive",
+        "type": "object"
+      },
+      "ReportCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "blood_loss_ml": {
+            "maximum": 50000.0,
+            "minimum": 0.0,
+            "title": "Blood Loss Ml",
+            "type": "integer"
+          },
+          "complications": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complications"
+          },
+          "procedure_icd9": {
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Procedure Icd9",
+            "type": "string"
+          },
+          "report_dossier_id": {
+            "format": "uuid",
+            "title": "Report Dossier Id",
+            "type": "string"
+          },
+          "specimen_pa": {
+            "title": "Specimen Pa",
+            "type": "boolean"
+          },
+          "wound_class": {
+            "enum": [
+              "bersih",
+              "bersih_terkontaminasi",
+              "terkontaminasi",
+              "kotor"
+            ],
+            "title": "Wound Class",
+            "type": "string"
+          }
+        },
+        "required": [
+          "procedure_icd9",
+          "wound_class",
+          "blood_loss_ml",
+          "specimen_pa",
+          "report_dossier_id"
+        ],
+        "title": "ReportCreate",
+        "type": "object"
+      },
+      "ReportView": {
+        "properties": {
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "blood_loss_ml": {
+            "title": "Blood Loss Ml",
+            "type": "integer"
+          },
+          "booking_id": {
+            "format": "uuid",
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "complications": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complications"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "procedure_display": {
+            "title": "Procedure Display",
+            "type": "string"
+          },
+          "procedure_icd9": {
+            "title": "Procedure Icd9",
+            "type": "string"
+          },
+          "report_dossier_id": {
+            "format": "uuid",
+            "title": "Report Dossier Id",
+            "type": "string"
+          },
+          "specimen_pa": {
+            "title": "Specimen Pa",
+            "type": "boolean"
+          },
+          "wound_class": {
+            "title": "Wound Class",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "booking_id",
+          "procedure_icd9",
+          "procedure_display",
+          "wound_class",
+          "blood_loss_ml",
+          "specimen_pa",
+          "complications",
+          "report_dossier_id",
+          "author_name",
+          "created_at"
+        ],
+        "title": "ReportView",
+        "type": "object"
+      },
+      "Reschedule": {
+        "additionalProperties": false,
+        "properties": {
+          "anesthetist_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anesthetist Id"
+          },
+          "duration_min": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Min"
+          },
+          "room_code": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Code"
+          },
+          "scheduled_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Start"
+          }
+        },
+        "title": "Reschedule",
         "type": "object"
       },
       "Review": {
@@ -6389,6 +7332,56 @@
         ]
       }
     },
+    "/api/v1/encounters/{encounter_id}/surgery-bookings": {
+      "get": {
+        "operationId": "encounter_bookings_api_v1_encounters__encounter_id__surgery_bookings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/BookingView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Encounter Bookings Api V1 Encounters  Encounter Id  Surgery Bookings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Encounter Bookings",
+        "tags": [
+          "surgery"
+        ]
+      }
+    },
     "/api/v1/hr/attendance/recap": {
       "get": {
         "description": "Rekap bulanan per pegawai aktif satu unit (EMP-04). Cuti dihitung hanya yang disetujui.",
@@ -8580,6 +9573,682 @@
           }
         },
         "summary": "Integrations Status"
+      }
+    },
+    "/api/v1/ok/bookings": {
+      "get": {
+        "description": "Jadwal OK per hari (default hari ini), urut kamar dan jam; termasuk yang dibatalkan.",
+        "operationId": "list_bookings_api_v1_ok_bookings_get",
+        "parameters": [
+          {
+            "description": "Tanggal jadwal (zona faskes)",
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tanggal jadwal (zona faskes)",
+              "title": "On"
+            }
+          },
+          {
+            "in": "query",
+            "name": "room",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Room"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/BookingView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Bookings Api V1 Ok Bookings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Bookings",
+        "tags": [
+          "surgery"
+        ]
+      },
+      "post": {
+        "description": "Booking kamar operasi untuk kunjungan aktif; bentrok kamar → 409 ROOM_CONFLICT.",
+        "operationId": "create_booking_api_v1_ok_bookings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Booking",
+        "tags": [
+          "surgery"
+        ]
+      }
+    },
+    "/api/v1/ok/bookings/{booking_id}": {
+      "get": {
+        "operationId": "get_booking_api_v1_ok_bookings__booking_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Booking",
+        "tags": [
+          "surgery"
+        ]
+      },
+      "patch": {
+        "description": "Jadwal ulang/ganti kamar/anestesi selama masih `scheduled`.",
+        "operationId": "reschedule_api_v1_ok_bookings__booking_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reschedule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Reschedule",
+        "tags": [
+          "surgery"
+        ]
+      }
+    },
+    "/api/v1/ok/bookings/{booking_id}/consumables": {
+      "get": {
+        "operationId": "list_consumables_api_v1_ok_bookings__booking_id__consumables_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ConsumableView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Consumables Api V1 Ok Bookings  Booking Id  Consumables Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Consumables",
+        "tags": [
+          "surgery"
+        ]
+      },
+      "post": {
+        "description": "Pakai obat/BMHP dari depo dengan FEFO (satu baris per batch); narkotika → 409.",
+        "operationId": "use_consumable_api_v1_ok_bookings__booking_id__consumables_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsumableUse"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ConsumableView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Use Consumable Api V1 Ok Bookings  Booking Id  Consumables Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Use Consumable",
+        "tags": [
+          "surgery"
+        ]
+      }
+    },
+    "/api/v1/ok/bookings/{booking_id}/consumables/{consumable_id}/return": {
+      "post": {
+        "description": "Kembalikan BMHP tak terpakai ke batch asalnya (maks sisa yang belum dikembalikan).",
+        "operationId": "return_consumable_api_v1_ok_bookings__booking_id__consumables__consumable_id__return_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "consumable_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Consumable Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsumableReturn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumableView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Return Consumable",
+        "tags": [
+          "surgery"
+        ]
+      }
+    },
+    "/api/v1/ok/bookings/{booking_id}/report": {
+      "get": {
+        "operationId": "get_report_api_v1_ok_bookings__booking_id__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Report",
+        "tags": [
+          "surgery"
+        ]
+      },
+      "post": {
+        "description": "Laporan operasi terstruktur oleh operator; narasi = dossier `laporan_operasi` final.",
+        "operationId": "create_report_api_v1_ok_bookings__booking_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Report",
+        "tags": [
+          "surgery"
+        ]
+      }
+    },
+    "/api/v1/ok/bookings/{booking_id}/status": {
+      "post": {
+        "description": "Status intra-operasi; `completed` wajib laporan operasi + Surgical Safety Checklist final.",
+        "operationId": "change_status_api_v1_ok_bookings__booking_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingStatusChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Change Status",
+        "tags": [
+          "surgery"
+        ]
+      }
+    },
+    "/api/v1/ok/packages": {
+      "get": {
+        "operationId": "list_packages_api_v1_ok_packages_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/PackageView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Packages Api V1 Ok Packages Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Packages",
+        "tags": [
+          "surgery"
+        ]
+      },
+      "post": {
+        "operationId": "create_package_api_v1_ok_packages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Package",
+        "tags": [
+          "surgery"
+        ]
+      }
+    },
+    "/api/v1/ok/packages/{package_id}": {
+      "patch": {
+        "operationId": "update_package_api_v1_ok_packages__package_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "package_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Package Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update Package",
+        "tags": [
+          "surgery"
+        ]
       }
     },
     "/api/v1/patients": {

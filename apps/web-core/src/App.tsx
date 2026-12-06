@@ -4,6 +4,8 @@ import { ErrorBanner } from "./components/ui";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { HrModule } from "./modules/hr/HrModule";
 import { IcuModule } from "./modules/icu/IcuModule";
+import { OkModule } from "./modules/ok/OkModule";
+import { OK_PERMISSIONS } from "./modules/ok/shared";
 import { ICU_PERMISSIONS } from "./modules/icu/shared";
 import { PHARMACY_PERMISSIONS, PharmacyModule } from "./modules/pharmacy/PharmacyModule";
 import { RegistrationModule } from "./modules/registration/RegistrationModule";
@@ -44,6 +46,7 @@ export function AppRoutes() {
       <Route path="/rme" element={<RequireAuth permissions={["patient.read"]}><RmeHome /></RequireAuth>} />
       <Route path="/rme/:encounterId" element={<RequireAuth permissions={["patient.read"]}><RmePage /></RequireAuth>} />
       <Route path="/sdm" element={<RequireAuth><HrModule /></RequireAuth>} />
+      <Route path="/ok" element={<RequireAuth permissions={[...OK_PERMISSIONS, "patient.read"]}><OkModule /></RequireAuth>} />
       <Route path="/icu" element={<RequireAuth permissions={ICU_PERMISSIONS}><IcuModule /></RequireAuth>} />
       <Route path="/farmasi" element={<RequireAuth permissions={PHARMACY_PERMISSIONS}><PharmacyModule /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

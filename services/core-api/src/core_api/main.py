@@ -19,6 +19,7 @@ from core_api import (
     pharmacy_rx,
     procedures,
     satusehat_api,
+    surgery,
 )
 from core_api.config import Settings, get_settings
 from core_api.db import ping
@@ -40,6 +41,7 @@ app.include_router(hr_attendance.router)
 app.include_router(pharmacy.router)
 app.include_router(pharmacy_rx.router)
 app.include_router(icu.router)
+app.include_router(surgery.router)
 
 
 @app.exception_handler(RequestValidationError)

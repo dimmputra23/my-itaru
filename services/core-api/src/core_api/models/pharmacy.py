@@ -30,7 +30,15 @@ ITEM_CODE_PATTERN = r"^[A-Za-z0-9_.-]{1,32}$"
 KFA_PATTERN = r"^[0-9A-Za-z]{1,32}$"
 ITEM_KINDS = ("obat", "bmhp", "alkes")
 CONTROLLED = ("none", "narkotika", "psikotropika")
-MOVEMENTS = ("receive", "dispense", "transfer_out", "transfer_in", "adjust")
+MOVEMENTS = (
+    "receive",
+    "dispense",
+    "transfer_out",
+    "transfer_in",
+    "adjust",
+    "surgery_use",
+    "surgery_return",
+)
 RX_SETTINGS = ("ralan", "ranap")
 RX_STATUSES = ("submitted", "reviewed", "rejected", "dispensed", "cancelled")
 DEFECTA_STATUSES = ("draft", "ordered", "received", "cancelled")
@@ -226,14 +234,19 @@ class StockCard(Base):
         CheckConstraint("qty_delta <> 0", name="delta_nonzero"),
         CheckConstraint("balance_after >= 0", name="balance_not_negative"),
         CheckConstraint(
-            "movement NOT IN ('receive', 'transfer_in') OR qty_delta > 0", name="inbound_positive"
+            "movement NOT IN ('receive', 'transfer_in', 'surgery_return') OR qty_delta > 0",
+            name="inbound_positive",
         ),
         CheckConstraint(
-            "movement NOT IN ('dispense', 'transfer_out') OR qty_delta < 0",
+            "movement NOT IN ('dispense', 'transfer_out', 'surgery_use') OR qty_delta < 0",
             name="outbound_negative",
         ),
         CheckConstraint(
             "(movement = 'dispense') = (prescription_item_id IS NOT NULL)", name="dispense_ref"
+        ),
+        CheckConstraint(
+            "(movement IN ('surgery_use', 'surgery_return')) = (surgery_consumable_id IS NOT NULL)",
+            name="surgery_ref",
         ),
         CheckConstraint(
             "verified_by IS NULL OR verified_by <> performed_by", name="verifier_differs"
@@ -258,6 +271,9 @@ class StockCard(Base):
         ForeignKey("defecta_orders.id", ondelete="RESTRICT")
     )
     note: Mapped[str | None] = mapped_column(String(500))
+    surgery_consumable_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("surgery_consumables.id", ondelete="RESTRICT")
+    )
     performed_by: Mapped[uuid.UUID] = _staff_fk()
     verified_by: Mapped[uuid.UUID | None] = _staff_fk(nullable=True)
     created_at: Mapped[datetime] = _now()
