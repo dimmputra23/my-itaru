@@ -39,3 +39,12 @@ export const ENCOUNTER_STATUS: Record<string, string> = {
   finished: "Selesai",
   cancelled: "Batal",
 };
+
+/** Tanggal hari ini (YYYY-MM-DD) di WIB, untuk nilai awal filter. Server tetap memakai zona faskes. */
+export function todayWib(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+}
+
+export function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("id-ID", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+}

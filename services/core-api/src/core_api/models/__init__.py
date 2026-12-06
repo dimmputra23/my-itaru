@@ -11,6 +11,14 @@ from core_api.models.clinical import (
     SoapNote,
 )
 from core_api.models.documents import DocumentRegistry
+from core_api.models.hr import (
+    AttendanceLog,
+    DoctorSchedule,
+    Employee,
+    LeaveRequest,
+    ShiftRoster,
+    ShiftSwapRequest,
+)
 from core_api.models.identity import (
     ActiveSession,
     Role,
@@ -27,6 +35,12 @@ from core_api.models.interop import (
 from core_api.models.masterdata import Clinic, Icd9cmCode, Icd10Code, Region
 
 __all__ = [
+    "ShiftSwapRequest",
+    "ShiftRoster",
+    "LeaveRequest",
+    "Employee",
+    "DoctorSchedule",
+    "AttendanceLog",
     "ActiveSession",
     "AuditEvent",
     "Clinic",

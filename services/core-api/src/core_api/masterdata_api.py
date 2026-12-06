@@ -35,7 +35,8 @@ SearchQ = Annotated[str, Query(min_length=2, max_length=64)]
 
 @router.get("/api/v1/clinics")
 def list_clinics(staff: Staff, conn: Conn) -> dict[str, list[ClinicView]]:
-    staff.require_any(REGISTER, READ, "queue.poli.manage")
+    # Kelola jadwal praktik dokter (ADR-0017) juga butuh daftar poli; nama poli bukan PHI.
+    staff.require_any(REGISTER, READ, "queue.poli.manage", "hr.employee.manage")
     rows = conn.execute(
         text("SELECT id, code, name, bpjs_poli_code FROM clinics WHERE is_active ORDER BY name")
     ).mappings()

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ErrorBanner } from "./components/ui";
 import { AuthProvider, useAuth } from "./lib/auth";
+import { HrModule } from "./modules/hr/HrModule";
 import { RegistrationModule } from "./modules/registration/RegistrationModule";
 import { PatientDetailPage } from "./modules/registration/PatientDetail";
 import { RmeHome } from "./modules/rme/RmeHome";
@@ -39,6 +40,7 @@ export function AppRoutes() {
       />
       <Route path="/rme" element={<RequireAuth permissions={["patient.read"]}><RmeHome /></RequireAuth>} />
       <Route path="/rme/:encounterId" element={<RequireAuth permissions={["patient.read"]}><RmePage /></RequireAuth>} />
+      <Route path="/sdm" element={<RequireAuth><HrModule /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
