@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +23,10 @@ class Settings(BaseSettings):
     bpjs_user_key: str = ""
 
     gemini_api_key: str = ""
+
+    # ADR-0012: base64 32 byte, dua kunci berbeda. Kosong = operasi NIK gagal tertutup.
+    phi_encryption_key: SecretStr = SecretStr("")
+    phi_blind_index_key: SecretStr = SecretStr("")
 
     @property
     def satusehat_configured(self) -> bool:

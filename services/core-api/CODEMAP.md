@@ -8,6 +8,9 @@
 - `migrations/versions/b057d05727c8_*` — `audit_events`, sequence, `audit_event_hash()`, trigger rantai + blokir UPDATE/DELETE/TRUNCATE, `audit_verify()`.
 - `src/core_api/models/documents.py` — `DocumentRegistry` (ADR-0010-b; tanpa PHI, pencabutan wajib lengkap).
 - `migrations/versions/c3d9e1f27a40_*` — `document_registry` + izin `document.issue` / `document.revoke`.
+- `src/core_api/models/clinical.py` — domain 02: `Patient` (No. RM 8 digit dari `patients_mrn_seq`, NIK terenkripsi + blind index), `Encounter` (kelas/status FHIR, penjamin sementara).
+- `migrations/versions/d9d7f17d70ea_*` — `patients`, `encounters`, sequence No. RM (NO CYCLE).
+- `src/core_api/phi.py` — `NikCipher` (AES-256-GCM, `blind_index`, `from_settings`), `normalize_nik`, `PhiKeyError`, `InvalidNik`, `DecryptionFailed`.
 - `src/core_api/models/masterdata.py` — `Icd10Code`, `Icd9cmCode`, `Region` (level/induk dari kode Kemendagri), `Clinic`; pola regex kode diekspor.
 - `migrations/versions/3fa43d79cac5_*` — tabel master ICD-10, ICD-9-CM, wilayah, poli (ADR-0010-c).
 - `src/core_api/masterdata.py` — CLI `python -m core_api.masterdata import KIND FILE.csv [--source-version V]`; `parse_rows`, `import_rows` (upsert, nonaktifkan yang hilang, audit `masterdata.import`).
@@ -17,5 +20,7 @@
 - `tests/test_identity_schema.py` — constraint domain 01 di Postgres nyata (skip tanpa `TEST_DATABASE_URL`).
 - `tests/test_audit_chain.py` — trigger mengisi rantai, mutasi diblokir, manipulasi oleh pemilik tabel terdeteksi.
 - `tests/test_document_registry.py` — unik per jenis, check constraint, pencabutan lengkap, seed izin.
+- `tests/test_phi.py` — roundtrip, tamper/kunci salah, kunci gagal tertutup, rahasia tidak muncul di repr.
+- `tests/test_clinical_schema.py` — No. RM berurutan, pasangan/unik NIK, check pasien & kunjungan, pasien berkunjungan tak bisa dihapus.
 - `tests/test_masterdata.py` — parsing CSV, CLI menolak file salah tanpa bocor isi, upsert/nonaktif, induk wilayah, id poli tetap.
 - `tests/conftest.py` — isolasi env developer; `tests/test_app.py` — health, status integrasi, tidak bocor rahasia.

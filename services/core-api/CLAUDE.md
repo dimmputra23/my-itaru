@@ -7,3 +7,4 @@
 - Gotcha: `opentelemetry-api<1.46` di-constraint (fastapi 0.165 tidak kompatibel dengan 1.46).
 - Test constraint DB butuh `TEST_DATABASE_URL` (Postgres yang sudah `alembic upgrade head`); tanpa itu di-skip. CI menjalankannya.
 - Master data (ADR-0010-c): ICD/wilayah/poli tidak di-commit. Isi lewat `python -m core_api.masterdata import ...`; jangan tambah CSV data ke repo atau seed poli bawaan.
+- PHI (ADR-0012): NIK hanya lewat `core_api.phi.NikCipher`; simpan `nik_ciphertext` + `nik_blind_index`, cari via blind index. NIK, nama, No. RM, diagnosis tidak boleh di log/exception/audit details.
