@@ -2,6 +2,8 @@
 
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import (
     CheckConstraint,
@@ -9,13 +11,15 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     LargeBinary,
+    Numeric,
     String,
     Text,
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core_api.db import Base
@@ -247,4 +251,39 @@ class ProcedureIcd9(Base):
         Index("ix_procedures_icd9_encounter_id", "encounter_id"),
         Index("ix_procedures_icd9_icd9cm_code", "icd9cm_code"),
         Index("ix_procedures_icd9_author_id", "author_id"),
+    )
+
+
+class ClinicalDossier(Base):
+    """Satu pengisian form dossier (ADR-0015). Final = tidak bisa diubah/dihapus (trigger)."""
+
+    __tablename__ = "clinical_dossiers"
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    encounter_id: Mapped[uuid.UUID] = _encounter()
+    form_code: Mapped[str] = mapped_column(String(40))
+    definition_version: Mapped[int] = mapped_column(Integer)
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    score: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    score_band: Mapped[str | None] = mapped_column(String(40))
+    author_id: Mapped[uuid.UUID] = _author()
+    amends_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("clinical_dossiers.id", ondelete="RESTRICT")
+    )
+    finalized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (
+        Index("ix_clinical_dossiers_encounter_id_form_code", "encounter_id", "form_code"),
+        Index("ix_clinical_dossiers_author_id", "author_id"),
+        Index("ix_clinical_dossiers_amends_id", "amends_id"),
+        CheckConstraint("form_code ~ '^[a-z][a-z0-9_]{2,39}$'", name="form_code_format"),
+        CheckConstraint("definition_version >= 1", name="definition_version_positive"),
+        CheckConstraint("jsonb_typeof(data) = 'object'", name="data_is_object"),
+        CheckConstraint("score_band IS NULL OR score IS NOT NULL", name="band_needs_score"),
+        CheckConstraint("amends_id IS NULL OR finalized_at IS NOT NULL", name="addendum_final"),
+        CheckConstraint("amends_id IS NULL OR amends_id <> id", name="addendum_not_self"),
     )

@@ -39,6 +39,8 @@ select = ["E", "F", "I", "B", "UP", "S"]
 "tests/**" = ["S101"]
 # Migrasi hasil autogenerate; direview manual, panjang baris tidak dipaksa.
 "migrations/versions/**" = ["E501"]
+# Definisi form klinis berupa data; satu opsi per baris lebih mudah ditinjau komite medik.
+"src/core_api/dossier_forms.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

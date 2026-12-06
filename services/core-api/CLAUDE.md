@@ -10,3 +10,4 @@
 - PHI (ADR-0012): NIK hanya lewat `core_api.phi.NikCipher`; simpan `nik_ciphertext` + `nik_blind_index`, cari via blind index. NIK, nama, No. RM, diagnosis tidak boleh di log/exception/audit details.
 - Endpoint ber-auth pakai dependency `Staff` (ADR-0013) dan `staff.require_any(...)`; tulis `audit.record` di transaksi yang sama. Error lewat `ApiError`; jangan pakai `HTTPException(detail=...)` berisi input.
 - Catatan klinis (ADR-0014): SOAP terkunci dan CPPT tidak bisa diubah/dihapus (trigger DB); koreksi lewat addendum. Jangan tulis migrasi/endpoint yang mengubah baris terkunci. Isi catatan dan kode diagnosis tidak masuk audit details.
+- Dossier (ADR-0015): form baru/ubah = edit `dossier_forms.py` + naikkan `version` + test; jangan terima skor dari klien. Isi form dan skor tidak masuk audit details.

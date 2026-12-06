@@ -14,6 +14,7 @@ from sqlalchemy import Connection, RowMapping, text
 
 from core_api import audit
 from core_api.clinical_notes import lock_drafts
+from core_api.dossiers import finalize_drafts
 from core_api.edge_auth import Staff, StaffContext
 from core_api.errors import ApiError
 from core_api.patients import READ, REGISTER, Conn
@@ -184,8 +185,9 @@ def change_status(
         .one()
     )
     if body.status in ("finished", "cancelled"):
-        # ADR-0014: draf SOAP ikut terkunci saat kunjungan ditutup.
+        # ADR-0014/0015: draf SOAP dan dossier ikut terkunci saat kunjungan ditutup.
         lock_drafts(conn, encounter_id)
+        finalize_drafts(conn, encounter_id)
     audit.record(
         conn,
         staff,

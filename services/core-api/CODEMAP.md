@@ -41,3 +41,8 @@
 - `tests/test_cppt_procedures_api.py` — CPPT buat/addendum/daftar, aturan verifikasi DPJP, tindakan ICD-9 + validasi waktu, audit tanpa isi/kode.
 - `tests/test_masterdata.py` — parsing CSV, CLI menolak file salah tanpa bocor isi, upsert/nonaktif, induk wilayah, id poli tetap.
 - `tests/conftest.py` — isolasi env developer; `tests/test_app.py` — health, status integrasi, tidak bocor rahasia.
+- `src/core_api/dossier_forms.py` — definisi 24 form dossier (ADR-0007/0015; CPPT di tabel sendiri): `FORMS`, `validate` (normalisasi, tolak field asing tanpa memantulkan), `missing_required`, `compute` (skor + rentang dari definisi), `catalog()`.
+- `src/core_api/dossiers.py` — `GET /api/v1/dossier-forms`; `POST /api/v1/encounters/{id}/dossiers` (draf, izin per form), `PUT /api/v1/dossiers/{id}` (penulis, kunjungan aktif), `POST .../finalize` (wajib lengkap), `POST .../addenda` (versi lengkap ke akar), `GET /api/v1/encounters/{id}/dossiers?form_code=`, `GET /api/v1/dossiers/{id}`; `finalize_drafts()` dipanggil saat kunjungan selesai/batal.
+- `migrations/versions/1df779526be2_*` — `clinical_dossiers` + trigger `clinical_dossiers_guard` (final tak bisa ubah/hapus, addendum ke akar final form sama), blokir TRUNCATE.
+- `tests/test_dossier_forms.py` — integritas katalog (izin ada di seed), skor Morse/Humpty Dumpty/Barthel/APGAR/nyeri/fluid balance, validasi tanpa echo.
+- `tests/test_dossiers_api.py` — draf→final→addendum, izin per form, penulis, kunci otomatis saat kunjungan ditutup, trigger, audit tanpa isi/skor.
