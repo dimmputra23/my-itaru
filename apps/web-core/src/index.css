@@ -5,3 +5,18 @@
   --color-navy-700: #14234b;
   --color-gold: #c9a94e;
 }
+
+/* Cetak etiket obat: hanya lembar etiket yang tampil. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #rx-labels,
+  #rx-labels * {
+    visibility: visible;
+  }
+  #rx-labels {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+}

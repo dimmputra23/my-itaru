@@ -1,6 +1,35 @@
 {
   "components": {
     "schemas": {
+      "Adjust": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "quantity_delta": {
+            "maximum": 10000000.0,
+            "minimum": -10000000.0,
+            "title": "Quantity Delta",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "quantity_delta",
+          "reason"
+        ],
+        "title": "Adjust",
+        "type": "object"
+      },
       "ApiError": {
         "properties": {
           "error": {
@@ -69,6 +98,67 @@
         "title": "AttendanceView",
         "type": "object"
       },
+      "BatchView": {
+        "properties": {
+          "batch_no": {
+            "title": "Batch No",
+            "type": "string"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_code": {
+            "title": "Item Code",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "item_name": {
+            "title": "Item Name",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "qty_on_hand": {
+            "title": "Qty On Hand",
+            "type": "integer"
+          },
+          "uom": {
+            "title": "Uom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item_id",
+          "item_code",
+          "item_name",
+          "uom",
+          "location",
+          "batch_no",
+          "expires_on",
+          "qty_on_hand",
+          "expired"
+        ],
+        "title": "BatchView",
+        "type": "object"
+      },
       "ClinicView": {
         "properties": {
           "bpjs_poli_code": {
@@ -121,6 +211,60 @@
           "display"
         ],
         "title": "CodeView",
+        "type": "object"
+      },
+      "ControlledRow": {
+        "properties": {
+          "closing": {
+            "title": "Closing",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "controlled_class": {
+            "title": "Controlled Class",
+            "type": "string"
+          },
+          "issued": {
+            "title": "Issued",
+            "type": "integer"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "opening": {
+            "title": "Opening",
+            "type": "integer"
+          },
+          "received": {
+            "title": "Received",
+            "type": "integer"
+          },
+          "uom": {
+            "title": "Uom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "code",
+          "name",
+          "controlled_class",
+          "uom",
+          "opening",
+          "received",
+          "issued",
+          "closing"
+        ],
+        "title": "ControlledRow",
         "type": "object"
       },
       "CpptCreate": {
@@ -400,6 +544,204 @@
         "title": "Decision",
         "type": "object"
       },
+      "DefectaCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "location": {
+            "pattern": "^[a-z0-9_]{1,64}$",
+            "title": "Location",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "location"
+        ],
+        "title": "DefectaCreate",
+        "type": "object"
+      },
+      "DefectaOrderBody": {
+        "additionalProperties": false,
+        "properties": {
+          "qty_ordered": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000.0,
+            "title": "Qty Ordered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "qty_ordered"
+        ],
+        "title": "DefectaOrderBody",
+        "type": "object"
+      },
+      "DefectaSuggestion": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "max_stock": {
+            "title": "Max Stock",
+            "type": "integer"
+          },
+          "min_stock": {
+            "title": "Min Stock",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on_hand": {
+            "title": "On Hand",
+            "type": "integer"
+          },
+          "open_order_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Order Id"
+          },
+          "suggested": {
+            "title": "Suggested",
+            "type": "integer"
+          },
+          "uom": {
+            "title": "Uom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "code",
+          "name",
+          "uom",
+          "location",
+          "on_hand",
+          "min_stock",
+          "max_stock",
+          "suggested",
+          "open_order_id"
+        ],
+        "title": "DefectaSuggestion",
+        "type": "object"
+      },
+      "DefectaView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ordered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ordered At"
+          },
+          "qty_ordered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Ordered"
+          },
+          "qty_suggested": {
+            "title": "Qty Suggested",
+            "type": "integer"
+          },
+          "received_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "uom": {
+            "title": "Uom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item_id",
+          "code",
+          "name",
+          "uom",
+          "location",
+          "qty_suggested",
+          "qty_ordered",
+          "status",
+          "created_at",
+          "ordered_at",
+          "received_at"
+        ],
+        "title": "DefectaView",
+        "type": "object"
+      },
       "DiagnosisBody": {
         "additionalProperties": false,
         "properties": {
@@ -538,6 +880,21 @@
           "work_email"
         ],
         "title": "DirectoryEntry",
+        "type": "object"
+      },
+      "Dispense": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "pattern": "^[a-z0-9_]{1,64}$",
+            "title": "Location",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location"
+        ],
+        "title": "Dispense",
         "type": "object"
       },
       "DossierCreate": {
@@ -1330,6 +1687,610 @@
         "title": "IhsInput",
         "type": "object"
       },
+      "ItemCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Za-z0-9_.-]{1,32}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "controlled_class": {
+            "default": "none",
+            "enum": [
+              "none",
+              "narkotika",
+              "psikotropika"
+            ],
+            "title": "Controlled Class",
+            "type": "string"
+          },
+          "dosage_form": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosage Form"
+          },
+          "generic_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generic Name"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_fornas": {
+            "default": false,
+            "title": "Is Fornas",
+            "type": "boolean"
+          },
+          "is_high_alert": {
+            "default": false,
+            "title": "Is High Alert",
+            "type": "boolean"
+          },
+          "is_lasa": {
+            "default": false,
+            "title": "Is Lasa",
+            "type": "boolean"
+          },
+          "kfa_code": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kfa Code"
+          },
+          "kind": {
+            "default": "obat",
+            "enum": [
+              "obat",
+              "bmhp",
+              "alkes"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "max_stock": {
+            "default": 0,
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Max Stock",
+            "type": "integer"
+          },
+          "min_stock": {
+            "default": 0,
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Min Stock",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength"
+          },
+          "uom": {
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Uom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "uom",
+          "code"
+        ],
+        "title": "ItemCreate",
+        "type": "object"
+      },
+      "ItemUpdate": {
+        "additionalProperties": false,
+        "description": "Hanya kolom yang dikirim yang diubah; kolom wajib tidak boleh null.",
+        "properties": {
+          "controlled_class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "none",
+                  "narkotika",
+                  "psikotropika"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controlled Class"
+          },
+          "dosage_form": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosage Form"
+          },
+          "generic_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generic Name"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "is_fornas": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Fornas"
+          },
+          "is_high_alert": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is High Alert"
+          },
+          "is_lasa": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Lasa"
+          },
+          "kfa_code": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kfa Code"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "obat",
+                  "bmhp",
+                  "alkes"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "max_stock": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Stock"
+          },
+          "min_stock": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Stock"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength"
+          },
+          "uom": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uom"
+          }
+        },
+        "title": "ItemUpdate",
+        "type": "object"
+      },
+      "ItemView": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "controlled_class": {
+            "default": "none",
+            "enum": [
+              "none",
+              "narkotika",
+              "psikotropika"
+            ],
+            "title": "Controlled Class",
+            "type": "string"
+          },
+          "dosage_form": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosage Form"
+          },
+          "generic_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generic Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_fornas": {
+            "default": false,
+            "title": "Is Fornas",
+            "type": "boolean"
+          },
+          "is_high_alert": {
+            "default": false,
+            "title": "Is High Alert",
+            "type": "boolean"
+          },
+          "is_lasa": {
+            "default": false,
+            "title": "Is Lasa",
+            "type": "boolean"
+          },
+          "kfa_code": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kfa Code"
+          },
+          "kind": {
+            "default": "obat",
+            "enum": [
+              "obat",
+              "bmhp",
+              "alkes"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "max_stock": {
+            "default": 0,
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Max Stock",
+            "type": "integer"
+          },
+          "min_stock": {
+            "default": 0,
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Min Stock",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength"
+          },
+          "uom": {
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Uom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "uom",
+          "id",
+          "code"
+        ],
+        "title": "ItemView",
+        "type": "object"
+      },
+      "Label": {
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/LabelBatch"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "dosage_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosage Form"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "item_name": {
+            "title": "Item Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "signa": {
+            "title": "Signa",
+            "type": "string"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength"
+          },
+          "uom": {
+            "title": "Uom",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_name",
+          "strength",
+          "dosage_form",
+          "quantity",
+          "uom",
+          "signa",
+          "instructions",
+          "warnings",
+          "batches"
+        ],
+        "title": "Label",
+        "type": "object"
+      },
+      "LabelBatch": {
+        "properties": {
+          "batch_no": {
+            "title": "Batch No",
+            "type": "string"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_no",
+          "expires_on",
+          "quantity"
+        ],
+        "title": "LabelBatch",
+        "type": "object"
+      },
+      "LabelSheet": {
+        "properties": {
+          "birth_date": {
+            "format": "date",
+            "title": "Birth Date",
+            "type": "string"
+          },
+          "dispensed_at": {
+            "format": "date-time",
+            "title": "Dispensed At",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "prescriber_name": {
+            "title": "Prescriber Name",
+            "type": "string"
+          },
+          "prescription_id": {
+            "format": "uuid",
+            "title": "Prescription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prescription_id",
+          "patient_name",
+          "mrn",
+          "birth_date",
+          "prescriber_name",
+          "dispensed_at",
+          "labels"
+        ],
+        "title": "LabelSheet",
+        "type": "object"
+      },
       "LeaveCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1483,6 +2444,25 @@
           "mapped"
         ],
         "title": "Mapped",
+        "type": "object"
+      },
+      "MoveResult": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "integer"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "balance"
+        ],
+        "title": "MoveResult",
         "type": "object"
       },
       "PatientCreate": {
@@ -1843,6 +2823,80 @@
         "title": "QueueItem",
         "type": "object"
       },
+      "QueueRow": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "high_risk": {
+            "title": "High Risk",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "prescriber_name": {
+            "title": "Prescriber Name",
+            "type": "string"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "setting": {
+            "title": "Setting",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "patient_name",
+          "mrn",
+          "prescriber_name",
+          "setting",
+          "status",
+          "item_count",
+          "high_risk",
+          "reviewed_by",
+          "created_at"
+        ],
+        "title": "QueueRow",
+        "type": "object"
+      },
       "RecapRow": {
         "properties": {
           "days_complete": {
@@ -1885,6 +2939,85 @@
           "leave_days"
         ],
         "title": "RecapRow",
+        "type": "object"
+      },
+      "Receive": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_no": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Batch No",
+            "type": "string"
+          },
+          "defecta_order_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defecta Order Id"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "location": {
+            "pattern": "^[a-z0-9_]{1,64}$",
+            "title": "Location",
+            "type": "string"
+          },
+          "quantity": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000.0,
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_id",
+          "location",
+          "batch_no",
+          "expires_on",
+          "quantity"
+        ],
+        "title": "Receive",
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "approve"
+        ],
+        "title": "Review",
         "type": "object"
       },
       "RosterCreate": {
@@ -1957,6 +3090,377 @@
           "shift"
         ],
         "title": "RosterView",
+        "type": "object"
+      },
+      "RxCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RxItemIn"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "safety_acknowledged": {
+            "default": false,
+            "title": "Safety Acknowledged",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RxCreate",
+        "type": "object"
+      },
+      "RxItemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "instructions": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "quantity": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000.0,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "signa": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Signa",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "quantity",
+          "signa"
+        ],
+        "title": "RxItemIn",
+        "type": "object"
+      },
+      "RxItemView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "controlled_class": {
+            "title": "Controlled Class",
+            "type": "string"
+          },
+          "dispensed_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispensed Qty"
+          },
+          "dosage_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosage Form"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "is_high_alert": {
+            "title": "Is High Alert",
+            "type": "boolean"
+          },
+          "is_lasa": {
+            "title": "Is Lasa",
+            "type": "boolean"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "signa": {
+            "title": "Signa",
+            "type": "string"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength"
+          },
+          "uom": {
+            "title": "Uom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item_id",
+          "code",
+          "name",
+          "strength",
+          "dosage_form",
+          "uom",
+          "controlled_class",
+          "is_lasa",
+          "is_high_alert",
+          "quantity",
+          "signa",
+          "instructions",
+          "dispensed_qty"
+        ],
+        "title": "RxItemView",
+        "type": "object"
+      },
+      "RxView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dispensed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispensed At"
+          },
+          "dispensed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispensed By"
+          },
+          "dispensed_location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispensed Location"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RxItemView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "prescriber_id": {
+            "format": "uuid",
+            "title": "Prescriber Id",
+            "type": "string"
+          },
+          "prescriber_name": {
+            "title": "Prescriber Name",
+            "type": "string"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "safety_acknowledged": {
+            "title": "Safety Acknowledged",
+            "type": "boolean"
+          },
+          "setting": {
+            "title": "Setting",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "patient_id",
+          "prescriber_id",
+          "prescriber_name",
+          "setting",
+          "status",
+          "safety_acknowledged",
+          "reviewed_by",
+          "reviewed_at",
+          "review_note",
+          "dispensed_by",
+          "dispensed_at",
+          "dispensed_location",
+          "created_at",
+          "items"
+        ],
+        "title": "RxView",
+        "type": "object"
+      },
+      "SafetyCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "item_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Item Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_ids"
+        ],
+        "title": "SafetyCheck",
+        "type": "object"
+      },
+      "SafetyWarning": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "inactive",
+              "narkotika",
+              "psikotropika",
+              "lasa",
+              "high_alert"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "code",
+          "name",
+          "kind"
+        ],
+        "title": "SafetyWarning",
         "type": "object"
       },
       "SatusehatStatus": {
@@ -2333,6 +3837,119 @@
         "title": "StatusChange",
         "type": "object"
       },
+      "StockCardView": {
+        "properties": {
+          "balance_after": {
+            "title": "Balance After",
+            "type": "integer"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "batch_no": {
+            "title": "Batch No",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "defecta_order_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defecta Order Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "movement": {
+            "title": "Movement",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "performed_by": {
+            "format": "uuid",
+            "title": "Performed By",
+            "type": "string"
+          },
+          "performer_name": {
+            "title": "Performer Name",
+            "type": "string"
+          },
+          "prescription_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prescription Item Id"
+          },
+          "qty_delta": {
+            "title": "Qty Delta",
+            "type": "integer"
+          },
+          "verified_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified By"
+          }
+        },
+        "required": [
+          "id",
+          "batch_id",
+          "batch_no",
+          "location",
+          "movement",
+          "qty_delta",
+          "balance_after",
+          "prescription_item_id",
+          "defecta_order_id",
+          "note",
+          "performed_by",
+          "performer_name",
+          "verified_by",
+          "created_at"
+        ],
+        "title": "StockCardView",
+        "type": "object"
+      },
       "SwapCreate": {
         "additionalProperties": false,
         "properties": {
@@ -2420,6 +4037,34 @@
           "created_at"
         ],
         "title": "SwapView",
+        "type": "object"
+      },
+      "Transfer": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "quantity": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000.0,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "to_location": {
+            "pattern": "^[a-z0-9_]{1,64}$",
+            "title": "To Location",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "to_location",
+          "quantity"
+        ],
+        "title": "Transfer",
         "type": "object"
       }
     }
@@ -3283,6 +4928,107 @@
         "summary": "Create Dossier",
         "tags": [
           "dossiers"
+        ]
+      }
+    },
+    "/api/v1/encounters/{encounter_id}/prescriptions": {
+      "get": {
+        "operationId": "encounter_prescriptions_api_v1_encounters__encounter_id__prescriptions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/RxView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Encounter Prescriptions Api V1 Encounters  Encounter Id  Prescriptions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Encounter Prescriptions",
+        "tags": [
+          "prescriptions"
+        ]
+      },
+      "post": {
+        "operationId": "create_prescription_api_v1_encounters__encounter_id__prescriptions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RxCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RxView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Prescription",
+        "tags": [
+          "prescriptions"
         ]
       }
     },
@@ -5260,6 +7006,1230 @@
         "summary": "Lookup Patient Ihs",
         "tags": [
           "satusehat"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/defecta": {
+      "get": {
+        "operationId": "list_defecta_api_v1_pharmacy_defecta_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "ordered",
+                    "received",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/DefectaView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Defecta Api V1 Pharmacy Defecta Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Defecta",
+        "tags": [
+          "pharmacy"
+        ]
+      },
+      "post": {
+        "description": "Draf defecta; jumlah usulan dihitung server dari stok saat ini, bukan dari klien.",
+        "operationId": "create_defecta_api_v1_pharmacy_defecta_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefectaCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefectaView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Defecta",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/defecta/suggestions": {
+      "get": {
+        "description": "Item aktif dengan stok belum kedaluwarsa di bawah minimum; usulan = maks − stok.",
+        "operationId": "defecta_suggestions_api_v1_pharmacy_defecta_suggestions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "location",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9_]{1,64}$",
+              "title": "Location",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/DefectaSuggestion"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Defecta Suggestions Api V1 Pharmacy Defecta Suggestions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Defecta Suggestions",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/defecta/{order_id}/cancel": {
+      "post": {
+        "operationId": "cancel_defecta_api_v1_pharmacy_defecta__order_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefectaView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cancel Defecta",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/defecta/{order_id}/order": {
+      "post": {
+        "operationId": "order_defecta_api_v1_pharmacy_defecta__order_id__order_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefectaOrderBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefectaView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Order Defecta",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/items": {
+      "get": {
+        "description": "Katalog untuk dokter (e-resep) dan farmasi; item nonaktif hanya untuk pengelola stok.",
+        "operationId": "list_items_api_v1_pharmacy_items_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ItemView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Items Api V1 Pharmacy Items Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Items",
+        "tags": [
+          "pharmacy"
+        ]
+      },
+      "post": {
+        "operationId": "create_item_api_v1_pharmacy_items_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Item",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/items/{item_id}": {
+      "patch": {
+        "operationId": "update_item_api_v1_pharmacy_items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update Item",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/prescriptions": {
+      "get": {
+        "description": "Antrean e-resep apotek; `high_risk` = memuat narkotika/psikotropika/LASA.",
+        "operationId": "prescription_queue_api_v1_pharmacy_prescriptions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "submitted",
+              "enum": [
+                "submitted",
+                "reviewed",
+                "rejected",
+                "dispensed",
+                "cancelled"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "setting",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ralan",
+                    "ranap"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Setting"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/QueueRow"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Prescription Queue Api V1 Pharmacy Prescriptions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Prescription Queue",
+        "tags": [
+          "prescriptions"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/prescriptions/{rx_id}": {
+      "get": {
+        "operationId": "get_prescription_api_v1_pharmacy_prescriptions__rx_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rx_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rx Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RxView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Prescription",
+        "tags": [
+          "prescriptions"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/prescriptions/{rx_id}/cancel": {
+      "post": {
+        "operationId": "cancel_prescription_api_v1_pharmacy_prescriptions__rx_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rx_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rx Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RxView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cancel Prescription",
+        "tags": [
+          "prescriptions"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/prescriptions/{rx_id}/dispense": {
+      "post": {
+        "description": "Serahkan seluruh item dari depo `location` dengan FEFO; stok kurang → 409, tanpa parsial.",
+        "operationId": "dispense_prescription_api_v1_pharmacy_prescriptions__rx_id__dispense_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rx_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rx Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Dispense"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RxView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Dispense Prescription",
+        "tags": [
+          "prescriptions"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/prescriptions/{rx_id}/labels": {
+      "get": {
+        "description": "Data etiket obat; dicetak peramban. Hanya resep yang sudah diserahkan.",
+        "operationId": "prescription_labels_api_v1_pharmacy_prescriptions__rx_id__labels_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rx_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rx Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelSheet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Prescription Labels",
+        "tags": [
+          "prescriptions"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/prescriptions/{rx_id}/review": {
+      "post": {
+        "description": "Telaah resep oleh apoteker (administratif, farmasetik, klinis).",
+        "operationId": "review_prescription_api_v1_pharmacy_prescriptions__rx_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rx_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rx Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Review"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RxView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Review Prescription",
+        "tags": [
+          "prescriptions"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/reports/controlled": {
+      "get": {
+        "description": "Rekap bulanan narkotika/psikotropika dari kartu stok (masuk = delta positif).",
+        "operationId": "controlled_report_api_v1_pharmacy_reports_controlled_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ControlledRow"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Controlled Report Api V1 Pharmacy Reports Controlled Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Controlled Report",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/safety-check": {
+      "post": {
+        "description": "Clinical Safety Check sebelum resep disimpan (PRD §5). Alergi/interaksi: domain 15.",
+        "operationId": "safety_check_api_v1_pharmacy_safety_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SafetyCheck"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/SafetyWarning"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Safety Check Api V1 Pharmacy Safety Check Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Safety Check",
+        "tags": [
+          "prescriptions"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/stock": {
+      "get": {
+        "operationId": "list_stock_api_v1_pharmacy_stock_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
+            }
+          },
+          {
+            "in": "query",
+            "name": "item_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Item Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_empty",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Empty",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/BatchView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Stock Api V1 Pharmacy Stock Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Stock",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/stock-cards": {
+      "get": {
+        "operationId": "stock_cards_api_v1_pharmacy_stock_cards_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/StockCardView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Stock Cards Api V1 Pharmacy Stock Cards Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Stock Cards",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/stock/adjust": {
+      "post": {
+        "description": "Koreksi stok opname/rusak; obat terkendali butuh izin narkotika.",
+        "operationId": "adjust_stock_api_v1_pharmacy_stock_adjust_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Adjust"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Adjust Stock",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/stock/expiring": {
+      "get": {
+        "description": "Batch bersaldo yang sudah atau akan kedaluwarsa dalam `days` hari.",
+        "operationId": "expiring_stock_api_v1_pharmacy_stock_expiring_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "maximum": 730,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/BatchView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Expiring Stock Api V1 Pharmacy Stock Expiring Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Expiring Stock",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/stock/receive": {
+      "post": {
+        "operationId": "receive_stock_api_v1_pharmacy_stock_receive_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Receive"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Receive Stock",
+        "tags": [
+          "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/pharmacy/stock/transfer": {
+      "post": {
+        "description": "Mutasi antar gudang/depo: batch sumber berkurang, batch sama di tujuan bertambah.",
+        "operationId": "transfer_stock_api_v1_pharmacy_stock_transfer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Transfer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Transfer Stock",
+        "tags": [
+          "pharmacy"
         ]
       }
     },

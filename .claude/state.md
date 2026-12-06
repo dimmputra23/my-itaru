@@ -9,6 +9,7 @@
 - Utang: SQLx belum `query!`/`sqlx prepare` (ADR-0002); role DB produksi INSERT/SELECT-only untuk audit; masa simpan audit (Fase 10).
 - Toolchain: gh di "/c/Program Files/GitHub CLI"; deny rule blokir baca lockfile.
 - Fase 3a (PR #18, merge): ADR 0016, domain 03 outbox SATUSEHAT.
-- Fase 3b (feat/hr-sdm, belum commit): ADR 0017, domain 04 SDM (pegawai, jadwal dokter, roster, tukar shift, presensi, cuti berjenjang, rekap, STR/SIP) + UI web-core /sdm; E2E stack nyata lulus.
+- Fase 3b (PR #19, merge): ADR 0017, domain 04 SDM + UI /sdm.
+- Fase 3c (feat/pharmacy, belum commit): ADR 0018, domain 05 farmasi (katalog, stok batch FEFO, kartu stok append-only, e-resep + safety check, verifikasi ganda, etiket, lap. narkotika, defecta) + UI /farmasi + tab E-Resep RME; E2E stack nyata lulus.
 - Referensi UI: docs/legacy/app-inti-map.md (app lama db-inti).
-- Berikut: commit+PR 3b, lalu domain 05.
+- Berikut: commit+PR 3c, lalu domain 06 ICU.

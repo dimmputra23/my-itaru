@@ -1,6 +1,6 @@
 # CODEMAP web-core
 
-- `src/App.tsx` — `AppRoutes` (`/login`, `/dashboard`, `/pendaftaran`, `/pasien/:id`, `/rme`, `/rme/:encounterId`, `/sdm`), `RequireAuth` (loading/anon/unavailable/izin).
+- `src/App.tsx` — `AppRoutes` (`/login`, `/dashboard`, `/pendaftaran`, `/pasien/:id`, `/rme`, `/rme/:encounterId`, `/sdm`, `/farmasi`), `RequireAuth` (loading/anon/unavailable/izin).
 - `src/lib/api.ts` — `api` (client), `unwrap()`, `ApiFailure` (NETWORK_ERROR, EDGE_UNAVAILABLE, kode server).
 - `src/lib/auth.tsx` — `AuthProvider`/`useAuth` (`/auth/me`, login, logout, `can(...)`).
 - `src/lib/modules.ts` — daftar modul + izin (`permissions: []` = semua staf); `src/lib/format.ts` — tanggal WIB (`todayWib`, `formatTime`), label kelas/status/penjamin.
@@ -10,3 +10,5 @@
 - `src/modules/rme/` — `RmeHome` (cari pasien), `RmeModule` (`RmePage`: header pasien + tab label `?tab=SOAP|CPPT|Diagnosis ICD-10|Tindakan ICD-9-CM|Dossier`), `SoapTab`, `CpptTab` (verifikasi DPJP), `CodingTab` (+`CodeSearch` debounce), `DossierTab` + `DossierFields` (render field dinamis dari `/api/v1/dossier-forms`, `dossierForm.ts` konversi data), `shared.tsx`.
 - `src/modules/hr/` (ADR-0017) — `HrModule` (tab `Portal Saya|Data Pegawai|Jadwal Dokter|Jadwal Shift|Persetujuan|Kehadiran|Kredensial`), `MyPortal` (profil, presensi, cuti, roster + tukar shift), `Directory` (direktori + form pegawai SDM), `Schedules` (`DoctorSchedules`), `Rosters` (grid mingguan unit), `Approvals` (`Approvals`, `AttendanceRecap`, `Credentials`), `shared.tsx` (`useMyEmployee`, `Table`, label, badge status).
 - `test/` — vitest: `unwrap`, validasi pasien, alur login/izin/tab, konversi dossier, RME.
+- `src/modules/pharmacy/` (ADR-0018) — `PharmacyModule` (tab `Antrean Resep|Stok|Kedaluwarsa|Kartu Stok|Katalog|Narkotika & Psikotropika|Defecta`), `Queue` (telaah, serahkan FEFO, etiket cetak `#rx-labels`), `Stock` (`Stock`, `Expiring`, `StockCards`, `ItemPicker`), `Catalog`, `Reports` (`ControlledReport`, `Defecta`), `shared.tsx` (label status, `RiskFlags`, `LOCATIONS`).
+- `src/modules/rme/RxTab.tsx` — tab E-Resep RME: cari obat, Clinical Safety Check + konfirmasi, kirim/batalkan resep.
