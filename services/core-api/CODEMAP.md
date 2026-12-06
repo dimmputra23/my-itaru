@@ -9,11 +9,14 @@
 - `src/core_api/models/documents.py` — `DocumentRegistry` (ADR-0010-b; tanpa PHI, pencabutan wajib lengkap).
 - `migrations/versions/c3d9e1f27a40_*` — `document_registry` + izin `document.issue` / `document.revoke`.
 - `src/core_api/models/clinical.py` — domain 02: `Patient` (No. RM 8 digit dari `patients_mrn_seq`, NIK terenkripsi + blind index), `Encounter` (kelas/status FHIR, penjamin sementara).
+- `src/core_api/models/clinical.py` (lanjutan) — `SoapNote`, `CpptEntry`, `DiagnosisIcd10` (satu utama/kunjungan), `ProcedureIcd9`.
+- `migrations/versions/63f71016de19_*` — tabel catatan klinis + trigger kunci SOAP/CPPT, blokir TRUNCATE (ADR-0014).
 - `migrations/versions/d9d7f17d70ea_*` — `patients`, `encounters`, sequence No. RM (NO CYCLE).
 - `src/core_api/phi.py` — `NikCipher` (AES-256-GCM, `blind_index`, `from_settings`), `normalize_nik`, `PhiKeyError`, `InvalidNik`, `DecryptionFailed`.
 - `src/core_api/edge_auth.py` — `current_staff` / `Staff` (verifikasi header gateway ADR-0013), `StaffContext.require_any`, `canonical`, `sign`.
 - `src/core_api/patients.py` — `POST /api/v1/patients` (`patient.register`), `POST /api/v1/patients/search` (mrn/nik, `patient.read`|`patient.register`), `GET /api/v1/patients/{id}`; NIK hanya `nik_masked`; audit `patient.create|search|read`.
 - `src/core_api/encounters.py` — `POST /api/v1/encounters` (status awal `arrived`; IGD juga `triage.write`), `GET /api/v1/encounters/{id}`, `POST /api/v1/encounters/{id}/status` (`TRANSITIONS`, `STATUS_PERMISSIONS`), `GET /api/v1/patients/{id}/encounters` (50 terbaru); audit `encounter.create|read|status|list`.
+- `src/core_api/clinical_notes.py` — SOAP: `POST /api/v1/encounters/{id}/soap`, `PUT /api/v1/soap-notes/{id}`, `POST .../lock`, `POST .../addenda`, `GET /api/v1/encounters/{id}/soap`; diagnosis: `POST|GET /api/v1/encounters/{id}/diagnoses`, `DELETE /api/v1/diagnoses/{id}`; `lock_drafts()` dipanggil saat kunjungan selesai/batal.
 - `src/core_api/audit.py` — `record(conn, staff, action, resource, details)`.
 - `src/core_api/errors.py` — `ApiError`, `unconfigured()`, handler `{"error":{code,message}}`; `main.py` juga mengganti 422 bawaan agar input tidak dipantulkan.
 - `src/core_api/models/masterdata.py` — `Icd10Code`, `Icd9cmCode`, `Region` (level/induk dari kode Kemendagri), `Clinic`; pola regex kode diekspor.
@@ -31,5 +34,7 @@
 - `tests/test_patients_api.py` — buat/cari/baca + audit tanpa PHI, NIK ganda 409, validasi tanpa echo, izin, kunci PHI kosong 503.
 - `tests/test_encounters_api.py` — siklus rawat jalan, IGD oleh perawat triase, transisi final, validasi, izin, audit.
 - `tests/conftest.py` juga memuat fixture API ber-DB (`conn`, `client`, `staff_id`) yang di-rollback.
+- `tests/test_clinical_notes_api.py` — draf/kunci/addendum, kunci otomatis saat selesai, hanya penulis, diagnosis + izin, audit tanpa isi/kode.
+- `tests/test_clinical_notes_schema.py` — trigger SOAP/CPPT menolak ubah/hapus/TRUNCATE, aturan addendum, verifikasi CPPT sekali, constraint diagnosis.
 - `tests/test_masterdata.py` — parsing CSV, CLI menolak file salah tanpa bocor isi, upsert/nonaktif, induk wilayah, id poli tetap.
 - `tests/conftest.py` — isolasi env developer; `tests/test_app.py` — health, status integrasi, tidak bocor rahasia.

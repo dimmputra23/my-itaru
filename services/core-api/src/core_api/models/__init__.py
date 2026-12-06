@@ -1,7 +1,14 @@
 """Semua model diimpor di sini agar terlihat oleh Alembic autogenerate."""
 
 from core_api.models.audit import AuditEvent
-from core_api.models.clinical import Encounter, Patient
+from core_api.models.clinical import (
+    CpptEntry,
+    DiagnosisIcd10,
+    Encounter,
+    Patient,
+    ProcedureIcd9,
+    SoapNote,
+)
 from core_api.models.documents import DocumentRegistry
 from core_api.models.identity import (
     ActiveSession,
@@ -16,13 +23,17 @@ __all__ = [
     "ActiveSession",
     "AuditEvent",
     "Clinic",
+    "CpptEntry",
+    "DiagnosisIcd10",
     "DocumentRegistry",
     "Encounter",
     "Icd9cmCode",
     "Icd10Code",
     "Patient",
+    "ProcedureIcd9",
     "Region",
     "Role",
+    "SoapNote",
     "RolePermission",
     "StaffUser",
     "UserPermissionOverride",
