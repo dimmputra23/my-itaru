@@ -30,6 +30,176 @@
         "title": "Adjust",
         "type": "object"
       },
+      "AdmissionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "admitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admitted At"
+          },
+          "bed_code": {
+            "pattern": "^[A-Za-z0-9_.-]{1,16}$",
+            "title": "Bed Code",
+            "type": "string"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "igd",
+              "ok",
+              "ranap",
+              "rujukan",
+              "lainnya"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "encounter_id",
+          "bed_code",
+          "source"
+        ],
+        "title": "AdmissionCreate",
+        "type": "object"
+      },
+      "AdmissionView": {
+        "properties": {
+          "admitted_at": {
+            "format": "date-time",
+            "title": "Admitted At",
+            "type": "string"
+          },
+          "admitted_by_name": {
+            "title": "Admitted By Name",
+            "type": "string"
+          },
+          "bed_code": {
+            "title": "Bed Code",
+            "type": "string"
+          },
+          "discharged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discharged At"
+          },
+          "disposition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disposition"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_ventilator_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ventilator At"
+          },
+          "last_vital_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Vital At"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ventilator_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ventilator Mode"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "patient_id",
+          "patient_name",
+          "mrn",
+          "bed_code",
+          "source",
+          "status",
+          "admitted_at",
+          "admitted_by_name",
+          "discharged_at",
+          "disposition",
+          "last_vital_at",
+          "ventilator_mode",
+          "last_ventilator_at"
+        ],
+        "title": "AdmissionView",
+        "type": "object"
+      },
       "ApiError": {
         "properties": {
           "error": {
@@ -882,6 +1052,39 @@
         "title": "DirectoryEntry",
         "type": "object"
       },
+      "Discharge": {
+        "additionalProperties": false,
+        "properties": {
+          "discharged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discharged At"
+          },
+          "disposition": {
+            "enum": [
+              "ranap",
+              "pulang",
+              "rujuk",
+              "meninggal",
+              "aps"
+            ],
+            "title": "Disposition",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disposition"
+        ],
+        "title": "Discharge",
+        "type": "object"
+      },
       "Dispense": {
         "additionalProperties": false,
         "properties": {
@@ -1670,6 +1873,194 @@
           "ended_at"
         ],
         "title": "EncounterView",
+        "type": "object"
+      },
+      "FluidIn": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "anyOf": [
+              {
+                "enum": [
+                  "intake",
+                  "output"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "is_void": {
+            "default": false,
+            "title": "Is Void",
+            "type": "boolean"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "volume_ml": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Ml"
+          }
+        },
+        "required": [
+          "observed_at"
+        ],
+        "title": "FluidIn",
+        "type": "object"
+      },
+      "FluidSummary": {
+        "properties": {
+          "balance_ml": {
+            "title": "Balance Ml",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "intake_ml": {
+            "title": "Intake Ml",
+            "type": "integer"
+          },
+          "output_ml": {
+            "title": "Output Ml",
+            "type": "integer"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteTotal"
+            },
+            "title": "Routes",
+            "type": "array"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/ShiftTotal"
+            },
+            "title": "Shifts",
+            "type": "array"
+          },
+          "window_end": {
+            "format": "date-time",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "window_start",
+          "window_end",
+          "intake_ml",
+          "output_ml",
+          "balance_ml",
+          "shifts",
+          "routes"
+        ],
+        "title": "FluidSummary",
+        "type": "object"
+      },
+      "FluidView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "recorded_by_name": {
+            "title": "Recorded By Name",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "volume_ml": {
+            "title": "Volume Ml",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "observed_at",
+          "recorded_by_name",
+          "supersedes_id",
+          "created_at",
+          "direction",
+          "route",
+          "volume_ml"
+        ],
+        "title": "FluidView",
         "type": "object"
       },
       "IhsInput": {
@@ -3092,6 +3483,29 @@
         "title": "RosterView",
         "type": "object"
       },
+      "RouteTotal": {
+        "properties": {
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "volume_ml": {
+            "title": "Volume Ml",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "direction",
+          "route",
+          "volume_ml"
+        ],
+        "title": "RouteTotal",
+        "type": "object"
+      },
       "RxCreate": {
         "additionalProperties": false,
         "properties": {
@@ -3649,6 +4063,39 @@
         "title": "ScheduleView",
         "type": "object"
       },
+      "ShiftTotal": {
+        "properties": {
+          "balance_ml": {
+            "title": "Balance Ml",
+            "type": "integer"
+          },
+          "intake_ml": {
+            "title": "Intake Ml",
+            "type": "integer"
+          },
+          "output_ml": {
+            "title": "Output Ml",
+            "type": "integer"
+          },
+          "shift": {
+            "enum": [
+              "pagi",
+              "siang",
+              "malam"
+            ],
+            "title": "Shift",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift",
+          "intake_ml",
+          "output_ml",
+          "balance_ml"
+        ],
+        "title": "ShiftTotal",
+        "type": "object"
+      },
       "SoapBody": {
         "additionalProperties": false,
         "properties": {
@@ -4065,6 +4512,661 @@
           "quantity"
         ],
         "title": "Transfer",
+        "type": "object"
+      },
+      "VentilatorIn": {
+        "additionalProperties": false,
+        "properties": {
+          "fio2": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 21.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fio2"
+          },
+          "flow_lpm": {
+            "anyOf": [
+              {
+                "maximum": 80.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Lpm"
+          },
+          "is_void": {
+            "default": false,
+            "title": "Is Void",
+            "type": "boolean"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "vc_ac",
+                  "pc_ac",
+                  "simv",
+                  "psv",
+                  "cpap",
+                  "bipap",
+                  "hfnc",
+                  "lainnya"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "peak_pressure": {
+            "anyOf": [
+              {
+                "maximum": 80.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Pressure"
+          },
+          "peep": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peep"
+          },
+          "pressure_support": {
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Support"
+          },
+          "set_rate": {
+            "anyOf": [
+              {
+                "maximum": 80.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Rate"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "tidal_volume_ml": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tidal Volume Ml"
+          }
+        },
+        "required": [
+          "observed_at"
+        ],
+        "title": "VentilatorIn",
+        "type": "object"
+      },
+      "VentilatorView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "fio2": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fio2"
+          },
+          "flow_lpm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Lpm"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "peak_pressure": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Pressure"
+          },
+          "peep": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peep"
+          },
+          "pressure_support": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Support"
+          },
+          "recorded_by_name": {
+            "title": "Recorded By Name",
+            "type": "string"
+          },
+          "set_rate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Rate"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "tidal_volume_ml": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tidal Volume Ml"
+          }
+        },
+        "required": [
+          "id",
+          "observed_at",
+          "recorded_by_name",
+          "supersedes_id",
+          "created_at",
+          "mode",
+          "fio2",
+          "peep",
+          "tidal_volume_ml",
+          "set_rate",
+          "pressure_support",
+          "peak_pressure",
+          "flow_lpm"
+        ],
+        "title": "VentilatorView",
+        "type": "object"
+      },
+      "VitalIn": {
+        "additionalProperties": false,
+        "properties": {
+          "cvp": {
+            "anyOf": [
+              {
+                "maximum": 40.0,
+                "minimum": -10.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cvp"
+          },
+          "diastolic": {
+            "anyOf": [
+              {
+                "maximum": 250.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diastolic"
+          },
+          "gcs_e": {
+            "anyOf": [
+              {
+                "maximum": 4.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gcs E"
+          },
+          "gcs_m": {
+            "anyOf": [
+              {
+                "maximum": 6.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gcs M"
+          },
+          "gcs_v": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gcs V"
+          },
+          "heart_rate": {
+            "anyOf": [
+              {
+                "maximum": 300.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heart Rate"
+          },
+          "is_void": {
+            "default": false,
+            "title": "Is Void",
+            "type": "boolean"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "pain_score": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Score"
+          },
+          "resp_rate": {
+            "anyOf": [
+              {
+                "maximum": 80.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resp Rate"
+          },
+          "spo2": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spo2"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "systolic": {
+            "anyOf": [
+              {
+                "maximum": 300.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Systolic"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "maximum": 45.0,
+                "minimum": 25.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature"
+          }
+        },
+        "required": [
+          "observed_at"
+        ],
+        "title": "VitalIn",
+        "type": "object"
+      },
+      "VitalView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "cvp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cvp"
+          },
+          "diastolic": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diastolic"
+          },
+          "gcs_e": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gcs E"
+          },
+          "gcs_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gcs M"
+          },
+          "gcs_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gcs Total"
+          },
+          "gcs_v": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gcs V"
+          },
+          "heart_rate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heart Rate"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "map": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Map"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "pain_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Score"
+          },
+          "recorded_by_name": {
+            "title": "Recorded By Name",
+            "type": "string"
+          },
+          "resp_rate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resp Rate"
+          },
+          "spo2": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spo2"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "systolic": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Systolic"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature"
+          }
+        },
+        "required": [
+          "id",
+          "observed_at",
+          "recorded_by_name",
+          "supersedes_id",
+          "created_at",
+          "heart_rate",
+          "systolic",
+          "diastolic",
+          "resp_rate",
+          "temperature",
+          "spo2",
+          "gcs_e",
+          "gcs_v",
+          "gcs_m",
+          "cvp",
+          "pain_score",
+          "map",
+          "gcs_total"
+        ],
+        "title": "VitalView",
         "type": "object"
       }
     }
@@ -6747,6 +7849,702 @@
         "summary": "Search Icd9Cm",
         "tags": [
           "masterdata"
+        ]
+      }
+    },
+    "/api/v1/icu/admissions": {
+      "get": {
+        "description": "Sensus ICU: aktif urut bed, atau pulang terbaru.",
+        "operationId": "census_api_v1_icu_admissions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "discharged"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/AdmissionView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Census Api V1 Icu Admissions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Census",
+        "tags": [
+          "icu"
+        ]
+      },
+      "post": {
+        "description": "Admisi ICU untuk kunjungan rawat inap aktif; satu episode aktif per kunjungan dan bed.",
+        "operationId": "admit_api_v1_icu_admissions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmissionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Admit",
+        "tags": [
+          "icu"
+        ]
+      }
+    },
+    "/api/v1/icu/admissions/{admission_id}": {
+      "get": {
+        "operationId": "get_admission_api_v1_icu_admissions__admission_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Admission",
+        "tags": [
+          "icu"
+        ]
+      }
+    },
+    "/api/v1/icu/admissions/{admission_id}/discharge": {
+      "post": {
+        "operationId": "discharge_api_v1_icu_admissions__admission_id__discharge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Discharge"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Discharge",
+        "tags": [
+          "icu"
+        ]
+      }
+    },
+    "/api/v1/icu/admissions/{admission_id}/fluid-balance": {
+      "get": {
+        "description": "Rekap balance cairan per hari cairan dan shift (zona faskes, ADR-0019).",
+        "operationId": "fluid_balance_api_v1_icu_admissions__admission_id__fluid_balance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admission Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hari cairan 07:00–07:00; default berjalan",
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Hari cairan 07:00–07:00; default berjalan",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FluidSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Fluid Balance",
+        "tags": [
+          "icu"
+        ]
+      }
+    },
+    "/api/v1/icu/admissions/{admission_id}/fluids": {
+      "get": {
+        "operationId": "list_fluids_api_v1_icu_admissions__admission_id__fluids_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admission Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default: 24 jam sebelum `until`",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: 24 jam sebelum `until`",
+              "title": "Since"
+            }
+          },
+          {
+            "description": "Default: sekarang",
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: sekarang",
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/FluidView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Fluids Api V1 Icu Admissions  Admission Id  Fluids Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Fluids",
+        "tags": [
+          "icu"
+        ]
+      },
+      "post": {
+        "operationId": "create_fluid_api_v1_icu_admissions__admission_id__fluids_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FluidIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FluidView"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Create Fluid Api V1 Icu Admissions  Admission Id  Fluids Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Fluid",
+        "tags": [
+          "icu"
+        ]
+      }
+    },
+    "/api/v1/icu/admissions/{admission_id}/ventilator": {
+      "get": {
+        "operationId": "list_ventilator_api_v1_icu_admissions__admission_id__ventilator_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admission Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default: 24 jam sebelum `until`",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: 24 jam sebelum `until`",
+              "title": "Since"
+            }
+          },
+          {
+            "description": "Default: sekarang",
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: sekarang",
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/VentilatorView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Ventilator Api V1 Icu Admissions  Admission Id  Ventilator Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Ventilator",
+        "tags": [
+          "icu"
+        ]
+      },
+      "post": {
+        "operationId": "create_ventilator_api_v1_icu_admissions__admission_id__ventilator_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VentilatorIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/VentilatorView"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Create Ventilator Api V1 Icu Admissions  Admission Id  Ventilator Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Ventilator",
+        "tags": [
+          "icu"
+        ]
+      }
+    },
+    "/api/v1/icu/admissions/{admission_id}/vitals": {
+      "get": {
+        "operationId": "list_vitals_api_v1_icu_admissions__admission_id__vitals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admission Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default: 24 jam sebelum `until`",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: 24 jam sebelum `until`",
+              "title": "Since"
+            }
+          },
+          {
+            "description": "Default: sekarang",
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: sekarang",
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/VitalView"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Vitals Api V1 Icu Admissions  Admission Id  Vitals Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Vitals",
+        "tags": [
+          "icu"
+        ]
+      },
+      "post": {
+        "description": "Catat vital per jam; `supersedes_id` mengoreksi, `is_void` membatalkan (hasil `null`).",
+        "operationId": "create_vital_api_v1_icu_admissions__admission_id__vitals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VitalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/VitalView"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Create Vital Api V1 Icu Admissions  Admission Id  Vitals Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Vital",
+        "tags": [
+          "icu"
         ]
       }
     },

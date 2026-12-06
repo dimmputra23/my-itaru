@@ -24,7 +24,7 @@ Aturan ini meniru teknik ketujuh repo referensi (RTK, context-mode, Serena, grap
 
 Angka di atas adalah estimasi analitis, bukan hasil ukur. Ukur sendiri dengan protokol di §7.
 
-**Kesimpulan jujur:** semua teknik kompresi gaya RTK dan context-mode digabung hanya memberi sekitar 10–30% dari total sesi. Target -50% realistis tercapai terutama lewat **kebersihan environment (§6) + ultracode off + /clear**. Aturan dan hook menambah 15–30% di atasnya.
+**Kesimpulan jujur:** semua teknik kompresi gaya RTK dan context-mode digabung hanya memberi sekitar 10–30% dari total sesi. Target lama -50% tercapai terutama lewat **kebersihan environment (§6) + ultracode off + /clear**. Aturan dan hook menambah 15–30% di atasnya.
 
 ---
 
@@ -357,6 +357,7 @@ Matikan plugin per project lewat `/plugin`, atau di `.claude/settings.json` proj
 
 - **Belum pasti:** nama `<marketplace>` yang persis. Ambil dari `/plugin` atau dari `~/.claude/settings.json` Anda. Override `false` di level project seharusnya mengalahkan setting user, tetapi cek ulang dengan `/context`.
 - **Kandidat dimatikan untuk MYITARU:** education-agent-skills (sekitar 200 skill, terbesar), remotion, wix, hostinger, render, figma, design, design-skills, animatedwebs, animation-studio, ai-video-editor, abracadabrax, video-shotcraft, meshy-3d-agent, qt-development-skills, amd-skills, nvidia-skills, writing-skills, data, 10x-Team, seo-specialist, ai-citation-strategist, youtube-transcriber, telegram-bot-security-audit, github-portfolio-builder, desktop-commander, pdf-viewer, slop-patterns, cowork-plugin-management, ralph-loop, browser-use, firebase, serena (dua-duanya gagal connect), claude-context-optimizer (tumpang tindih dengan rulebook ini), workflow-audit, mcp-server-dev, plugin-dev, dan agent-sdk-dev.
+- **Masih termuat di sesi 2026-12-06 (cek ulang dengan `/context`):** caveman **dan** caveman-always-on (dobel), claude-context-optimizer, agentic-sdlc, ralph-loop, desktop-commander, claude-security, productivity, engineering (beserta 10 connector OAuth-nya), github-portfolio-builder, mobile-app-builder, prompt-engineer, ai-engineer, api-tester, pr-review-toolkit + feature-dev + code-review-plugin (tiga plugin review yang tumpang tindih). Server MCP yang termuat: chrome-devtools, Cloudflare, computer-use, claude-in-chrome, desktop-commander, docs, artifacts. Untuk MYITARU cukup: backend-design, rust-cli-skills, frontend-design, satu plugin review, satu varian caveman, dan browser bawaan aplikasi.
 - **Kandidat dipertahankan:** satu set engineering inti (pilih salah satu dari superpowers, mattpocock-skills, atau agent-engineering; jangan ketiganya), backend-design, frontend-design, rust-cli-skills, code-review, caveman (output ringkas), dan playwright jika Anda melakukan uji UI.
 
 ### b. Server MCP
@@ -387,7 +388,7 @@ Jika plugin-nya wajib tetap aktif tetapi skill-nya sering terpanggil tanpa perlu
 
 ---
 
-## 7. Cara mengukur target -50%
+## 7. Cara mengukur target -90%
 
 ### 1. Baseline (sebelum perubahan)
 
@@ -438,17 +439,31 @@ Bandingkan dua angka:
 - **total token** (`input + cache_write + cache_read + output`);
 - **biaya tertimbang** (`/cost`), karena cache_read jauh lebih murah.
 
-Target -50% dihitung pada **total token per tugas yang selesai dengan benar**. Jumlah turn dan hasil test tidak boleh memburuk.
+Target -90% dihitung pada **total token per tugas yang selesai dengan benar**. Jumlah turn dan hasil test tidak boleh memburuk.
 
-### 5. Ekspektasi jujur
+### 5. Baseline terukur dan jalan ke -90% (diukur 2026-12-06)
 
-| Tahap | Perkiraan saving |
+Transcript sesi domain 02–05 (satu sesi panjang dengan beberapa kali compact), dihitung dengan `token-audit.mjs`:
+
+| Ukuran | Nilai |
 |---|---|
-| §6 saja | -25–45% token mentah (biaya rupiahnya lebih kecil karena sebagian besar cache-read) |
-| + ultracode off pada tugas rutin | penurunan besar lagi; ini pengali terbesar |
-| + rules, hook, dan kebiasaan `/clear` | tambahan -15–30% |
+| Turn model (unik) | 1.086 |
+| Total token | ±247 juta, 98,5% di antaranya cache_read |
+| Konteks per turn | minimum ±100K, median ±227K, p90 ±329K |
+| Output | ±0,9 juta |
 
-Semua klaim 90–99% dari repo referensi berlaku per output per perintah, bukan per sesi. Anggap klaim itu belum terverifikasi.
+Artinya biaya didominasi **ukuran konteks × jumlah turn**, bukan output atau satu file besar. Biaya tetap per turn (system prompt, daftar skill/agent/tool, instruksi MCP, ringkasan compact) sudah ±100K sebelum ada pekerjaan apa pun.
+
+| Tuas | Perubahan | Efek perkiraan pada total |
+|---|---|---|
+| A. Kebersihan environment (§6, tindakan owner) | Biaya tetap 100K → ±25K per turn | -30–35% |
+| B. Satu domain = satu sesi, tanpa menumpuk compact | Riwayat rata-rata ±128K → ±30–40K | -35–40% |
+| C. Lebih sedikit turn (aturan "Sesi & turn" di CLAUDE.md) | ±1.086 → ±650 turn untuk volume kerja yang sama | -10–15% |
+| D. Tanpa subagent/workflow kecuali diminta | Mencegah pengali konteks per agen | 0–20% (tergantung tugas) |
+
+Dari rata-rata ±228K × 1.086 turn ke ±60K × 650 turn = **sekitar -84%**. Tambahan dari D dan output terse membawa ke **-85–90%**. **-90% hanya tercapai bila tuas A dikerjakan.** Aturan di CLAUDE.md saja (B + C + D) memberi sekitar -60–70%.
+
+Klaim 90–99% di repo referensi (RTK, headroom, context-mode) berlaku per output per perintah, bukan per sesi. Proxy yang menulis ulang riwayat (headroom) dan indeks FTS (context-mode) bisa menekan B lebih jauh, tetapi butuh memasang perangkat lunak pihak ketiga dan keputusan owner.
 
 ### 6. Pemeliharaan
 

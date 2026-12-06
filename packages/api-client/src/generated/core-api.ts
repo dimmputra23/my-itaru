@@ -741,6 +741,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/icu/admissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Census
+         * @description Sensus ICU: aktif urut bed, atau pulang terbaru.
+         */
+        get: operations["census_api_v1_icu_admissions_get"];
+        put?: never;
+        /**
+         * Admit
+         * @description Admisi ICU untuk kunjungan rawat inap aktif; satu episode aktif per kunjungan dan bed.
+         */
+        post: operations["admit_api_v1_icu_admissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/icu/admissions/{admission_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Admission */
+        get: operations["get_admission_api_v1_icu_admissions__admission_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/icu/admissions/{admission_id}/discharge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discharge */
+        post: operations["discharge_api_v1_icu_admissions__admission_id__discharge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/icu/admissions/{admission_id}/fluid-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fluid Balance
+         * @description Rekap balance cairan per hari cairan dan shift (zona faskes, ADR-0019).
+         */
+        get: operations["fluid_balance_api_v1_icu_admissions__admission_id__fluid_balance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/icu/admissions/{admission_id}/fluids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Fluids */
+        get: operations["list_fluids_api_v1_icu_admissions__admission_id__fluids_get"];
+        put?: never;
+        /** Create Fluid */
+        post: operations["create_fluid_api_v1_icu_admissions__admission_id__fluids_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/icu/admissions/{admission_id}/ventilator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ventilator */
+        get: operations["list_ventilator_api_v1_icu_admissions__admission_id__ventilator_get"];
+        put?: never;
+        /** Create Ventilator */
+        post: operations["create_ventilator_api_v1_icu_admissions__admission_id__ventilator_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/icu/admissions/{admission_id}/vitals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Vitals */
+        get: operations["list_vitals_api_v1_icu_admissions__admission_id__vitals_get"];
+        put?: never;
+        /**
+         * Create Vital
+         * @description Catat vital per jam; `supersedes_id` mengoreksi, `is_void` membatalkan (hasil `null`).
+         */
+        post: operations["create_vital_api_v1_icu_admissions__admission_id__vitals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integrations/status": {
         parameters: {
             query?: never;
@@ -1376,6 +1511,68 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** AdmissionCreate */
+        AdmissionCreate: {
+            /** Admitted At */
+            admitted_at?: string | null;
+            /** Bed Code */
+            bed_code: string;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "igd" | "ok" | "ranap" | "rujukan" | "lainnya";
+        };
+        /** AdmissionView */
+        AdmissionView: {
+            /**
+             * Admitted At
+             * Format: date-time
+             */
+            admitted_at: string;
+            /** Admitted By Name */
+            admitted_by_name: string;
+            /** Bed Code */
+            bed_code: string;
+            /** Discharged At */
+            discharged_at: string | null;
+            /** Disposition */
+            disposition: string | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Ventilator At */
+            last_ventilator_at: string | null;
+            /** Last Vital At */
+            last_vital_at: string | null;
+            /** Mrn */
+            mrn: string;
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Source */
+            source: string;
+            /** Status */
+            status: string;
+            /** Ventilator Mode */
+            ventilator_mode: string | null;
+        };
         ApiError: {
             error: {
                 code: string;
@@ -1708,6 +1905,16 @@ export interface components {
             /** Work Phone */
             work_phone: string | null;
         };
+        /** Discharge */
+        Discharge: {
+            /** Discharged At */
+            discharged_at?: string | null;
+            /**
+             * Disposition
+             * @enum {string}
+             */
+            disposition: "ranap" | "pulang" | "rujuk" | "meninggal" | "aps";
+        };
         /** Dispense */
         Dispense: {
             /** Location */
@@ -1927,6 +2134,83 @@ export interface components {
             started_at: string;
             /** Status */
             status: string;
+        };
+        /** FluidIn */
+        FluidIn: {
+            /** Direction */
+            direction?: ("intake" | "output") | null;
+            /**
+             * Is Void
+             * @default false
+             */
+            is_void: boolean;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Route */
+            route?: string | null;
+            /** Supersedes Id */
+            supersedes_id?: string | null;
+            /** Volume Ml */
+            volume_ml?: number | null;
+        };
+        /** FluidSummary */
+        FluidSummary: {
+            /** Balance Ml */
+            balance_ml: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Intake Ml */
+            intake_ml: number;
+            /** Output Ml */
+            output_ml: number;
+            /** Routes */
+            routes: components["schemas"]["RouteTotal"][];
+            /** Shifts */
+            shifts: components["schemas"]["ShiftTotal"][];
+            /**
+             * Window End
+             * Format: date-time
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date-time
+             */
+            window_start: string;
+        };
+        /** FluidView */
+        FluidView: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Direction */
+            direction: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Recorded By Name */
+            recorded_by_name: string;
+            /** Route */
+            route: string;
+            /** Supersedes Id */
+            supersedes_id: string | null;
+            /** Volume Ml */
+            volume_ml: number;
         };
         /** IhsInput */
         IhsInput: {
@@ -2488,6 +2772,15 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** RouteTotal */
+        RouteTotal: {
+            /** Direction */
+            direction: string;
+            /** Route */
+            route: string;
+            /** Volume Ml */
+            volume_ml: number;
+        };
         /** RxCreate */
         RxCreate: {
             /** Items */
@@ -2711,6 +3004,20 @@ export interface components {
             /** Weekday */
             weekday: number;
         };
+        /** ShiftTotal */
+        ShiftTotal: {
+            /** Balance Ml */
+            balance_ml: number;
+            /** Intake Ml */
+            intake_ml: number;
+            /** Output Ml */
+            output_ml: number;
+            /**
+             * Shift
+             * @enum {string}
+             */
+            shift: "pagi" | "siang" | "malam";
+        };
         /** SoapBody */
         SoapBody: {
             /** Assessment */
@@ -2870,6 +3177,160 @@ export interface components {
             quantity: number;
             /** To Location */
             to_location: string;
+        };
+        /** VentilatorIn */
+        VentilatorIn: {
+            /** Fio2 */
+            fio2?: number | null;
+            /** Flow Lpm */
+            flow_lpm?: number | null;
+            /**
+             * Is Void
+             * @default false
+             */
+            is_void: boolean;
+            /** Mode */
+            mode?: ("vc_ac" | "pc_ac" | "simv" | "psv" | "cpap" | "bipap" | "hfnc" | "lainnya") | null;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Peak Pressure */
+            peak_pressure?: number | null;
+            /** Peep */
+            peep?: number | null;
+            /** Pressure Support */
+            pressure_support?: number | null;
+            /** Set Rate */
+            set_rate?: number | null;
+            /** Supersedes Id */
+            supersedes_id?: string | null;
+            /** Tidal Volume Ml */
+            tidal_volume_ml?: number | null;
+        };
+        /** VentilatorView */
+        VentilatorView: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Fio2 */
+            fio2: number | null;
+            /** Flow Lpm */
+            flow_lpm: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mode */
+            mode: string;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Peak Pressure */
+            peak_pressure: number | null;
+            /** Peep */
+            peep: number | null;
+            /** Pressure Support */
+            pressure_support: number | null;
+            /** Recorded By Name */
+            recorded_by_name: string;
+            /** Set Rate */
+            set_rate: number | null;
+            /** Supersedes Id */
+            supersedes_id: string | null;
+            /** Tidal Volume Ml */
+            tidal_volume_ml: number | null;
+        };
+        /** VitalIn */
+        VitalIn: {
+            /** Cvp */
+            cvp?: number | null;
+            /** Diastolic */
+            diastolic?: number | null;
+            /** Gcs E */
+            gcs_e?: number | null;
+            /** Gcs M */
+            gcs_m?: number | null;
+            /** Gcs V */
+            gcs_v?: number | null;
+            /** Heart Rate */
+            heart_rate?: number | null;
+            /**
+             * Is Void
+             * @default false
+             */
+            is_void: boolean;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Pain Score */
+            pain_score?: number | null;
+            /** Resp Rate */
+            resp_rate?: number | null;
+            /** Spo2 */
+            spo2?: number | null;
+            /** Supersedes Id */
+            supersedes_id?: string | null;
+            /** Systolic */
+            systolic?: number | null;
+            /** Temperature */
+            temperature?: number | string | null;
+        };
+        /** VitalView */
+        VitalView: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Cvp */
+            cvp: number | null;
+            /** Diastolic */
+            diastolic: number | null;
+            /** Gcs E */
+            gcs_e: number | null;
+            /** Gcs M */
+            gcs_m: number | null;
+            /** Gcs Total */
+            gcs_total: number | null;
+            /** Gcs V */
+            gcs_v: number | null;
+            /** Heart Rate */
+            heart_rate: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Map */
+            map: number | null;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Pain Score */
+            pain_score: number | null;
+            /** Recorded By Name */
+            recorded_by_name: string;
+            /** Resp Rate */
+            resp_rate: number | null;
+            /** Spo2 */
+            spo2: number | null;
+            /** Supersedes Id */
+            supersedes_id: string | null;
+            /** Systolic */
+            systolic: number | null;
+            /** Temperature */
+            temperature: string | null;
         };
     };
     responses: never;
@@ -4650,6 +5111,391 @@ export interface operations {
                     "application/json": {
                         [key: string]: components["schemas"]["CodeView"][];
                     };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    census_api_v1_icu_admissions_get: {
+        parameters: {
+            query?: {
+                status?: "active" | "discharged";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["AdmissionView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admit_api_v1_icu_admissions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmissionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmissionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    get_admission_api_v1_icu_admissions__admission_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                admission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmissionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    discharge_api_v1_icu_admissions__admission_id__discharge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                admission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Discharge"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmissionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    fluid_balance_api_v1_icu_admissions__admission_id__fluid_balance_get: {
+        parameters: {
+            query?: {
+                /** @description Hari cairan 07:00–07:00; default berjalan */
+                day?: string | null;
+            };
+            header?: never;
+            path: {
+                admission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FluidSummary"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_fluids_api_v1_icu_admissions__admission_id__fluids_get: {
+        parameters: {
+            query?: {
+                /** @description Default: 24 jam sebelum `until` */
+                since?: string | null;
+                /** @description Default: sekarang */
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                admission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["FluidView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_fluid_api_v1_icu_admissions__admission_id__fluids_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                admission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FluidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FluidView"] | null;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_ventilator_api_v1_icu_admissions__admission_id__ventilator_get: {
+        parameters: {
+            query?: {
+                /** @description Default: 24 jam sebelum `until` */
+                since?: string | null;
+                /** @description Default: sekarang */
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                admission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["VentilatorView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_ventilator_api_v1_icu_admissions__admission_id__ventilator_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                admission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VentilatorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VentilatorView"] | null;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_vitals_api_v1_icu_admissions__admission_id__vitals_get: {
+        parameters: {
+            query?: {
+                /** @description Default: 24 jam sebelum `until` */
+                since?: string | null;
+                /** @description Default: sekarang */
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                admission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["VitalView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_vital_api_v1_icu_admissions__admission_id__vitals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                admission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VitalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VitalView"] | null;
                 };
             };
             /** @description Error */
