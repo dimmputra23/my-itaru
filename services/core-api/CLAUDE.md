@@ -14,3 +14,4 @@
 - Dossier (ADR-0015): form baru/ubah = edit `dossier_forms.py` + naikkan `version` + test; jangan terima skor dari klien. Isi form dan skor tidak masuk audit details.
 - SATUSEHAT (ADR-0016): jangan simpan payload FHIR/isi respons upstream; antrean hanya referensi, payload dibangun saat kirim. Uji upstream lewat `httpx.MockTransport`, bukan mock sukses di kode produksi.
 - SDM (ADR-0017): lingkup Kepala Unit lewat `hr.require_unit_scope`; aksi diri lewat `hr.my_employee`. Tanggal kerja pakai `facility_today` (zona faskes), bukan `date.today()`. Alasan cuti, STR/SIP, kontak tidak masuk audit details.
+- Farmasi (ADR-0018): saldo batch hanya diubah lewat `pharmacy.move_stock` (batch terkunci, kartu stok ditulis di transaksi sama); `stock_cards` append-only. Narkotika/psikotropika/LASA: penyerah ≠ penelaah. Signa, catatan telaah, alasan penyesuaian tidak masuk audit details.

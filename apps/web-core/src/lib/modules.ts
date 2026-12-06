@@ -1,4 +1,4 @@
-import { ClipboardCheck, ClipboardList, type LucideIcon, Users } from "lucide-react";
+import { ClipboardCheck, ClipboardList, type LucideIcon, Pill, Users } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -27,6 +27,14 @@ export const MODULES: ModuleDef[] = [
     icon: ClipboardCheck,
     category: "Pelayanan",
     permissions: ["patient.read"],
+  },
+  {
+    id: "farmasi",
+    label: "Farmasi & Inventori",
+    path: "/farmasi",
+    icon: Pill,
+    category: "Penunjang",
+    permissions: ["pharmacy.rx.review", "pharmacy.label.print", "pharmacy.stock.manage", "pharmacy.narcotic.dispense", "pharmacy.defecta.manage"],
   },
   {
     id: "sdm",

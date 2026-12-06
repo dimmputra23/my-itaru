@@ -33,8 +33,22 @@ from core_api.models.interop import (
     IhsPractitionerMapping,
 )
 from core_api.models.masterdata import Clinic, Icd9cmCode, Icd10Code, Region
+from core_api.models.pharmacy import (
+    DefectaOrder,
+    ItemBatch,
+    ItemCatalog,
+    Prescription,
+    PrescriptionItem,
+    StockCard,
+)
 
 __all__ = [
+    "DefectaOrder",
+    "ItemBatch",
+    "ItemCatalog",
+    "Prescription",
+    "PrescriptionItem",
+    "StockCard",
     "ShiftSwapRequest",
     "ShiftRoster",
     "LeaveRequest",

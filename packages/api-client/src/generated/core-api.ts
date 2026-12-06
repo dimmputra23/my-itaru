@@ -246,6 +246,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/encounters/{encounter_id}/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Encounter Prescriptions */
+        get: operations["encounter_prescriptions_api_v1_encounters__encounter_id__prescriptions_get"];
+        put?: never;
+        /** Create Prescription */
+        post: operations["create_prescription_api_v1_encounters__encounter_id__prescriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/encounters/{encounter_id}/procedures": {
         parameters: {
             query?: never;
@@ -828,6 +846,384 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pharmacy/defecta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Defecta */
+        get: operations["list_defecta_api_v1_pharmacy_defecta_get"];
+        put?: never;
+        /**
+         * Create Defecta
+         * @description Draf defecta; jumlah usulan dihitung server dari stok saat ini, bukan dari klien.
+         */
+        post: operations["create_defecta_api_v1_pharmacy_defecta_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/defecta/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Defecta Suggestions
+         * @description Item aktif dengan stok belum kedaluwarsa di bawah minimum; usulan = maks − stok.
+         */
+        get: operations["defecta_suggestions_api_v1_pharmacy_defecta_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/defecta/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Defecta */
+        post: operations["cancel_defecta_api_v1_pharmacy_defecta__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/defecta/{order_id}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Order Defecta */
+        post: operations["order_defecta_api_v1_pharmacy_defecta__order_id__order_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Items
+         * @description Katalog untuk dokter (e-resep) dan farmasi; item nonaktif hanya untuk pengelola stok.
+         */
+        get: operations["list_items_api_v1_pharmacy_items_get"];
+        put?: never;
+        /** Create Item */
+        post: operations["create_item_api_v1_pharmacy_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Item */
+        patch: operations["update_item_api_v1_pharmacy_items__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/pharmacy/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prescription Queue
+         * @description Antrean e-resep apotek; `high_risk` = memuat narkotika/psikotropika/LASA.
+         */
+        get: operations["prescription_queue_api_v1_pharmacy_prescriptions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/prescriptions/{rx_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Prescription */
+        get: operations["get_prescription_api_v1_pharmacy_prescriptions__rx_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/prescriptions/{rx_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Prescription */
+        post: operations["cancel_prescription_api_v1_pharmacy_prescriptions__rx_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/prescriptions/{rx_id}/dispense": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dispense Prescription
+         * @description Serahkan seluruh item dari depo `location` dengan FEFO; stok kurang → 409, tanpa parsial.
+         */
+        post: operations["dispense_prescription_api_v1_pharmacy_prescriptions__rx_id__dispense_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/prescriptions/{rx_id}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Prescription Labels
+         * @description Data etiket obat; dicetak peramban. Hanya resep yang sudah diserahkan.
+         */
+        get: operations["prescription_labels_api_v1_pharmacy_prescriptions__rx_id__labels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/prescriptions/{rx_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Prescription
+         * @description Telaah resep oleh apoteker (administratif, farmasetik, klinis).
+         */
+        post: operations["review_prescription_api_v1_pharmacy_prescriptions__rx_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/reports/controlled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Controlled Report
+         * @description Rekap bulanan narkotika/psikotropika dari kartu stok (masuk = delta positif).
+         */
+        get: operations["controlled_report_api_v1_pharmacy_reports_controlled_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/safety-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Safety Check
+         * @description Clinical Safety Check sebelum resep disimpan (PRD §5). Alergi/interaksi: domain 15.
+         */
+        post: operations["safety_check_api_v1_pharmacy_safety_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Stock */
+        get: operations["list_stock_api_v1_pharmacy_stock_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/stock-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock Cards */
+        get: operations["stock_cards_api_v1_pharmacy_stock_cards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/stock/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adjust Stock
+         * @description Koreksi stok opname/rusak; obat terkendali butuh izin narkotika.
+         */
+        post: operations["adjust_stock_api_v1_pharmacy_stock_adjust_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/stock/expiring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Expiring Stock
+         * @description Batch bersaldo yang sudah atau akan kedaluwarsa dalam `days` hari.
+         */
+        get: operations["expiring_stock_api_v1_pharmacy_stock_expiring_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/stock/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive Stock */
+        post: operations["receive_stock_api_v1_pharmacy_stock_receive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pharmacy/stock/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transfer Stock
+         * @description Mutasi antar gudang/depo: batch sumber berkurang, batch sama di tujuan bertambah.
+         */
+        post: operations["transfer_stock_api_v1_pharmacy_stock_transfer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/practitioners/{staff_user_id}/ihs": {
         parameters: {
             query?: never;
@@ -968,6 +1364,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Adjust */
+        Adjust: {
+            /**
+             * Batch Id
+             * Format: uuid
+             */
+            batch_id: string;
+            /** Quantity Delta */
+            quantity_delta: number;
+            /** Reason */
+            reason: string;
+        };
         ApiError: {
             error: {
                 code: string;
@@ -995,6 +1403,38 @@ export interface components {
              */
             work_date: string;
         };
+        /** BatchView */
+        BatchView: {
+            /** Batch No */
+            batch_no: string;
+            /** Expired */
+            expired: boolean;
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Code */
+            item_code: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Item Name */
+            item_name: string;
+            /** Location */
+            location: string;
+            /** Qty On Hand */
+            qty_on_hand: number;
+            /** Uom */
+            uom: string;
+        };
         /** ClinicView */
         ClinicView: {
             /** Bpjs Poli Code */
@@ -1015,6 +1455,30 @@ export interface components {
             code: string;
             /** Display */
             display: string;
+        };
+        /** ControlledRow */
+        ControlledRow: {
+            /** Closing */
+            closing: number;
+            /** Code */
+            code: string;
+            /** Controlled Class */
+            controlled_class: string;
+            /** Issued */
+            issued: number;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Name */
+            name: string;
+            /** Opening */
+            opening: number;
+            /** Received */
+            received: number;
+            /** Uom */
+            uom: string;
         };
         /** CpptCreate */
         CpptCreate: {
@@ -1104,6 +1568,83 @@ export interface components {
             /** Approve */
             approve: boolean;
         };
+        /** DefectaCreate */
+        DefectaCreate: {
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Location */
+            location: string;
+        };
+        /** DefectaOrderBody */
+        DefectaOrderBody: {
+            /** Qty Ordered */
+            qty_ordered: number;
+        };
+        /** DefectaSuggestion */
+        DefectaSuggestion: {
+            /** Code */
+            code: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Location */
+            location: string;
+            /** Max Stock */
+            max_stock: number;
+            /** Min Stock */
+            min_stock: number;
+            /** Name */
+            name: string;
+            /** On Hand */
+            on_hand: number;
+            /** Open Order Id */
+            open_order_id: string | null;
+            /** Suggested */
+            suggested: number;
+            /** Uom */
+            uom: string;
+        };
+        /** DefectaView */
+        DefectaView: {
+            /** Code */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Location */
+            location: string;
+            /** Name */
+            name: string;
+            /** Ordered At */
+            ordered_at: string | null;
+            /** Qty Ordered */
+            qty_ordered: number | null;
+            /** Qty Suggested */
+            qty_suggested: number;
+            /** Received At */
+            received_at: string | null;
+            /** Status */
+            status: string;
+            /** Uom */
+            uom: string;
+        };
         /** DiagnosisBody */
         DiagnosisBody: {
             /** Icd10 Code */
@@ -1166,6 +1707,11 @@ export interface components {
             work_email: string | null;
             /** Work Phone */
             work_phone: string | null;
+        };
+        /** Dispense */
+        Dispense: {
+            /** Location */
+            location: string;
         };
         /** DossierCreate */
         DossierCreate: {
@@ -1387,6 +1933,222 @@ export interface components {
             /** Ihs Number */
             ihs_number: string;
         };
+        /** ItemCreate */
+        ItemCreate: {
+            /** Code */
+            code: string;
+            /**
+             * Controlled Class
+             * @default none
+             * @enum {string}
+             */
+            controlled_class: "none" | "narkotika" | "psikotropika";
+            /** Dosage Form */
+            dosage_form?: string | null;
+            /** Generic Name */
+            generic_name?: string | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /**
+             * Is Fornas
+             * @default false
+             */
+            is_fornas: boolean;
+            /**
+             * Is High Alert
+             * @default false
+             */
+            is_high_alert: boolean;
+            /**
+             * Is Lasa
+             * @default false
+             */
+            is_lasa: boolean;
+            /** Kfa Code */
+            kfa_code?: string | null;
+            /**
+             * Kind
+             * @default obat
+             * @enum {string}
+             */
+            kind: "obat" | "bmhp" | "alkes";
+            /**
+             * Max Stock
+             * @default 0
+             */
+            max_stock: number;
+            /**
+             * Min Stock
+             * @default 0
+             */
+            min_stock: number;
+            /** Name */
+            name: string;
+            /** Strength */
+            strength?: string | null;
+            /** Uom */
+            uom: string;
+        };
+        /**
+         * ItemUpdate
+         * @description Hanya kolom yang dikirim yang diubah; kolom wajib tidak boleh null.
+         */
+        ItemUpdate: {
+            /** Controlled Class */
+            controlled_class?: ("none" | "narkotika" | "psikotropika") | null;
+            /** Dosage Form */
+            dosage_form?: string | null;
+            /** Generic Name */
+            generic_name?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Is Fornas */
+            is_fornas?: boolean | null;
+            /** Is High Alert */
+            is_high_alert?: boolean | null;
+            /** Is Lasa */
+            is_lasa?: boolean | null;
+            /** Kfa Code */
+            kfa_code?: string | null;
+            /** Kind */
+            kind?: ("obat" | "bmhp" | "alkes") | null;
+            /** Max Stock */
+            max_stock?: number | null;
+            /** Min Stock */
+            min_stock?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Strength */
+            strength?: string | null;
+            /** Uom */
+            uom?: string | null;
+        };
+        /** ItemView */
+        ItemView: {
+            /** Code */
+            code: string;
+            /**
+             * Controlled Class
+             * @default none
+             * @enum {string}
+             */
+            controlled_class: "none" | "narkotika" | "psikotropika";
+            /** Dosage Form */
+            dosage_form?: string | null;
+            /** Generic Name */
+            generic_name?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /**
+             * Is Fornas
+             * @default false
+             */
+            is_fornas: boolean;
+            /**
+             * Is High Alert
+             * @default false
+             */
+            is_high_alert: boolean;
+            /**
+             * Is Lasa
+             * @default false
+             */
+            is_lasa: boolean;
+            /** Kfa Code */
+            kfa_code?: string | null;
+            /**
+             * Kind
+             * @default obat
+             * @enum {string}
+             */
+            kind: "obat" | "bmhp" | "alkes";
+            /**
+             * Max Stock
+             * @default 0
+             */
+            max_stock: number;
+            /**
+             * Min Stock
+             * @default 0
+             */
+            min_stock: number;
+            /** Name */
+            name: string;
+            /** Strength */
+            strength?: string | null;
+            /** Uom */
+            uom: string;
+        };
+        /** Label */
+        Label: {
+            /** Batches */
+            batches: components["schemas"]["LabelBatch"][];
+            /** Dosage Form */
+            dosage_form: string | null;
+            /** Instructions */
+            instructions: string | null;
+            /** Item Name */
+            item_name: string;
+            /** Quantity */
+            quantity: number;
+            /** Signa */
+            signa: string;
+            /** Strength */
+            strength: string | null;
+            /** Uom */
+            uom: string;
+            /** Warnings */
+            warnings: string[];
+        };
+        /** LabelBatch */
+        LabelBatch: {
+            /** Batch No */
+            batch_no: string;
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** LabelSheet */
+        LabelSheet: {
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /**
+             * Dispensed At
+             * Format: date-time
+             */
+            dispensed_at: string;
+            /** Labels */
+            labels: components["schemas"]["Label"][];
+            /** Mrn */
+            mrn: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Prescriber Name */
+            prescriber_name: string;
+            /**
+             * Prescription Id
+             * Format: uuid
+             */
+            prescription_id: string;
+        };
         /** LeaveCreate */
         LeaveCreate: {
             /**
@@ -1458,6 +2220,16 @@ export interface components {
         Mapped: {
             /** Mapped */
             mapped: boolean;
+        };
+        /** MoveResult */
+        MoveResult: {
+            /** Balance */
+            balance: number;
+            /**
+             * Batch Id
+             * Format: uuid
+             */
+            batch_id: string;
         };
         /** PatientCreate */
         PatientCreate: {
@@ -1592,6 +2364,40 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** QueueRow */
+        QueueRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** High Risk */
+            high_risk: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Count */
+            item_count: number;
+            /** Mrn */
+            mrn: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Prescriber Name */
+            prescriber_name: string;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Setting */
+            setting: string;
+            /** Status */
+            status: string;
+        };
         /** RecapRow */
         RecapRow: {
             /** Days Complete */
@@ -1611,6 +2417,34 @@ export interface components {
             leave_days: number;
             /** Rostered Shifts */
             rostered_shifts: number;
+        };
+        /** Receive */
+        Receive: {
+            /** Batch No */
+            batch_no: string;
+            /** Defecta Order Id */
+            defecta_order_id?: string | null;
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Location */
+            location: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** Review */
+        Review: {
+            /** Approve */
+            approve: boolean;
+            /** Note */
+            note?: string | null;
         };
         /** RosterCreate */
         RosterCreate: {
@@ -1653,6 +2487,139 @@ export interface components {
             shift: string;
             /** Unit */
             unit: string;
+        };
+        /** RxCreate */
+        RxCreate: {
+            /** Items */
+            items: components["schemas"]["RxItemIn"][];
+            /**
+             * Safety Acknowledged
+             * @default false
+             */
+            safety_acknowledged: boolean;
+        };
+        /** RxItemIn */
+        RxItemIn: {
+            /** Instructions */
+            instructions?: string | null;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Quantity */
+            quantity: number;
+            /** Signa */
+            signa: string;
+        };
+        /** RxItemView */
+        RxItemView: {
+            /** Code */
+            code: string;
+            /** Controlled Class */
+            controlled_class: string;
+            /** Dispensed Qty */
+            dispensed_qty: number | null;
+            /** Dosage Form */
+            dosage_form: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Instructions */
+            instructions: string | null;
+            /** Is High Alert */
+            is_high_alert: boolean;
+            /** Is Lasa */
+            is_lasa: boolean;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Signa */
+            signa: string;
+            /** Strength */
+            strength: string | null;
+            /** Uom */
+            uom: string;
+        };
+        /** RxView */
+        RxView: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dispensed At */
+            dispensed_at: string | null;
+            /** Dispensed By */
+            dispensed_by: string | null;
+            /** Dispensed Location */
+            dispensed_location: string | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["RxItemView"][];
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /**
+             * Prescriber Id
+             * Format: uuid
+             */
+            prescriber_id: string;
+            /** Prescriber Name */
+            prescriber_name: string;
+            /** Review Note */
+            review_note: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Safety Acknowledged */
+            safety_acknowledged: boolean;
+            /** Setting */
+            setting: string;
+            /** Status */
+            status: string;
+        };
+        /** SafetyCheck */
+        SafetyCheck: {
+            /** Item Ids */
+            item_ids: string[];
+        };
+        /** SafetyWarning */
+        SafetyWarning: {
+            /** Code */
+            code: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "inactive" | "narkotika" | "psikotropika" | "lasa" | "high_alert";
+            /** Name */
+            name: string;
         };
         /** SatusehatStatus */
         SatusehatStatus: {
@@ -1803,6 +2770,49 @@ export interface components {
              */
             status: "planned" | "arrived" | "in-progress" | "finished" | "cancelled";
         };
+        /** StockCardView */
+        StockCardView: {
+            /** Balance After */
+            balance_after: number;
+            /**
+             * Batch Id
+             * Format: uuid
+             */
+            batch_id: string;
+            /** Batch No */
+            batch_no: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Defecta Order Id */
+            defecta_order_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Location */
+            location: string;
+            /** Movement */
+            movement: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Performed By
+             * Format: uuid
+             */
+            performed_by: string;
+            /** Performer Name */
+            performer_name: string;
+            /** Prescription Item Id */
+            prescription_item_id: string | null;
+            /** Qty Delta */
+            qty_delta: number;
+            /** Verified By */
+            verified_by: string | null;
+        };
         /** SwapCreate */
         SwapCreate: {
             /**
@@ -1848,6 +2858,18 @@ export interface components {
             /** Target Name */
             target_name: string;
             target_roster: components["schemas"]["RosterView"];
+        };
+        /** Transfer */
+        Transfer: {
+            /**
+             * Batch Id
+             * Format: uuid
+             */
+            batch_id: string;
+            /** Quantity */
+            quantity: number;
+            /** To Location */
+            to_location: string;
         };
     };
     responses: never;
@@ -2441,6 +3463,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DossierView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    encounter_prescriptions_api_v1_encounters__encounter_id__prescriptions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["RxView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_prescription_api_v1_encounters__encounter_id__prescriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RxCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RxView"];
                 };
             };
             /** @description Error */
@@ -3756,6 +4846,743 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Mapped"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_defecta_api_v1_pharmacy_defecta_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "ordered" | "received" | "cancelled") | null;
+                location?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["DefectaView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_defecta_api_v1_pharmacy_defecta_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectaCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectaView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    defecta_suggestions_api_v1_pharmacy_defecta_suggestions_get: {
+        parameters: {
+            query: {
+                location: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["DefectaSuggestion"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    cancel_defecta_api_v1_pharmacy_defecta__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectaView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    order_defecta_api_v1_pharmacy_defecta__order_id__order_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectaOrderBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectaView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_items_api_v1_pharmacy_items_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["ItemView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_item_api_v1_pharmacy_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    update_item_api_v1_pharmacy_items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    prescription_queue_api_v1_pharmacy_prescriptions_get: {
+        parameters: {
+            query?: {
+                status?: "submitted" | "reviewed" | "rejected" | "dispensed" | "cancelled";
+                setting?: ("ralan" | "ranap") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["QueueRow"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    get_prescription_api_v1_pharmacy_prescriptions__rx_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rx_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RxView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    cancel_prescription_api_v1_pharmacy_prescriptions__rx_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rx_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RxView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    dispense_prescription_api_v1_pharmacy_prescriptions__rx_id__dispense_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rx_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Dispense"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RxView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    prescription_labels_api_v1_pharmacy_prescriptions__rx_id__labels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rx_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelSheet"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    review_prescription_api_v1_pharmacy_prescriptions__rx_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rx_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Review"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RxView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    controlled_report_api_v1_pharmacy_reports_controlled_get: {
+        parameters: {
+            query: {
+                month: string;
+                location?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["ControlledRow"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    safety_check_api_v1_pharmacy_safety_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SafetyCheck"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["SafetyWarning"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_stock_api_v1_pharmacy_stock_get: {
+        parameters: {
+            query?: {
+                location?: string | null;
+                item_id?: string | null;
+                q?: string | null;
+                include_empty?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["BatchView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    stock_cards_api_v1_pharmacy_stock_cards_get: {
+        parameters: {
+            query: {
+                item_id: string;
+                location?: string | null;
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["StockCardView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    adjust_stock_api_v1_pharmacy_stock_adjust_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Adjust"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoveResult"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    expiring_stock_api_v1_pharmacy_stock_expiring_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: components["schemas"]["BatchView"][];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    receive_stock_api_v1_pharmacy_stock_receive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Receive"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoveResult"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    transfer_stock_api_v1_pharmacy_stock_transfer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Transfer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoveResult"];
                 };
             };
             /** @description Error */
