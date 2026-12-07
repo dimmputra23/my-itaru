@@ -37,6 +37,7 @@ from core_api.models.interop import (
     IhsPractitionerMapping,
 )
 from core_api.models.masterdata import Clinic, Icd9cmCode, Icd10Code, Region
+from core_api.models.monitoring import ErrorRateLog, HardwareBridgeStatus, ServiceHealthMetric
 from core_api.models.nutrition import DietOrder, MealDistribution, NutritionAssessment
 from core_api.models.pharmacy import (
     DefectaOrder,
@@ -119,6 +120,8 @@ __all__ = [
     "DocumentRegistry",
     "DrugInteraction",
     "Encounter",
+    "ErrorRateLog",
+    "HardwareBridgeStatus",
     "LasaHighAlertRule",
     "FhirSyncQueue",
     "FhirTransactionLog",
@@ -134,6 +137,7 @@ __all__ = [
     "SoapNote",
     "RolePermission",
     "SafetyIncident",
+    "ServiceHealthMetric",
     "StaffUser",
     "UserPermissionOverride",
 ]

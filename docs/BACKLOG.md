@@ -35,7 +35,7 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 
 | Status | ID | Tugas | Tabel / cakupan | Tergantung | ADR | Pemegang | PR |
 |---|---|---|---|---|---|---|---|
-| `[~]` | A1 | Domain 16 System Monitoring | `service_health_metrics`, `hardware_bridge_status`, `error_rate_logs` (izin `command_center.read`) | – | 0029 | claude · feat/system-monitoring · 2026-12-07 | |
+| `[x]` | A1 | Domain 16 System Monitoring | `service_health_metrics`, `hardware_bridge_status`, `error_rate_logs` (izin `command_center.read`) | – | 0029 | claude · feat/system-monitoring · 2026-12-07 | PR_TBD |
 | `[ ]` | A2 | Domain 17 API Management & WA Gateway (core-api + Laravel WA Gateway) | `api_keys`, `external_bridge_configs`, `webhook_subscriptions`, `wa_device_sessions`, `wa_message_outbox` (secret hanya hash/env; izin `admin.api_keys.manage`, `admin.wa.pair`) | – | 0030 | | |
 | `[ ]` | A3 | Domain 18 Disaster Recovery | `backup_schedules`, `backup_archives`, `restore_verification_logs` (izin `admin.backup.manage`) | – | 0031 | | |
 | `[ ]` | A4 | Domain 19 Clinical Pathway (tertaut kunjungan/RME) | `pathway_templates`, `pathway_steps`, `pathway_variances` | – | 0032 | | |

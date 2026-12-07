@@ -1472,6 +1472,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/monitoring/error-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Error Rates */
+        get: operations["list_error_rates_api_v1_monitoring_error_rates_get"];
+        /**
+         * Record Error Rate
+         * @description Upsert agregat per (layanan, awal jendela); kirim ulang jendela yang sama = timpa.
+         */
+        put: operations["record_error_rate_api_v1_monitoring_error_rates_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/hardware-bridges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Bridges */
+        get: operations["list_bridges_api_v1_monitoring_hardware_bridges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/hardware-bridges/{device_code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Bridge Heartbeat
+         * @description Upsert status perangkat; `error_code` hanya boleh saat status `error`.
+         */
+        put: operations["bridge_heartbeat_api_v1_monitoring_hardware_bridges__device_code__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/health-metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Health */
+        get: operations["list_health_api_v1_monitoring_health_metrics_get"];
+        put?: never;
+        /** Record Health */
+        post: operations["record_health_api_v1_monitoring_health_metrics_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/health-metrics/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Probe
+         * @description Cek nyata dari core-api: round-trip `SELECT 1` ke PostgreSQL, dicatat untuk keduanya.
+         */
+        post: operations["probe_api_v1_monitoring_health_metrics_probe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description Snapshot terakhir per layanan, semua perangkat bridge, dan laju error 24 jam.
+         */
+        get: operations["overview_api_v1_monitoring_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nutrition/diet-orders": {
         parameters: {
             query?: never;
@@ -3399,6 +3515,43 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** BridgeHeartbeat */
+        BridgeHeartbeat: {
+            /** Error Code */
+            error_code?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "printer_thermal" | "printer_label" | "barcode_scanner" | "card_reader" | "lainnya";
+            /** Location */
+            location: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "online" | "error" | "offline";
+        };
+        /** BridgeView */
+        BridgeView: {
+            /** Device Code */
+            device_code: string;
+            /** Error Code */
+            error_code: string | null;
+            /** Is Stale */
+            is_stale: boolean;
+            /** Kind */
+            kind: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Location */
+            location: string;
+            /** Status */
+            status: string;
+        };
         /** ClinicView */
         ClinicView: {
             /** Bpjs Poli Code */
@@ -4223,6 +4376,47 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** ErrorRateCreate */
+        ErrorRateCreate: {
+            /** Error Count */
+            error_count: number;
+            /** Request Count */
+            request_count: number;
+            /**
+             * Service
+             * @enum {string}
+             */
+            service: "core-api" | "security-edge" | "wa-gateway" | "web-core" | "postgres";
+            /** Top Error Code */
+            top_error_code?: string | null;
+            /** Window Minutes */
+            window_minutes: number;
+            /**
+             * Window Start
+             * Format: date-time
+             */
+            window_start: string;
+        };
+        /** ErrorRateView */
+        ErrorRateView: {
+            /** Error Count */
+            error_count: number;
+            /** Error Rate */
+            error_rate: number;
+            /** Request Count */
+            request_count: number;
+            /** Service */
+            service: string;
+            /** Top Error Code */
+            top_error_code: string | null;
+            /** Window Minutes */
+            window_minutes: number;
+            /**
+             * Window Start
+             * Format: date-time
+             */
+            window_start: string;
+        };
         /** FluidIn */
         FluidIn: {
             /** Direction */
@@ -4371,6 +4565,44 @@ export interface components {
             patient_name: string | null;
             /** Purpose */
             purpose: string;
+            /** Status */
+            status: string;
+        };
+        /** HealthMetricCreate */
+        HealthMetricCreate: {
+            /** Detail Code */
+            detail_code?: string | null;
+            /** Latency Ms */
+            latency_ms?: number | null;
+            /**
+             * Service
+             * @enum {string}
+             */
+            service: "core-api" | "security-edge" | "wa-gateway" | "web-core" | "postgres";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "up" | "degraded" | "down";
+        };
+        /** HealthMetricView */
+        HealthMetricView: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Detail Code */
+            detail_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Latency Ms */
+            latency_ms: number | null;
+            /** Service */
+            service: string;
             /** Status */
             status: string;
         };
@@ -4990,6 +5222,17 @@ export interface components {
             portions: number;
             /** Texture */
             texture: string;
+        };
+        /** MonitoringOverview */
+        MonitoringOverview: {
+            /** Bridges */
+            bridges: components["schemas"]["BridgeView"][];
+            /** Error Rates */
+            error_rates: components["schemas"]["ErrorRateView"][];
+            /** Services */
+            services: components["schemas"]["HealthMetricView"][];
+            /** Stale After Minutes */
+            stale_after_minutes: number;
         };
         /** MoveResult */
         MoveResult: {
@@ -10315,6 +10558,258 @@ export interface operations {
                             [key: string]: unknown;
                         };
                     };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_error_rates_api_v1_monitoring_error_rates_get: {
+        parameters: {
+            query?: {
+                service?: ("core-api" | "security-edge" | "wa-gateway" | "web-core" | "postgres") | null;
+                hours?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRateView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    record_error_rate_api_v1_monitoring_error_rates_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ErrorRateCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRateView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_bridges_api_v1_monitoring_hardware_bridges_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BridgeView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    bridge_heartbeat_api_v1_monitoring_hardware_bridges__device_code__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BridgeHeartbeat"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BridgeView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_health_api_v1_monitoring_health_metrics_get: {
+        parameters: {
+            query?: {
+                service?: ("core-api" | "security-edge" | "wa-gateway" | "web-core" | "postgres") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthMetricView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    record_health_api_v1_monitoring_health_metrics_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthMetricCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthMetricView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    probe_api_v1_monitoring_health_metrics_probe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthMetricView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_monitoring_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonitoringOverview"];
                 };
             };
             /** @description Error */

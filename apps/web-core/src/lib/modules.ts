@@ -1,4 +1,4 @@
-import { Activity, ClipboardCheck, HeartHandshake, ClipboardList, HeartPulse, type LucideIcon, Network, Pill, RefreshCw, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
+import { Activity, ClipboardCheck, MonitorCog, HeartHandshake, ClipboardList, HeartPulse, type LucideIcon, Network, Pill, RefreshCw, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -123,5 +123,13 @@ export const MODULES: ModuleDef[] = [
     icon: ShieldAlert,
     category: "Pelayanan",
     permissions: [],
+  },
+  {
+    id: "monitoring",
+    label: "Monitoring Sistem",
+    path: "/monitoring",
+    icon: MonitorCog,
+    category: "Manajemen",
+    permissions: ["command_center.read", "admin.settings.manage"],
   },
 ];

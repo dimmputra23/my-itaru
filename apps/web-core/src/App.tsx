@@ -12,6 +12,7 @@ import { TELEMED_PERMISSIONS, TelemedicineModule } from "./modules/telemedicine/
 import { PORTAL_PERMISSIONS, PortalModule } from "./modules/portal/PortalModule";
 import { BRANCH_PERMISSIONS, BranchesModule } from "./modules/branches/BranchesModule";
 import { SafetyModule } from "./modules/safety/SafetyModule";
+import { MONITORING_PERMISSIONS, MonitoringModule } from "./modules/monitoring/MonitoringModule";
 import { CRM_PERMISSIONS, CrmModule } from "./modules/crm/CrmModule";
 import { GIZI_PERMISSIONS } from "./modules/gizi/shared";
 import { IcuModule } from "./modules/icu/IcuModule";
@@ -63,6 +64,7 @@ export function AppRoutes() {
       <Route path="/telemedicine" element={<RequireAuth permissions={TELEMED_PERMISSIONS}><TelemedicineModule /></RequireAuth>} />
       <Route path="/cabang" element={<RequireAuth permissions={BRANCH_PERMISSIONS}><BranchesModule /></RequireAuth>} />
       <Route path="/keselamatan" element={<RequireAuth><SafetyModule /></RequireAuth>} />
+      <Route path="/monitoring" element={<RequireAuth permissions={MONITORING_PERMISSIONS}><MonitoringModule /></RequireAuth>} />
       <Route path="/crm" element={<RequireAuth permissions={CRM_PERMISSIONS}><CrmModule /></RequireAuth>} />
       <Route path="/rehab" element={<RequireAuth permissions={REHAB_PERMISSIONS}><RehabModule /></RequireAuth>} />
       <Route path="/cssd" element={<RequireAuth permissions={CSSD_PERMISSIONS}><CssdModule /></RequireAuth>} />
