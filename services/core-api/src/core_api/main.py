@@ -17,6 +17,7 @@ from core_api import (
     hr_duty,
     icu,
     masterdata_api,
+    monitoring,
     nutrition,
     patients,
     pharmacy,
@@ -58,6 +59,7 @@ app.include_router(crm.router)
 app.include_router(portal.router)
 app.include_router(branches.router)
 app.include_router(safety.router)
+app.include_router(monitoring.router)
 
 
 @app.exception_handler(RequestValidationError)

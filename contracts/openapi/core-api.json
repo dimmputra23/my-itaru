@@ -1126,6 +1126,107 @@
         "title": "BranchView",
         "type": "object"
       },
+      "BridgeHeartbeat": {
+        "additionalProperties": false,
+        "properties": {
+          "error_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z0-9_]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "kind": {
+            "enum": [
+              "printer_thermal",
+              "printer_label",
+              "barcode_scanner",
+              "card_reader",
+              "lainnya"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "location": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Location",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "online",
+              "error",
+              "offline"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "location",
+          "status"
+        ],
+        "title": "BridgeHeartbeat",
+        "type": "object"
+      },
+      "BridgeView": {
+        "properties": {
+          "device_code": {
+            "title": "Device Code",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "is_stale": {
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_code",
+          "kind",
+          "location",
+          "status",
+          "error_code",
+          "last_seen_at",
+          "is_stale"
+        ],
+        "title": "BridgeView",
+        "type": "object"
+      },
       "ClinicView": {
         "properties": {
           "bpjs_poli_code": {
@@ -3616,6 +3717,115 @@
         "title": "EncounterView",
         "type": "object"
       },
+      "ErrorRateCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "error_count": {
+            "minimum": 0.0,
+            "title": "Error Count",
+            "type": "integer"
+          },
+          "request_count": {
+            "minimum": 0.0,
+            "title": "Request Count",
+            "type": "integer"
+          },
+          "service": {
+            "enum": [
+              "core-api",
+              "security-edge",
+              "wa-gateway",
+              "web-core",
+              "postgres"
+            ],
+            "title": "Service",
+            "type": "string"
+          },
+          "top_error_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z0-9_]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Error Code"
+          },
+          "window_minutes": {
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Window Minutes",
+            "type": "integer"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "window_start",
+          "window_minutes",
+          "request_count",
+          "error_count"
+        ],
+        "title": "ErrorRateCreate",
+        "type": "object"
+      },
+      "ErrorRateView": {
+        "properties": {
+          "error_count": {
+            "title": "Error Count",
+            "type": "integer"
+          },
+          "error_rate": {
+            "title": "Error Rate",
+            "type": "number"
+          },
+          "request_count": {
+            "title": "Request Count",
+            "type": "integer"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "top_error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Error Code"
+          },
+          "window_minutes": {
+            "title": "Window Minutes",
+            "type": "integer"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "window_start",
+          "window_minutes",
+          "request_count",
+          "error_count",
+          "error_rate",
+          "top_error_code"
+        ],
+        "title": "ErrorRateView",
+        "type": "object"
+      },
       "FluidIn": {
         "additionalProperties": false,
         "properties": {
@@ -4049,6 +4259,116 @@
           "completed_at"
         ],
         "title": "FollowupView",
+        "type": "object"
+      },
+      "HealthMetricCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "detail_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z0-9_]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail Code"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "maximum": 600000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "service": {
+            "enum": [
+              "core-api",
+              "security-edge",
+              "wa-gateway",
+              "web-core",
+              "postgres"
+            ],
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "up",
+              "degraded",
+              "down"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "status"
+        ],
+        "title": "HealthMetricCreate",
+        "type": "object"
+      },
+      "HealthMetricView": {
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "detail_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "service",
+          "status",
+          "latency_ms",
+          "detail_code",
+          "checked_at"
+        ],
+        "title": "HealthMetricView",
         "type": "object"
       },
       "IhsInput": {
@@ -5777,6 +6097,43 @@
           "portions"
         ],
         "title": "MealPortion",
+        "type": "object"
+      },
+      "MonitoringOverview": {
+        "properties": {
+          "bridges": {
+            "items": {
+              "$ref": "#/components/schemas/BridgeView"
+            },
+            "title": "Bridges",
+            "type": "array"
+          },
+          "error_rates": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorRateView"
+            },
+            "title": "Error Rates",
+            "type": "array"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/HealthMetricView"
+            },
+            "title": "Services",
+            "type": "array"
+          },
+          "stale_after_minutes": {
+            "title": "Stale After Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "services",
+          "bridges",
+          "error_rates",
+          "stale_after_minutes"
+        ],
+        "title": "MonitoringOverview",
         "type": "object"
       },
       "MoveResult": {
@@ -16294,6 +16651,386 @@
           }
         },
         "summary": "Integrations Status"
+      }
+    },
+    "/api/v1/monitoring/error-rates": {
+      "get": {
+        "operationId": "list_error_rates_api_v1_monitoring_error_rates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "service",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "core-api",
+                    "security-edge",
+                    "wa-gateway",
+                    "web-core",
+                    "postgres"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Service"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hours",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 720,
+              "minimum": 1,
+              "title": "Hours",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorRateView"
+                  },
+                  "title": "Response List Error Rates Api V1 Monitoring Error Rates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Error Rates",
+        "tags": [
+          "system-monitoring"
+        ]
+      },
+      "put": {
+        "description": "Upsert agregat per (layanan, awal jendela); kirim ulang jendela yang sama = timpa.",
+        "operationId": "record_error_rate_api_v1_monitoring_error_rates_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErrorRateCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRateView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Record Error Rate",
+        "tags": [
+          "system-monitoring"
+        ]
+      }
+    },
+    "/api/v1/monitoring/hardware-bridges": {
+      "get": {
+        "operationId": "list_bridges_api_v1_monitoring_hardware_bridges_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BridgeView"
+                  },
+                  "title": "Response List Bridges Api V1 Monitoring Hardware Bridges Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Bridges",
+        "tags": [
+          "system-monitoring"
+        ]
+      }
+    },
+    "/api/v1/monitoring/hardware-bridges/{device_code}": {
+      "put": {
+        "description": "Upsert status perangkat; `error_code` hanya boleh saat status `error`.",
+        "operationId": "bridge_heartbeat_api_v1_monitoring_hardware_bridges__device_code__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_code",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z0-9-]{2,32}$",
+              "title": "Device Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BridgeHeartbeat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BridgeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Bridge Heartbeat",
+        "tags": [
+          "system-monitoring"
+        ]
+      }
+    },
+    "/api/v1/monitoring/health-metrics": {
+      "get": {
+        "operationId": "list_health_api_v1_monitoring_health_metrics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "service",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "core-api",
+                    "security-edge",
+                    "wa-gateway",
+                    "web-core",
+                    "postgres"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Service"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HealthMetricView"
+                  },
+                  "title": "Response List Health Api V1 Monitoring Health Metrics Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Health",
+        "tags": [
+          "system-monitoring"
+        ]
+      },
+      "post": {
+        "operationId": "record_health_api_v1_monitoring_health_metrics_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HealthMetricCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthMetricView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Record Health",
+        "tags": [
+          "system-monitoring"
+        ]
+      }
+    },
+    "/api/v1/monitoring/health-metrics/probe": {
+      "post": {
+        "description": "Cek nyata dari core-api: round-trip `SELECT 1` ke PostgreSQL, dicatat untuk keduanya.",
+        "operationId": "probe_api_v1_monitoring_health_metrics_probe_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HealthMetricView"
+                  },
+                  "title": "Response Probe Api V1 Monitoring Health Metrics Probe Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Probe",
+        "tags": [
+          "system-monitoring"
+        ]
+      }
+    },
+    "/api/v1/monitoring/overview": {
+      "get": {
+        "description": "Snapshot terakhir per layanan, semua perangkat bridge, dan laju error 24 jam.",
+        "operationId": "overview_api_v1_monitoring_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "system-monitoring"
+        ]
       }
     },
     "/api/v1/nutrition/diet-orders": {
