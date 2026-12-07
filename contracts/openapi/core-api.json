@@ -200,6 +200,174 @@
         "title": "AdmissionView",
         "type": "object"
       },
+      "AllergyCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "allergen": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allergen"
+          },
+          "allergen_kind": {
+            "enum": [
+              "obat",
+              "makanan",
+              "lingkungan",
+              "lainnya"
+            ],
+            "title": "Allergen Kind",
+            "type": "string"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "reaction": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reaction"
+          },
+          "severity": {
+            "enum": [
+              "ringan",
+              "sedang",
+              "berat"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "allergen_kind",
+          "severity"
+        ],
+        "title": "AllergyCreate",
+        "type": "object"
+      },
+      "AllergyView": {
+        "properties": {
+          "allergen": {
+            "title": "Allergen",
+            "type": "string"
+          },
+          "allergen_kind": {
+            "title": "Allergen Kind",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inactivated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inactivated At"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "item_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Name"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "reaction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reaction"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by_name": {
+            "title": "Recorded By Name",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "allergen_kind",
+          "item_id",
+          "item_name",
+          "allergen",
+          "reaction",
+          "severity",
+          "status",
+          "recorded_by_name",
+          "recorded_at",
+          "inactivated_at"
+        ],
+        "title": "AllergyView",
+        "type": "object"
+      },
       "ApiError": {
         "properties": {
           "error": {
@@ -3898,6 +4066,281 @@
         "title": "IhsInput",
         "type": "object"
       },
+      "IncidentClose": {
+        "additionalProperties": false,
+        "properties": {
+          "resolution": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Resolution",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resolution"
+        ],
+        "title": "IncidentClose",
+        "type": "object"
+      },
+      "IncidentCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "encounter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter Id"
+          },
+          "immediate_action": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Immediate Action"
+          },
+          "incident_type": {
+            "enum": [
+              "ktd",
+              "knc",
+              "ktc",
+              "kpc",
+              "sentinel"
+            ],
+            "title": "Incident Type",
+            "type": "string"
+          },
+          "location": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Location",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
+          }
+        },
+        "required": [
+          "incident_type",
+          "occurred_at",
+          "location",
+          "description"
+        ],
+        "title": "IncidentCreate",
+        "type": "object"
+      },
+      "IncidentInvestigate": {
+        "additionalProperties": false,
+        "properties": {
+          "grading": {
+            "enum": [
+              "biru",
+              "hijau",
+              "kuning",
+              "merah"
+            ],
+            "title": "Grading",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grading"
+        ],
+        "title": "IncidentInvestigate",
+        "type": "object"
+      },
+      "IncidentView": {
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "encounter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter Id"
+          },
+          "grading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grading"
+          },
+          "handled_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handled By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "immediate_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Immediate Action"
+          },
+          "incident_type": {
+            "title": "Incident Type",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "mrn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mrn"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
+          },
+          "patient_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Name"
+          },
+          "reported_at": {
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          },
+          "reported_by_name": {
+            "title": "Reported By Name",
+            "type": "string"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "incident_type",
+          "occurred_at",
+          "location",
+          "patient_id",
+          "patient_name",
+          "mrn",
+          "encounter_id",
+          "description",
+          "immediate_action",
+          "grading",
+          "status",
+          "reported_by_name",
+          "reported_at",
+          "handled_by_name",
+          "resolution",
+          "closed_at"
+        ],
+        "title": "IncidentView",
+        "type": "object"
+      },
       "InstrumentSetCreate": {
         "additionalProperties": false,
         "properties": {
@@ -4048,6 +4491,186 @@
           "current_status"
         ],
         "title": "InstrumentSetView",
+        "type": "object"
+      },
+      "InteractionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "item_a_id": {
+            "format": "uuid",
+            "title": "Item A Id",
+            "type": "string"
+          },
+          "item_b_id": {
+            "format": "uuid",
+            "title": "Item B Id",
+            "type": "string"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          },
+          "severity": {
+            "enum": [
+              "minor",
+              "moderat",
+              "mayor",
+              "kontraindikasi"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_a_id",
+          "item_b_id",
+          "severity",
+          "description"
+        ],
+        "title": "InteractionCreate",
+        "type": "object"
+      },
+      "InteractionUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "minor",
+                  "moderat",
+                  "mayor",
+                  "kontraindikasi"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          }
+        },
+        "title": "InteractionUpdate",
+        "type": "object"
+      },
+      "InteractionView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "item_a_id": {
+            "format": "uuid",
+            "title": "Item A Id",
+            "type": "string"
+          },
+          "item_a_name": {
+            "title": "Item A Name",
+            "type": "string"
+          },
+          "item_b_id": {
+            "format": "uuid",
+            "title": "Item B Id",
+            "type": "string"
+          },
+          "item_b_name": {
+            "title": "Item B Name",
+            "type": "string"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item_a_id",
+          "item_a_name",
+          "item_b_id",
+          "item_b_name",
+          "severity",
+          "description",
+          "recommendation",
+          "is_active",
+          "created_at"
+        ],
+        "title": "InteractionView",
         "type": "object"
       },
       "ItemCreate": {
@@ -7444,6 +8067,172 @@
         "title": "RouteTotal",
         "type": "object"
       },
+      "RuleCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "instruction": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "paired_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paired Item Id"
+          },
+          "requires_double_check": {
+            "default": true,
+            "title": "Requires Double Check",
+            "type": "boolean"
+          },
+          "rule_kind": {
+            "enum": [
+              "lasa",
+              "high_alert"
+            ],
+            "title": "Rule Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "rule_kind",
+          "instruction"
+        ],
+        "title": "RuleCreate",
+        "type": "object"
+      },
+      "RuleUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "instruction": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "requires_double_check": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requires Double Check"
+          }
+        },
+        "title": "RuleUpdate",
+        "type": "object"
+      },
+      "RuleView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instruction": {
+            "title": "Instruction",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "item_name": {
+            "title": "Item Name",
+            "type": "string"
+          },
+          "paired_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paired Item Id"
+          },
+          "paired_item_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paired Item Name"
+          },
+          "requires_double_check": {
+            "title": "Requires Double Check",
+            "type": "boolean"
+          },
+          "rule_kind": {
+            "title": "Rule Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "item_id",
+          "item_name",
+          "rule_kind",
+          "paired_item_id",
+          "paired_item_name",
+          "instruction",
+          "requires_double_check",
+          "is_active",
+          "created_at"
+        ],
+        "title": "RuleView",
+        "type": "object"
+      },
       "RxCreate": {
         "additionalProperties": false,
         "properties": {
@@ -7762,6 +8551,18 @@
       "SafetyCheck": {
         "additionalProperties": false,
         "properties": {
+          "encounter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter Id"
+          },
           "item_ids": {
             "items": {
               "format": "uuid",
@@ -7785,6 +8586,17 @@
             "title": "Code",
             "type": "string"
           },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
           "item_id": {
             "format": "uuid",
             "title": "Item Id",
@@ -7796,7 +8608,9 @@
               "narkotika",
               "psikotropika",
               "lasa",
-              "high_alert"
+              "high_alert",
+              "allergy",
+              "interaction"
             ],
             "title": "Kind",
             "type": "string"
@@ -16448,6 +17262,50 @@
         ]
       }
     },
+    "/api/v1/patient-allergies/{allergy_id}/inactivate": {
+      "post": {
+        "description": "Nonaktifkan (salah input/tidak alergi lagi); riwayat tetap tersimpan.",
+        "operationId": "inactivate_allergy_api_v1_patient_allergies__allergy_id__inactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "allergy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Allergy Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergyView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Inactivate Allergy",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
     "/api/v1/patients": {
       "post": {
         "operationId": "create_patient_api_v1_patients_post",
@@ -16577,6 +17435,116 @@
         "summary": "Get Patient",
         "tags": [
           "patients"
+        ]
+      }
+    },
+    "/api/v1/patients/{patient_id}/allergies": {
+      "get": {
+        "description": "Alergi aktif dulu (berat → ringan), lalu terbaru.",
+        "operationId": "list_allergies_api_v1_patients__patient_id__allergies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Patient Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AllergyView"
+                  },
+                  "title": "Response List Allergies Api V1 Patients  Patient Id  Allergies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Allergies",
+        "tags": [
+          "patient-safety"
+        ]
+      },
+      "post": {
+        "description": "Catat alergi. Alergi obat dengan item katalog: nama alergen default = nama generik item.",
+        "operationId": "create_allergy_api_v1_patients__patient_id__allergies_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Patient Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllergyCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergyView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Allergy",
+        "tags": [
+          "patient-safety"
         ]
       }
     },
@@ -17486,7 +18454,7 @@
     },
     "/api/v1/pharmacy/safety-check": {
       "post": {
-        "description": "Clinical Safety Check sebelum resep disimpan (PRD §5). Alergi/interaksi: domain 15.",
+        "description": "Clinical Safety Check sebelum resep disimpan (PRD §5); alergi pasien bila kunjungan diisi.",
         "operationId": "safety_check_api_v1_pharmacy_safety_check_post",
         "requestBody": {
           "content": {
@@ -19011,6 +19979,509 @@
         "summary": "Create Rehab Session",
         "tags": [
           "rehab"
+        ]
+      }
+    },
+    "/api/v1/safety/drug-interactions": {
+      "get": {
+        "operationId": "list_interactions_api_v1_safety_drug_interactions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "item_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InteractionView"
+                  },
+                  "title": "Response List Interactions Api V1 Safety Drug Interactions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Interactions",
+        "tags": [
+          "patient-safety"
+        ]
+      },
+      "post": {
+        "description": "Pasangan disimpan berurutan sehingga A–B dan B–A dianggap sama.",
+        "operationId": "create_interaction_api_v1_safety_drug_interactions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InteractionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InteractionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Interaction",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/drug-interactions/{interaction_id}": {
+      "patch": {
+        "operationId": "update_interaction_api_v1_safety_drug_interactions__interaction_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interaction_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Interaction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InteractionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InteractionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update Interaction",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/incidents": {
+      "get": {
+        "description": "Pengelola insiden melihat semua; staf lain hanya laporannya sendiri.",
+        "operationId": "list_incidents_api_v1_safety_incidents_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "reported",
+                    "investigating",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IncidentView"
+                  },
+                  "title": "Response List Incidents Api V1 Safety Incidents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Incidents",
+        "tags": [
+          "patient-safety"
+        ]
+      },
+      "post": {
+        "description": "Semua staf boleh melapor. Sentinel otomatis grading merah; bila kunjungan diisi, pasien\ndiambil dari kunjungan.",
+        "operationId": "report_incident_api_v1_safety_incidents_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Report Incident",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/incidents/{incident_id}/close": {
+      "post": {
+        "operationId": "close_incident_api_v1_safety_incidents__incident_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentClose"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Close Incident",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/incidents/{incident_id}/investigate": {
+      "post": {
+        "description": "Mulai investigasi dengan grading risiko; grading boleh diubah selama investigasi.",
+        "operationId": "investigate_incident_api_v1_safety_incidents__incident_id__investigate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentInvestigate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Investigate Incident",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/lasa-rules": {
+      "get": {
+        "operationId": "list_rules_api_v1_safety_lasa_rules_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "rule_kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "lasa",
+                    "high_alert"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rule Kind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RuleView"
+                  },
+                  "title": "Response List Rules Api V1 Safety Lasa Rules Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Rules",
+        "tags": [
+          "patient-safety"
+        ]
+      },
+      "post": {
+        "description": "Buat aturan dan tandai item katalog (`is_lasa`/`is_high_alert`) untuk verifikasi ganda.",
+        "operationId": "create_rule_api_v1_safety_lasa_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Rule",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/lasa-rules/{rule_id}": {
+      "patch": {
+        "operationId": "update_rule_api_v1_safety_lasa_rules__rule_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update Rule",
+        "tags": [
+          "patient-safety"
         ]
       }
     },

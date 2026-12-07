@@ -53,6 +53,12 @@ from core_api.models.portal import (
     RecoveryCheckin,
 )
 from core_api.models.rehab import RehabProgram, RehabSession, TherapyEvaluation
+from core_api.models.safety import (
+    DrugInteraction,
+    LasaHighAlertRule,
+    PatientAllergy,
+    SafetyIncident,
+)
 from core_api.models.surgery import (
     SurgeryBooking,
     SurgeryConsumable,
@@ -111,7 +117,9 @@ __all__ = [
     "CpptEntry",
     "DiagnosisIcd10",
     "DocumentRegistry",
+    "DrugInteraction",
     "Encounter",
+    "LasaHighAlertRule",
     "FhirSyncQueue",
     "FhirTransactionLog",
     "Icd9cmCode",
@@ -119,11 +127,13 @@ __all__ = [
     "IhsPatientMapping",
     "IhsPractitionerMapping",
     "Patient",
+    "PatientAllergy",
     "ProcedureIcd9",
     "Region",
     "Role",
     "SoapNote",
     "RolePermission",
+    "SafetyIncident",
     "StaffUser",
     "UserPermissionOverride",
 ]

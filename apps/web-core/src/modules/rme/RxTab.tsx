@@ -93,7 +93,7 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
   };
   const check = async () => {
     const err = await attempt(async () =>
-      setWarnings((await unwrap(api.POST("/api/v1/pharmacy/safety-check", { body: { item_ids: lines.map((l) => l.item.id) } }))).warnings ?? []),
+      setWarnings((await unwrap(api.POST("/api/v1/pharmacy/safety-check", { body: { item_ids: lines.map((l) => l.item.id), encounter_id: encounterId } }))).warnings ?? []),
     );
     setError(err);
   };
@@ -188,8 +188,9 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
                 <p className="font-semibold">Clinical Safety Check</p>
                 <ul className="list-disc pl-5">
                   {warnings.map((w) => (
-                    <li key={`${w.item_id}-${w.kind}`}>
+                    <li key={`${w.item_id}-${w.kind}-${w.detail ?? ""}`}>
                       {w.name}: {WARNING[w.kind] ?? w.kind}
+                      {w.detail && <span className="block text-xs">{w.detail}</span>}
                     </li>
                   ))}
                 </ul>

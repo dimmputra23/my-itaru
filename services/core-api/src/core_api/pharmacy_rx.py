@@ -12,7 +12,7 @@ from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Connection, RowMapping, text
 
-from core_api import audit
+from core_api import audit, safety
 from core_api.clinical_notes import encounter_status
 from core_api.edge_auth import Staff
 from core_api.errors import ApiError
@@ -33,7 +33,9 @@ RX_READ = (REVIEW, LABEL, NARCOTIC)
 
 router = APIRouter(tags=["prescriptions"])
 
-WarningKind = Literal["inactive", "narkotika", "psikotropika", "lasa", "high_alert"]
+WarningKind = Literal[
+    "inactive", "narkotika", "psikotropika", "lasa", "high_alert", "allergy", "interaction"
+]
 
 
 class SafetyWarning(BaseModel):
@@ -41,9 +43,13 @@ class SafetyWarning(BaseModel):
     code: str
     name: str
     kind: WarningKind
+    detail: str | None = None
 
 
-def safety_warnings(conn: Connection, item_ids: list[uuid.UUID]) -> list[SafetyWarning]:
+def safety_warnings(
+    conn: Connection, item_ids: list[uuid.UUID], patient_id: uuid.UUID | None = None
+) -> list[SafetyWarning]:
+    """Status/golongan/LASA/high-alert katalog + alergi pasien & interaksi (domain 15)."""
     rows = conn.execute(
         text(
             "SELECT id, code, name, is_active, controlled_class, is_lasa, is_high_alert "
@@ -51,6 +57,7 @@ def safety_warnings(conn: Connection, item_ids: list[uuid.UUID]) -> list[SafetyW
         ),
         {"ids": item_ids},
     ).mappings()
+    findings, rule_details = safety.clinical_findings(conn, item_ids, patient_id)
     found: list[SafetyWarning] = []
     seen: set[uuid.UUID] = set()
     for r in rows:
@@ -65,24 +72,39 @@ def safety_warnings(conn: Connection, item_ids: list[uuid.UUID]) -> list[SafetyW
         if r["is_high_alert"]:
             kinds.append("high_alert")
         found += [
-            SafetyWarning(item_id=r["id"], code=r["code"], name=r["name"], kind=k) for k in kinds
+            SafetyWarning(
+                item_id=r["id"],
+                code=r["code"],
+                name=r["name"],
+                kind=k,
+                detail=rule_details.get((r["id"], k)),
+            )
+            for k in kinds
         ]
     if len(seen) != len(set(item_ids)):
         raise ApiError(404, "ITEM_NOT_FOUND", "Ada item resep yang tidak ditemukan di katalog.")
-    return found
+    return found + [SafetyWarning(**f) for f in findings]
 
 
 class SafetyCheck(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     item_ids: list[uuid.UUID] = Field(min_length=1, max_length=MAX_ITEMS)
+    encounter_id: uuid.UUID | None = None
 
 
 @router.post("/api/v1/pharmacy/safety-check")
 def safety_check(body: SafetyCheck, staff: Staff, conn: Conn) -> dict[str, list[SafetyWarning]]:
-    """Clinical Safety Check sebelum resep disimpan (PRD §5). Alergi/interaksi: domain 15."""
+    """Clinical Safety Check sebelum resep disimpan (PRD §5); alergi pasien bila kunjungan diisi."""
     staff.require_any(RX_WRITE)
-    return {"warnings": safety_warnings(conn, body.item_ids)}
+    patient_id = None
+    if body.encounter_id is not None:
+        patient_id = conn.execute(
+            text("SELECT patient_id FROM encounters WHERE id = :id"), {"id": body.encounter_id}
+        ).scalar_one_or_none()
+        if patient_id is None:
+            raise ApiError(404, "ENCOUNTER_NOT_FOUND", "Kunjungan tidak ditemukan.")
+    return {"warnings": safety_warnings(conn, body.item_ids, patient_id)}
 
 
 class RxItemIn(BaseModel):
@@ -186,7 +208,11 @@ def create_prescription(
     staff.require_any(RX_WRITE)
     if encounter_status(conn, encounter_id) not in ("arrived", "in-progress"):
         raise ApiError(409, "ENCOUNTER_NOT_ACTIVE", "Kunjungan sudah selesai atau dibatalkan.")
-    warnings = safety_warnings(conn, [i.item_id for i in body.items])
+    enc = conn.execute(
+        text("SELECT patient_id, encounter_class FROM encounters WHERE id = :id"),
+        {"id": encounter_id},
+    ).one()
+    warnings = safety_warnings(conn, [i.item_id for i in body.items], enc.patient_id)
     inactive = [w.name for w in warnings if w.kind == "inactive"]
     if inactive:
         raise ApiError(409, "ITEM_INACTIVE", f"Item nonaktif: {', '.join(inactive)}.")
@@ -197,10 +223,6 @@ def create_prescription(
             "SAFETY_CHECK_REQUIRED",
             f"Konfirmasi Clinical Safety Check untuk: {', '.join(names)}.",
         )
-    enc = conn.execute(
-        text("SELECT patient_id, encounter_class FROM encounters WHERE id = :id"),
-        {"id": encounter_id},
-    ).one()
     rx_id = conn.execute(
         text(
             "INSERT INTO prescriptions (encounter_id, patient_id, prescriber_id, setting, "

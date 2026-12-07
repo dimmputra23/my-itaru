@@ -24,6 +24,7 @@ from core_api import (
     portal,
     procedures,
     rehab,
+    safety,
     satusehat_api,
     surgery,
     telemedicine,
@@ -56,6 +57,7 @@ app.include_router(telemedicine.router)
 app.include_router(crm.router)
 app.include_router(portal.router)
 app.include_router(branches.router)
+app.include_router(safety.router)
 
 
 @app.exception_handler(RequestValidationError)
