@@ -1,6 +1,7 @@
 """Semua model diimpor di sini agar terlihat oleh Alembic autogenerate."""
 
 from core_api.models.audit import AuditEvent
+from core_api.models.backup import BackupArchive, BackupSchedule, RestoreVerificationLog
 from core_api.models.branches import Branch, BranchConfig, CrossBranchTransfer
 from core_api.models.clinical import (
     ClinicalDossier,
@@ -69,6 +70,9 @@ from core_api.models.surgery import (
 from core_api.models.telemedicine import TelemedNote, TelemedPrescription, TelemedSession
 
 __all__ = [
+    "BackupArchive",
+    "BackupSchedule",
+    "RestoreVerificationLog",
     "Branch",
     "BranchConfig",
     "CrossBranchTransfer",

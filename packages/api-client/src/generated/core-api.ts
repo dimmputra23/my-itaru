@@ -4,6 +4,104 @@
  */
 
 export interface paths {
+    "/api/v1/backup/archives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Archives */
+        get: operations["list_archives_api_v1_backup_archives_get"];
+        put?: never;
+        /**
+         * Start Archive
+         * @description Job backup melapor mulai. Terjadwal: target & masa simpan dari jadwal aktif;
+         *     manual (tanpa jadwal): wajib `target_code`, tanpa kedaluwarsa otomatis.
+         */
+        post: operations["start_archive_api_v1_backup_archives_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/backup/archives/{archive_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish Archive
+         * @description Tutup arsip sekali. `completed` wajib terenkripsi, ukuran, dan checksum SHA-256.
+         */
+        post: operations["finish_archive_api_v1_backup_archives__archive_id__finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/backup/archives/{archive_id}/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Verifications */
+        get: operations["list_verifications_api_v1_backup_archives__archive_id__verifications_get"];
+        put?: never;
+        /**
+         * Record Verification
+         * @description Catat hasil uji restore (append-only). Hanya arsip `completed`.
+         */
+        post: operations["record_verification_api_v1_backup_archives__archive_id__verifications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/backup/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Schedules */
+        get: operations["list_schedules_api_v1_backup_schedules_get"];
+        put?: never;
+        /** Create Schedule */
+        post: operations["create_schedule_api_v1_backup_schedules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/backup/schedules/{schedule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Schedule */
+        patch: operations["update_schedule_api_v1_backup_schedules__schedule_id__patch"];
+        trace?: never;
+    };
     "/api/v1/branch-transfers": {
         parameters: {
             query?: never;
@@ -3277,6 +3375,139 @@ export interface components {
              */
             work_date: string;
         };
+        /** BackupArchiveFinish */
+        BackupArchiveFinish: {
+            /** Checksum Sha256 */
+            checksum_sha256?: string | null;
+            /** Error Code */
+            error_code?: string | null;
+            /**
+             * Is Encrypted
+             * @default false
+             */
+            is_encrypted: boolean;
+            /** Size Bytes */
+            size_bytes?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "completed" | "failed";
+        };
+        /** BackupArchiveStart */
+        BackupArchiveStart: {
+            /** Schedule Id */
+            schedule_id?: string | null;
+            /** Target Code */
+            target_code?: string | null;
+        };
+        /** BackupArchiveView */
+        BackupArchiveView: {
+            /** Checksum Sha256 */
+            checksum_sha256: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Expires At */
+            expires_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Encrypted */
+            is_encrypted: boolean;
+            /** Last Restore Result */
+            last_restore_result: string | null;
+            /** Schedule Id */
+            schedule_id: string | null;
+            /** Size Bytes */
+            size_bytes: number | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Target Code */
+            target_code: string;
+        };
+        /** BackupScheduleCreate */
+        BackupScheduleCreate: {
+            /** Code */
+            code: string;
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "hourly" | "daily" | "weekly";
+            /** Retention Days */
+            retention_days: number;
+            /** Run Hour */
+            run_hour?: number | null;
+            /** Run Minute */
+            run_minute: number;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "database" | "files" | "full";
+            /** Target Code */
+            target_code: string;
+            /** Weekday */
+            weekday?: number | null;
+        };
+        /** BackupScheduleUpdate */
+        BackupScheduleUpdate: {
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Retention Days */
+            retention_days?: number | null;
+            /** Run Hour */
+            run_hour?: number | null;
+            /** Run Minute */
+            run_minute?: number | null;
+            /** Target Code */
+            target_code?: string | null;
+            /** Weekday */
+            weekday?: number | null;
+        };
+        /** BackupScheduleView */
+        BackupScheduleView: {
+            /** Code */
+            code: string;
+            /** Frequency */
+            frequency: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Is Overdue */
+            is_overdue: boolean;
+            /** Last Completed At */
+            last_completed_at: string | null;
+            /** Last Status */
+            last_status: string | null;
+            /** Last Verified At */
+            last_verified_at: string | null;
+            /** Retention Days */
+            retention_days: number;
+            /** Run Hour */
+            run_hour: number | null;
+            /** Run Minute */
+            run_minute: number;
+            /** Scope */
+            scope: string;
+            /** Target Code */
+            target_code: string;
+            /** Weekday */
+            weekday: number | null;
+        };
         /** BatchView */
         BatchView: {
             /** Batch No */
@@ -6064,6 +6295,46 @@ export interface components {
             /** Scheduled Start */
             scheduled_start?: string | null;
         };
+        /** RestoreVerificationCreate */
+        RestoreVerificationCreate: {
+            /** Checksum Match */
+            checksum_match: boolean;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** Error Code */
+            error_code?: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "passed" | "failed";
+        };
+        /** RestoreVerificationView */
+        RestoreVerificationView: {
+            /**
+             * Archive Id
+             * Format: uuid
+             */
+            archive_id: string;
+            /** Checksum Match */
+            checksum_match: boolean;
+            /** Duration Seconds */
+            duration_seconds: number | null;
+            /** Error Code */
+            error_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Result */
+            result: string;
+            /**
+             * Verified At
+             * Format: date-time
+             */
+            verified_at: string;
+        };
         /** Review */
         Review: {
             /** Approve */
@@ -7092,6 +7363,270 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_archives_api_v1_backup_archives_get: {
+        parameters: {
+            query?: {
+                schedule_id?: string | null;
+                status?: ("running" | "completed" | "failed") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupArchiveView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    start_archive_api_v1_backup_archives_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupArchiveStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupArchiveView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    finish_archive_api_v1_backup_archives__archive_id__finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                archive_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupArchiveFinish"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupArchiveView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_verifications_api_v1_backup_archives__archive_id__verifications_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                archive_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestoreVerificationView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    record_verification_api_v1_backup_archives__archive_id__verifications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                archive_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreVerificationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestoreVerificationView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_schedules_api_v1_backup_schedules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupScheduleView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_schedule_api_v1_backup_schedules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupScheduleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupScheduleView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    update_schedule_api_v1_backup_schedules__schedule_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupScheduleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupScheduleView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     list_transfers_api_v1_branch_transfers_get: {
         parameters: {
             query?: {
