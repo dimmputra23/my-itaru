@@ -4396,6 +4396,42 @@
         "title": "EncounterNutrition",
         "type": "object"
       },
+      "EncounterPathwayView": {
+        "description": "Pathway kunjungan; `template` null bila belum ada catatan.",
+        "properties": {
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/PathwayRecordView"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PathwayStepView"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PathwayTemplateView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "template",
+          "steps",
+          "records"
+        ],
+        "title": "EncounterPathwayView",
+        "type": "object"
+      },
       "EncounterView": {
         "properties": {
           "clinic_id": {
@@ -7391,6 +7427,334 @@
           "is_active"
         ],
         "title": "PackageView",
+        "type": "object"
+      },
+      "PathwayRecordCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "enum": [
+              "achieved",
+              "variance"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "step_id": {
+            "format": "uuid",
+            "title": "Step Id",
+            "type": "string"
+          },
+          "variance_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pasien",
+                  "klinisi",
+                  "sistem"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variance Kind"
+          }
+        },
+        "required": [
+          "step_id",
+          "outcome"
+        ],
+        "title": "PathwayRecordCreate",
+        "type": "object"
+      },
+      "PathwayRecordView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by_name": {
+            "title": "Recorded By Name",
+            "type": "string"
+          },
+          "step_id": {
+            "format": "uuid",
+            "title": "Step Id",
+            "type": "string"
+          },
+          "variance_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variance Kind"
+          }
+        },
+        "required": [
+          "id",
+          "step_id",
+          "outcome",
+          "variance_kind",
+          "reason",
+          "recorded_at",
+          "recorded_by_name"
+        ],
+        "title": "PathwayRecordView",
+        "type": "object"
+      },
+      "PathwayStepInput": {
+        "additionalProperties": false,
+        "properties": {
+          "activity": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Activity",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "asesmen",
+              "laboratorium",
+              "radiologi",
+              "konsultasi",
+              "tindakan",
+              "obat",
+              "nutrisi",
+              "mobilisasi",
+              "edukasi",
+              "rencana_pulang"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "day_no": {
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Day No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day_no",
+          "category",
+          "activity"
+        ],
+        "title": "PathwayStepInput",
+        "type": "object"
+      },
+      "PathwayStepView": {
+        "properties": {
+          "activity": {
+            "title": "Activity",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "day_no": {
+            "title": "Day No",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "day_no",
+          "seq",
+          "category",
+          "activity"
+        ],
+        "title": "PathwayStepView",
+        "type": "object"
+      },
+      "PathwayTemplateCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Z0-9_-]{1,32}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "icd10_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z][0-9]{2}(\\.[0-9A-Z]{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icd10 Code"
+          },
+          "los_days": {
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Los Days",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PathwayStepInput"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "los_days",
+          "steps"
+        ],
+        "title": "PathwayTemplateCreate",
+        "type": "object"
+      },
+      "PathwayTemplateDetail": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PathwayStepView"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "template": {
+            "$ref": "#/components/schemas/PathwayTemplateView"
+          }
+        },
+        "required": [
+          "template",
+          "steps"
+        ],
+        "title": "PathwayTemplateDetail",
+        "type": "object"
+      },
+      "PathwayTemplateStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_active"
+        ],
+        "title": "PathwayTemplateStatus",
+        "type": "object"
+      },
+      "PathwayTemplateView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "icd10_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icd10 Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "los_days": {
+            "title": "Los Days",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "step_count": {
+            "title": "Step Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "icd10_code",
+          "los_days",
+          "is_active",
+          "step_count",
+          "created_at"
+        ],
+        "title": "PathwayTemplateView",
         "type": "object"
       },
       "PatientCreate": {
@@ -16225,6 +16589,104 @@
         ]
       }
     },
+    "/api/v1/encounters/{encounter_id}/pathway": {
+      "get": {
+        "description": "Pathway kunjungan beserta langkah dan catatan hasil (urut hari/urutan).",
+        "operationId": "encounter_pathway_api_v1_encounters__encounter_id__pathway_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterPathwayView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Encounter Pathway",
+        "tags": [
+          "pathway"
+        ]
+      }
+    },
+    "/api/v1/encounters/{encounter_id}/pathway/records": {
+      "post": {
+        "description": "Catat hasil satu langkah; catatan pertama menetapkan templat kunjungan.",
+        "operationId": "record_pathway_step_api_v1_encounters__encounter_id__pathway_records_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathwayRecordCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterPathwayView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Record Pathway Step",
+        "tags": [
+          "pathway"
+        ]
+      }
+    },
     "/api/v1/encounters/{encounter_id}/prescriptions": {
       "get": {
         "operationId": "encounter_prescriptions_api_v1_encounters__encounter_id__prescriptions_get",
@@ -20215,6 +20677,199 @@
         "summary": "Update Package",
         "tags": [
           "surgery"
+        ]
+      }
+    },
+    "/api/v1/pathways/templates": {
+      "get": {
+        "description": "Daftar templat (default aktif saja; `active` kosong = semua), urut kode.",
+        "operationId": "list_pathway_templates_api_v1_pathways_templates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": true,
+              "title": "Active"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PathwayTemplateView"
+                  },
+                  "title": "Response List Pathway Templates Api V1 Pathways Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Pathway Templates",
+        "tags": [
+          "pathway"
+        ]
+      },
+      "post": {
+        "description": "Templat baru beserta langkahnya; urutan dalam satu hari mengikuti urutan input.",
+        "operationId": "create_pathway_template_api_v1_pathways_templates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathwayTemplateCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathwayTemplateDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Pathway Template",
+        "tags": [
+          "pathway"
+        ]
+      }
+    },
+    "/api/v1/pathways/templates/{template_id}": {
+      "get": {
+        "description": "Templat beserta langkah urut hari & urutan.",
+        "operationId": "get_pathway_template_api_v1_pathways_templates__template_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathwayTemplateDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Pathway Template",
+        "tags": [
+          "pathway"
+        ]
+      }
+    },
+    "/api/v1/pathways/templates/{template_id}/status": {
+      "post": {
+        "description": "Aktif/nonaktifkan templat; templat nonaktif tidak bisa dipakai kunjungan baru.",
+        "operationId": "set_pathway_template_status_api_v1_pathways_templates__template_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathwayTemplateStatus"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathwayTemplateView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Set Pathway Template Status",
+        "tags": [
+          "pathway"
         ]
       }
     },
