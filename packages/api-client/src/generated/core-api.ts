@@ -883,6 +883,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/encounters/{encounter_id}/pathway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Encounter Pathway
+         * @description Pathway kunjungan beserta langkah dan catatan hasil (urut hari/urutan).
+         */
+        get: operations["encounter_pathway_api_v1_encounters__encounter_id__pathway_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/encounters/{encounter_id}/pathway/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Pathway Step
+         * @description Catat hasil satu langkah; catatan pertama menetapkan templat kunjungan.
+         */
+        post: operations["record_pathway_step_api_v1_encounters__encounter_id__pathway_records_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/encounters/{encounter_id}/prescriptions": {
         parameters: {
             query?: never;
@@ -1963,6 +2003,70 @@ export interface paths {
         head?: never;
         /** Update Package */
         patch: operations["update_package_api_v1_ok_packages__package_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/pathways/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pathway Templates
+         * @description Daftar templat (default aktif saja; `active` kosong = semua), urut kode.
+         */
+        get: operations["list_pathway_templates_api_v1_pathways_templates_get"];
+        put?: never;
+        /**
+         * Create Pathway Template
+         * @description Templat baru beserta langkahnya; urutan dalam satu hari mengikuti urutan input.
+         */
+        post: operations["create_pathway_template_api_v1_pathways_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pathways/templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pathway Template
+         * @description Templat beserta langkah urut hari & urutan.
+         */
+        get: operations["get_pathway_template_api_v1_pathways_templates__template_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pathways/templates/{template_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Pathway Template Status
+         * @description Aktif/nonaktifkan templat; templat nonaktif tidak bisa dipakai kunjungan baru.
+         */
+        post: operations["set_pathway_template_status_api_v1_pathways_templates__template_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/patient-allergies/{allergy_id}/inactivate": {
@@ -4577,6 +4681,17 @@ export interface components {
             /** Screenings */
             screenings: components["schemas"]["NutritionScreeningView"][];
         };
+        /**
+         * EncounterPathwayView
+         * @description Pathway kunjungan; `template` null bila belum ada catatan.
+         */
+        EncounterPathwayView: {
+            /** Records */
+            records: components["schemas"]["PathwayRecordView"][];
+            /** Steps */
+            steps: components["schemas"]["PathwayStepView"][];
+            template: components["schemas"]["PathwayTemplateView"] | null;
+        };
         /** EncounterView */
         EncounterView: {
             /** Clinic Id */
@@ -5608,6 +5723,126 @@ export interface components {
             is_active: boolean;
             /** Name */
             name: string;
+        };
+        /** PathwayRecordCreate */
+        PathwayRecordCreate: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "achieved" | "variance";
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Step Id
+             * Format: uuid
+             */
+            step_id: string;
+            /** Variance Kind */
+            variance_kind?: ("pasien" | "klinisi" | "sistem") | null;
+        };
+        /** PathwayRecordView */
+        PathwayRecordView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Outcome */
+            outcome: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Recorded By Name */
+            recorded_by_name: string;
+            /**
+             * Step Id
+             * Format: uuid
+             */
+            step_id: string;
+            /** Variance Kind */
+            variance_kind: string | null;
+        };
+        /** PathwayStepInput */
+        PathwayStepInput: {
+            /** Activity */
+            activity: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "asesmen" | "laboratorium" | "radiologi" | "konsultasi" | "tindakan" | "obat" | "nutrisi" | "mobilisasi" | "edukasi" | "rencana_pulang";
+            /** Day No */
+            day_no: number;
+        };
+        /** PathwayStepView */
+        PathwayStepView: {
+            /** Activity */
+            activity: string;
+            /** Category */
+            category: string;
+            /** Day No */
+            day_no: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Seq */
+            seq: number;
+        };
+        /** PathwayTemplateCreate */
+        PathwayTemplateCreate: {
+            /** Code */
+            code: string;
+            /** Icd10 Code */
+            icd10_code?: string | null;
+            /** Los Days */
+            los_days: number;
+            /** Name */
+            name: string;
+            /** Steps */
+            steps: components["schemas"]["PathwayStepInput"][];
+        };
+        /** PathwayTemplateDetail */
+        PathwayTemplateDetail: {
+            /** Steps */
+            steps: components["schemas"]["PathwayStepView"][];
+            template: components["schemas"]["PathwayTemplateView"];
+        };
+        /** PathwayTemplateStatus */
+        PathwayTemplateStatus: {
+            /** Is Active */
+            is_active: boolean;
+        };
+        /** PathwayTemplateView */
+        PathwayTemplateView: {
+            /** Code */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Icd10 Code */
+            icd10_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Los Days */
+            los_days: number;
+            /** Name */
+            name: string;
+            /** Step Count */
+            step_count: number;
         };
         /** PatientCreate */
         PatientCreate: {
@@ -9437,6 +9672,72 @@ export interface operations {
             };
         };
     };
+    encounter_pathway_api_v1_encounters__encounter_id__pathway_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterPathwayView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    record_pathway_step_api_v1_encounters__encounter_id__pathway_records_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PathwayRecordCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterPathwayView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     encounter_prescriptions_api_v1_encounters__encounter_id__prescriptions_get: {
         parameters: {
             query?: never;
@@ -11984,6 +12285,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PackageView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_pathway_templates_api_v1_pathways_templates_get: {
+        parameters: {
+            query?: {
+                active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathwayTemplateView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_pathway_template_api_v1_pathways_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PathwayTemplateCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathwayTemplateDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    get_pathway_template_api_v1_pathways_templates__template_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathwayTemplateDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    set_pathway_template_status_api_v1_pathways_templates__template_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PathwayTemplateStatus"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PathwayTemplateView"];
                 };
             };
             /** @description Error */

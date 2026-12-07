@@ -1,5 +1,5 @@
 import type { Schemas } from "@myitaru/api-client";
-import { ClipboardCheck, FileStack, NotebookPen, Pill, Stethoscope, Syringe, Tags } from "lucide-react";
+import { ClipboardCheck, FileStack, NotebookPen, Pill, Route, Stethoscope, Syringe, Tags } from "lucide-react";
 import { useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { Badge, ErrorBanner } from "../../components/ui";
@@ -11,6 +11,7 @@ import { useLoad } from "../../lib/useLoad";
 import { DiagnosisTab, ProcedureTab } from "./CodingTab";
 import { CpptTab } from "./CpptTab";
 import { DossierTab } from "./DossierTab";
+import { PathwayTab } from "./PathwayTab";
 import { RxTab } from "./RxTab";
 import { SoapTab } from "./SoapTab";
 
@@ -23,6 +24,7 @@ const TABS = [
   { label: "Tindakan ICD-9-CM", icon: Syringe },
   { label: "E-Resep", icon: Pill },
   { label: "Dossier", icon: FileStack },
+  { label: "Clinical Pathway", icon: Route },
 ];
 
 export function RmePage() {
@@ -70,6 +72,8 @@ export function RmePage() {
                   return <RxTab {...props} />;
                 case "Dossier":
                   return <DossierTab {...props} />;
+                case "Clinical Pathway":
+                  return <PathwayTab {...props} />;
                 default:
                   return <SoapTab {...props} />;
               }

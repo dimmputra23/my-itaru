@@ -16,4 +16,5 @@
 - Fase 3l–3m (PR #30–#31, merge): ADR 0027 Multi-Branch + /cabang; ADR 0028 Patient Safety + /keselamatan. Papan tugas: docs/BACKLOG.md.
 - Fase 3n (A1, PR #33 merge): ADR 0029 System Monitoring + UI /monitoring.
 - Fase 3o (A3): ADR 0031 Disaster Recovery + UI /pemulihan.
+- Fase 3p (A4): ADR 0032 Clinical Pathway + UI /pathway + tab RME.
 - Berikut: ambil tugas berikut di docs/BACKLOG.md, sesi baru dari main.
