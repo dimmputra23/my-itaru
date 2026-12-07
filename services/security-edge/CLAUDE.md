@@ -8,6 +8,7 @@
 - Log error DB hanya jenisnya (`db_error_kind`), bukan pesan Postgres (bisa memuat data).
 - RBAC: izin efektif = peran ∪ override allow − override deny (belum kedaluwarsa); deny menang. Endpoint baru wajib `user.require("izin")`. Katalog izin = isi `role_permissions` dari seed Alembic; override hanya untuk izin yang dikenal; override diri sendiri ditolak.
 - Audit (ADR-0010-a): aksi penting wajib `audit::record` di transaksi yang sama dengan perubahannya. `details` hanya ID/kode; jangan masukkan username yang dicoba, password, token, alasan teks bebas, atau PHI. Hash/urutan/waktu diisi trigger DB.
+- Produksi: `DATABASE_URL` memakai login runtime layanan; DBA memberi `myitaru_audit_writer` hak audit saja, tanpa mengganti grant aplikasi non-audit. Provisioning ada di `infra/postgres/audit-role.sql`. Jangan gunakan login migrasi, pemilik objek, atau superuser sebagai runtime.
 - QR dokumen: `QR_SIGNING_KEY`, `QR_SIGNING_KEY_ID`, `FACILITY_NAME` wajib saat start. `GET /v/{token}` publik: satu jawaban 404 `invalid` untuk semua kegagalan, field minimal tanpa PHI.
 - Gateway (ADR-0013/0030): `/api/*` menerima cookie sesi atau Bearer API key `myi_`; key harus aktif, belum kedaluwarsa, pemilik aktif, dan scope valid. Identitas API key diteruskan hanya dengan HMAC `INTERNAL_AUTH_SECRET` (wajib saat start), bukan token mentah. Format kanonik harus sama dengan `core_api.edge_auth`; ubah keduanya bersamaan (ada vektor uji bersama).
 - Jangkar audit: `security-edge verify-audit <file>` menambahkan hash terakhir ke file; file itu ikut backup off-site.

@@ -5,7 +5,7 @@
 - `src/auth.rs` — `routes()`: `POST /auth/login`, `GET /auth/me` (profil + `permissions`), `POST /auth/logout`; `ApiError` (`{"error":{code,message}}`), `COOKIE_NAME`, `MAX_FAILED_LOGINS`, `LOCK_MINUTES`.
 - `src/rbac.rs` — `CurrentUser` (extractor, `require()`), `effective_permissions`, `routes()`: `GET /admin/users/{id}/overrides`, `PUT|DELETE /admin/users/{id}/overrides/{permission}`; `MANAGE_OVERRIDES`.
 - `src/bootstrap.rs` — `create_first_admin` (hanya bila staf kosong, kunci tabel), `BootstrapError`, `MIN_PASSWORD_CHARS`.
-- `src/audit.rs` — `record(exec, Entry)`, `verify(exec)` → `VerifyReport`, `routes()`: `GET /admin/audit/verify` (`audit.read`).
+- `src/audit.rs` — `record(exec, Entry)`, `verify(exec)` → `VerifyReport`, `routes()`: `GET /admin/audit/verify` (`audit.read`); produksi memakai login runtime role `myitaru_audit_writer`.
 - `src/documents.rs` — `DocSigner` (Ed25519, `token()`, `verify()`), `parse_token`, `routes()`: `POST /documents` (`document.issue`), `POST /documents/{id}/revoke` (`document.revoke`), publik `GET /v/{token}`.
 - `src/gateway.rs` — `routes()`: `ANY /api/{*rest}` → core-api dengan header identitas bertanda tangan; autentikasi cookie sesi atau Bearer API key ber-scope; token mentah dibuang; `canonical`, `sign`, `MAX_BODY_BYTES`; allowlist header request/response.
 - `src/lib.rs` — `AppState`, `lazy_pool`, `router()`, `GET /health` (ping DB nyata).
