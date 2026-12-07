@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import SecretStr, field_validator
@@ -27,6 +28,10 @@ class Settings(BaseSettings):
 
     # ADR-0024: URL dasar server video (mis. Jitsi self-hosted). Kosong = video telemedicine 503.
     telemed_video_base_url: str = ""
+
+    # ADR-0030: Laravel WA Gateway; empty URL/token fails closed.
+    wa_gateway_url: str = ""
+    wa_gateway_token: SecretStr = SecretStr("")
 
     # ADR-0012: base64 32 byte, dua kunci berbeda. Kosong = operasi NIK gagal tertutup.
     phi_encryption_key: SecretStr = SecretStr("")
@@ -60,6 +65,26 @@ class Settings(BaseSettings):
     @property
     def telemed_video_configured(self) -> bool:
         return self.telemed_video_base_url.startswith("https://")
+
+    @property
+    def wa_gateway_configured(self) -> bool:
+        try:
+            parsed = urlsplit(self.wa_gateway_url)
+            hostname = parsed.hostname
+            port = parsed.port
+        except ValueError:
+            return False
+        local_http = parsed.scheme == "http" and hostname in {"localhost", "127.0.0.1"}
+        return bool(
+            hostname
+            and (parsed.scheme == "https" or local_http)
+            and parsed.username is None
+            and parsed.password is None
+            and not parsed.fragment
+            and not parsed.query
+            and (port is None or 1 <= port <= 65535)
+            and self.wa_gateway_token.get_secret_value()
+        )
 
     @property
     def ai_configured(self) -> bool:

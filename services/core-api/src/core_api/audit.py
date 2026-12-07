@@ -1,10 +1,17 @@
 """Tulis audit trail (ADR-0010-a) dari core-api. `details` hanya ID/kode, tanpa PHI."""
 
 import json
+import uuid
 
 from sqlalchemy import Connection, text
 
 from core_api.edge_auth import StaffContext
+
+WEBHOOK_ACTIONS = {
+    "patient.create": ("patient.created", "patient"),
+    "encounter.create": ("encounter.created", "encounter"),
+    "encounter.status": ("encounter.status_changed", "encounter"),
+}
 
 
 def record(
@@ -29,3 +36,21 @@ def record(
             "d": json.dumps(details or {}),
         },
     )
+    webhook_event = WEBHOOK_ACTIONS.get(action)
+    if webhook_event and resource and resource[0] == webhook_event[1]:
+        conn.execute(
+            text(
+                "INSERT INTO webhook_deliveries "
+                "(event_id, subscription_id, event_type, resource_type, resource_id) "
+                "SELECT :event_id, id, CAST(:event_type AS varchar(64)), "
+                ":resource_type, :resource_id "
+                "FROM webhook_subscriptions "
+                "WHERE is_active AND CAST(:event_type AS varchar(64)) = ANY(events)"
+            ),
+            {
+                "event_id": uuid.uuid4(),
+                "event_type": webhook_event[0],
+                "resource_type": resource[0],
+                "resource_id": uuid.UUID(resource[1]),
+            },
+        )

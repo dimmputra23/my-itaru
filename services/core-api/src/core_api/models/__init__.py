@@ -1,5 +1,13 @@
 """Semua model diimpor di sini agar terlihat oleh Alembic autogenerate."""
 
+from core_api.models.api_management import (
+    ApiKey,
+    ExternalBridgeConfig,
+    WaDeviceSession,
+    WaMessageOutbox,
+    WebhookDelivery,
+    WebhookSubscription,
+)
 from core_api.models.audit import AuditEvent
 from core_api.models.backup import BackupArchive, BackupSchedule, RestoreVerificationLog
 from core_api.models.branches import Branch, BranchConfig, CrossBranchTransfer
@@ -70,6 +78,7 @@ from core_api.models.surgery import (
 from core_api.models.telemedicine import TelemedNote, TelemedPrescription, TelemedSession
 
 __all__ = [
+    "ApiKey",
     "BackupArchive",
     "BackupSchedule",
     "RestoreVerificationLog",
@@ -122,6 +131,7 @@ __all__ = [
     "CpptEntry",
     "DiagnosisIcd10",
     "DocumentRegistry",
+    "ExternalBridgeConfig",
     "DrugInteraction",
     "Encounter",
     "ErrorRateLog",
@@ -144,4 +154,8 @@ __all__ = [
     "ServiceHealthMetric",
     "StaffUser",
     "UserPermissionOverride",
+    "WaDeviceSession",
+    "WaMessageOutbox",
+    "WebhookSubscription",
+    "WebhookDelivery",
 ]

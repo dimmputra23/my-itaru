@@ -11,8 +11,8 @@ use hmac::{Hmac, KeyInit, Mac};
 use sha2::{Digest, Sha256};
 
 use crate::AppState;
-use crate::auth::ApiError;
-use crate::rbac::CurrentUser;
+use crate::auth::{self, ApiError, StaffProfile};
+use crate::rbac::{self, CurrentUser};
 
 pub const MAX_BODY_BYTES: usize = 10 * 1024 * 1024;
 
@@ -71,12 +71,9 @@ fn copy_allowed(from: &HeaderMap, allowed: &[HeaderName]) -> HeaderMap {
     out
 }
 
-async fn proxy(
-    State(state): State<AppState>,
-    user: CurrentUser,
-    req: Request,
-) -> Result<Response, ApiError> {
+async fn proxy(State(state): State<AppState>, req: Request) -> Result<Response, ApiError> {
     let (parts, body) = req.into_parts();
+    let user = gateway_user(&state, &parts.headers).await?;
     let body = to_bytes(body, MAX_BODY_BYTES).await.map_err(|_| {
         ApiError::new(
             StatusCode::PAYLOAD_TOO_LARGE,
@@ -150,6 +147,101 @@ async fn proxy(
     Ok(res.into_response())
 }
 
+async fn gateway_user(state: &AppState, headers: &HeaderMap) -> Result<CurrentUser, ApiError> {
+    let has_api_key = headers.get_all(header::AUTHORIZATION).iter().any(|value| {
+        value
+            .to_str()
+            .ok()
+            .and_then(|value| value.split_once(' '))
+            .is_some_and(|(scheme, token)| {
+                scheme.eq_ignore_ascii_case("Bearer") && token.starts_with("myi_")
+            })
+    });
+    if has_api_key {
+        let token = api_key_token(headers)?;
+        return api_key_user(state, token).await;
+    }
+
+    let profile = auth::authenticate(state, headers).await?;
+    let permissions = rbac::effective_permissions(state, profile.id).await?;
+    Ok(CurrentUser {
+        profile,
+        permissions,
+    })
+}
+
+fn api_key_token(headers: &HeaderMap) -> Result<&str, ApiError> {
+    let values = headers.get_all(header::AUTHORIZATION);
+    if values.iter().count() != 1 {
+        return Err(ApiError::unauthenticated());
+    }
+    let value = values
+        .iter()
+        .next()
+        .and_then(|value| value.to_str().ok())
+        .ok_or_else(ApiError::unauthenticated)?;
+    let (scheme, token) = value
+        .split_once(' ')
+        .ok_or_else(ApiError::unauthenticated)?;
+    if !scheme.eq_ignore_ascii_case("Bearer")
+        || token.len() != 47
+        || !token.starts_with("myi_")
+        || !token
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
+    {
+        return Err(ApiError::unauthenticated());
+    }
+    Ok(token)
+}
+
+#[derive(sqlx::FromRow)]
+struct ApiKeyIdentity {
+    session_id: uuid::Uuid,
+    id: uuid::Uuid,
+    username: String,
+    full_name: String,
+    role: String,
+    permissions: Vec<String>,
+}
+
+async fn api_key_user(state: &AppState, token: &str) -> Result<CurrentUser, ApiError> {
+    let key_hash = Sha256::digest(token.as_bytes());
+    let prefix = &token[..12];
+    let row = sqlx::query_as::<_, ApiKeyIdentity>(
+        "SELECT k.id AS session_id, u.id, u.username, u.full_name, r.code AS role, k.permissions \
+         FROM api_keys k \
+         JOIN staff_users u ON u.id = k.created_by \
+         JOIN roles r ON r.id = u.role_id \
+         WHERE k.key_prefix = $1 AND k.key_hash = $2 AND k.revoked_at IS NULL \
+           AND (k.expires_at IS NULL OR k.expires_at > now()) AND u.is_active \
+           AND cardinality(k.permissions) > 0 \
+           AND NOT EXISTS ( \
+             SELECT 1 FROM unnest(k.permissions) AS kp(permission) \
+             WHERE kp.permission IN ('admin.api_keys.manage', 'rbac.override.manage') \
+               OR NOT EXISTS ( \
+                 SELECT 1 FROM role_permissions rp WHERE rp.permission = kp.permission \
+               ) \
+           )",
+    )
+    .bind(prefix)
+    .bind(&key_hash[..])
+    .fetch_optional(&state.pool)
+    .await?
+    .ok_or_else(ApiError::unauthenticated)?;
+
+    Ok(CurrentUser {
+        profile: StaffProfile {
+            session_id: row.session_id,
+            id: row.id,
+            username: row.username,
+            full_name: row.full_name,
+            role: row.role,
+        },
+        permissions: row.permissions.into_iter().collect(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,5 +272,26 @@ mod tests {
         let out = copy_allowed(&h, &FORWARD_REQUEST);
         assert_eq!(out.len(), 1);
         assert!(out.contains_key(header::CONTENT_TYPE));
+    }
+
+    #[test]
+    fn bearer_key_parser_accepts_only_issued_key_shape() {
+        let valid = format!("myi_{}", "a".repeat(43));
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            header::AUTHORIZATION,
+            format!("Bearer {valid}").parse().unwrap(),
+        );
+        assert_eq!(api_key_token(&headers).unwrap(), valid);
+
+        headers.insert(header::AUTHORIZATION, "Bearer myi_short".parse().unwrap());
+        assert!(api_key_token(&headers).is_err());
+        headers.insert(
+            header::AUTHORIZATION,
+            "Basic myi_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                .parse()
+                .unwrap(),
+        );
+        assert!(api_key_token(&headers).is_err());
     }
 }
