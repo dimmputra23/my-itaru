@@ -72,6 +72,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cssd/cycles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Cycles */
+        get: operations["list_cycles_api_v1_cssd_cycles_get"];
+        put?: never;
+        /**
+         * Pack Cycle
+         * @description Kemas set untuk disterilkan. Kemasan steril lama yang kedaluwarsa ditutup `expired`.
+         */
+        post: operations["pack_cycle_api_v1_cssd_cycles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cssd/cycles/{cycle_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish Cycle
+         * @description Catat hasil indikator; lulus → `sterile` + kedaluwarsa, selain itu `failed`.
+         */
+        post: operations["finish_cycle_api_v1_cssd_cycles__cycle_id__finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cssd/cycles/{cycle_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Cycle */
+        post: operations["start_cycle_api_v1_cssd_cycles__cycle_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cssd/distributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Distributions */
+        get: operations["list_distributions_api_v1_cssd_distributions_get"];
+        put?: never;
+        /**
+         * Distribute
+         * @description Serahkan kemasan steril yang belum kedaluwarsa ke unit/kamar operasi.
+         */
+        post: operations["distribute_api_v1_cssd_distributions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cssd/distributions/{distribution_id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return Distribution
+         * @description Set kotor kembali ke CSSD; siklus ditutup dan set siap dikemas ulang.
+         */
+        post: operations["return_distribution_api_v1_cssd_distributions__distribution_id__return_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cssd/sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Instrument Sets */
+        get: operations["list_instrument_sets_api_v1_cssd_sets_get"];
+        put?: never;
+        /** Create Instrument Set */
+        post: operations["create_instrument_set_api_v1_cssd_sets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cssd/sets/{set_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Instrument Set */
+        patch: operations["update_instrument_set_api_v1_cssd_sets__set_id__patch"];
+        trace?: never;
+    };
     "/api/v1/diagnoses/{diagnosis_id}": {
         parameters: {
             query?: never;
@@ -2265,6 +2399,95 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** CssdDistributionCreate */
+        CssdDistributionCreate: {
+            /**
+             * Cycle Id
+             * Format: uuid
+             */
+            cycle_id: string;
+            /** Destination Unit */
+            destination_unit?: string | null;
+            /** Distributed At */
+            distributed_at?: string | null;
+            /** Surgery Booking Id */
+            surgery_booking_id?: string | null;
+        };
+        /** CssdDistributionReturn */
+        CssdDistributionReturn: {
+            /** Returned At */
+            returned_at?: string | null;
+        };
+        /** CssdDistributionView */
+        CssdDistributionView: {
+            /** Booking Scheduled Start */
+            booking_scheduled_start: string | null;
+            /**
+             * Cycle Id
+             * Format: uuid
+             */
+            cycle_id: string;
+            /** Destination Unit */
+            destination_unit: string;
+            /**
+             * Distributed At
+             * Format: date-time
+             */
+            distributed_at: string;
+            /** Distributed By Name */
+            distributed_by_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Returned At */
+            returned_at: string | null;
+            /** Set Code */
+            set_code: string;
+            /** Set Name */
+            set_name: string;
+            /** Surgery Booking Id */
+            surgery_booking_id: string | null;
+        };
+        /** CycleFinish */
+        CycleFinish: {
+            /** Biological Pass */
+            biological_pass?: boolean | null;
+            /** Chemical Pass */
+            chemical_pass: boolean;
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Shelf Life Days
+             * @default 30
+             */
+            shelf_life_days: number;
+        };
+        /** CyclePack */
+        CyclePack: {
+            /**
+             * Instrument Set Id
+             * Format: uuid
+             */
+            instrument_set_id: string;
+            /** Load No */
+            load_no: number;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "uap" | "eto" | "plasma" | "panas_kering";
+            /** Packed At */
+            packed_at?: string | null;
+            /** Sterilizer Code */
+            sterilizer_code: string;
+        };
+        /** CycleStart */
+        CycleStart: {
+            /** Started At */
+            started_at?: string | null;
+        };
         /** Decision */
         Decision: {
             /** Approve */
@@ -2789,6 +3012,51 @@ export interface components {
         IhsInput: {
             /** Ihs Number */
             ihs_number: string;
+        };
+        /** InstrumentSetCreate */
+        InstrumentSetCreate: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "bedah_umum" | "obsgyn" | "ortopedi" | "mata" | "tht" | "gigi" | "linen" | "lainnya";
+            /** Code */
+            code: string;
+            /** Instrument Count */
+            instrument_count: number;
+            /** Name */
+            name: string;
+        };
+        /** InstrumentSetUpdate */
+        InstrumentSetUpdate: {
+            /** Instrument Count */
+            instrument_count?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** InstrumentSetView */
+        InstrumentSetView: {
+            /** Category */
+            category: string;
+            /** Code */
+            code: string;
+            /** Current Cycle Id */
+            current_cycle_id: string | null;
+            /** Current Status */
+            current_status: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Instrument Count */
+            instrument_count: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
         };
         /** ItemCreate */
         ItemCreate: {
@@ -3982,6 +4250,50 @@ export interface components {
              */
             status: "planned" | "arrived" | "in-progress" | "finished" | "cancelled";
         };
+        /** SterilizationCycleView */
+        SterilizationCycleView: {
+            /** Biological Pass */
+            biological_pass: boolean | null;
+            /** Chemical Pass */
+            chemical_pass: boolean | null;
+            /** Expires At */
+            expires_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Instrument Set Id
+             * Format: uuid
+             */
+            instrument_set_id: string;
+            /** Is Expired */
+            is_expired: boolean;
+            /** Load No */
+            load_no: number;
+            /** Method */
+            method: string;
+            /**
+             * Packed At
+             * Format: date-time
+             */
+            packed_at: string;
+            /** Packed By Name */
+            packed_by_name: string;
+            /** Set Code */
+            set_code: string;
+            /** Set Name */
+            set_name: string;
+            /** Started At */
+            started_at: string | null;
+            /** Status */
+            status: string;
+            /** Sterilizer Code */
+            sterilizer_code: string;
+        };
         /** StockCardView */
         StockCardView: {
             /** Balance After */
@@ -4365,6 +4677,340 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CpptView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_cycles_api_v1_cssd_cycles_get: {
+        parameters: {
+            query?: {
+                status?: ("packed" | "sterilizing" | "sterile" | "failed" | "distributed" | "returned" | "expired") | null;
+                instrument_set_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SterilizationCycleView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    pack_cycle_api_v1_cssd_cycles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CyclePack"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SterilizationCycleView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    finish_cycle_api_v1_cssd_cycles__cycle_id__finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CycleFinish"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SterilizationCycleView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    start_cycle_api_v1_cssd_cycles__cycle_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cycle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CycleStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SterilizationCycleView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_distributions_api_v1_cssd_distributions_get: {
+        parameters: {
+            query?: {
+                open_only?: boolean;
+                surgery_booking_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CssdDistributionView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    distribute_api_v1_cssd_distributions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CssdDistributionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CssdDistributionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    return_distribution_api_v1_cssd_distributions__distribution_id__return_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                distribution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CssdDistributionReturn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CssdDistributionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_instrument_sets_api_v1_cssd_sets_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstrumentSetView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_instrument_set_api_v1_cssd_sets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstrumentSetCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstrumentSetView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    update_instrument_set_api_v1_cssd_sets__set_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstrumentSetUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstrumentSetView"];
                 };
             };
             /** @description Error */

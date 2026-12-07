@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from core_api import (
     clinical_notes,
     cppt,
+    cssd,
     dossiers,
     encounters,
     hr,
@@ -44,6 +45,7 @@ app.include_router(pharmacy_rx.router)
 app.include_router(icu.router)
 app.include_router(surgery.router)
 app.include_router(nutrition.router)
+app.include_router(cssd.router)
 
 
 @app.exception_handler(RequestValidationError)

@@ -1210,6 +1210,275 @@
         "title": "CredentialAlert",
         "type": "object"
       },
+      "CssdDistributionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "cycle_id": {
+            "format": "uuid",
+            "title": "Cycle Id",
+            "type": "string"
+          },
+          "destination_unit": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Unit"
+          },
+          "distributed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distributed At"
+          },
+          "surgery_booking_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surgery Booking Id"
+          }
+        },
+        "required": [
+          "cycle_id"
+        ],
+        "title": "CssdDistributionCreate",
+        "type": "object"
+      },
+      "CssdDistributionReturn": {
+        "additionalProperties": false,
+        "properties": {
+          "returned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returned At"
+          }
+        },
+        "title": "CssdDistributionReturn",
+        "type": "object"
+      },
+      "CssdDistributionView": {
+        "properties": {
+          "booking_scheduled_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Scheduled Start"
+          },
+          "cycle_id": {
+            "format": "uuid",
+            "title": "Cycle Id",
+            "type": "string"
+          },
+          "destination_unit": {
+            "title": "Destination Unit",
+            "type": "string"
+          },
+          "distributed_at": {
+            "format": "date-time",
+            "title": "Distributed At",
+            "type": "string"
+          },
+          "distributed_by_name": {
+            "title": "Distributed By Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "returned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returned At"
+          },
+          "set_code": {
+            "title": "Set Code",
+            "type": "string"
+          },
+          "set_name": {
+            "title": "Set Name",
+            "type": "string"
+          },
+          "surgery_booking_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surgery Booking Id"
+          }
+        },
+        "required": [
+          "id",
+          "cycle_id",
+          "set_code",
+          "set_name",
+          "destination_unit",
+          "surgery_booking_id",
+          "booking_scheduled_start",
+          "distributed_at",
+          "distributed_by_name",
+          "returned_at"
+        ],
+        "title": "CssdDistributionView",
+        "type": "object"
+      },
+      "CycleFinish": {
+        "additionalProperties": false,
+        "properties": {
+          "biological_pass": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Biological Pass"
+          },
+          "chemical_pass": {
+            "title": "Chemical Pass",
+            "type": "boolean"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "shelf_life_days": {
+            "default": 30,
+            "maximum": 365.0,
+            "minimum": 1.0,
+            "title": "Shelf Life Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chemical_pass"
+        ],
+        "title": "CycleFinish",
+        "type": "object"
+      },
+      "CyclePack": {
+        "additionalProperties": false,
+        "properties": {
+          "instrument_set_id": {
+            "format": "uuid",
+            "title": "Instrument Set Id",
+            "type": "string"
+          },
+          "load_no": {
+            "maximum": 9999.0,
+            "minimum": 1.0,
+            "title": "Load No",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              "uap",
+              "eto",
+              "plasma",
+              "panas_kering"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "packed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packed At"
+          },
+          "sterilizer_code": {
+            "pattern": "^[a-z0-9_]{1,32}$",
+            "title": "Sterilizer Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instrument_set_id",
+          "method",
+          "sterilizer_code",
+          "load_no"
+        ],
+        "title": "CyclePack",
+        "type": "object"
+      },
+      "CycleStart": {
+        "additionalProperties": false,
+        "properties": {
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          }
+        },
+        "title": "CycleStart",
+        "type": "object"
+      },
       "Decision": {
         "additionalProperties": false,
         "properties": {
@@ -2801,6 +3070,158 @@
           "ihs_number"
         ],
         "title": "IhsInput",
+        "type": "object"
+      },
+      "InstrumentSetCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "bedah_umum",
+              "obsgyn",
+              "ortopedi",
+              "mata",
+              "tht",
+              "gigi",
+              "linen",
+              "lainnya"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "code": {
+            "pattern": "^[A-Z0-9][A-Z0-9-]{1,31}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "instrument_count": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Instrument Count",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "category",
+          "instrument_count"
+        ],
+        "title": "InstrumentSetCreate",
+        "type": "object"
+      },
+      "InstrumentSetUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "instrument_count": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument Count"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "InstrumentSetUpdate",
+        "type": "object"
+      },
+      "InstrumentSetView": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "current_cycle_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Cycle Id"
+          },
+          "current_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Status"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instrument_count": {
+            "title": "Instrument Count",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "category",
+          "instrument_count",
+          "is_active",
+          "current_cycle_id",
+          "current_status"
+        ],
+        "title": "InstrumentSetView",
         "type": "object"
       },
       "ItemCreate": {
@@ -5964,6 +6385,135 @@
         "title": "StatusChange",
         "type": "object"
       },
+      "SterilizationCycleView": {
+        "properties": {
+          "biological_pass": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Biological Pass"
+          },
+          "chemical_pass": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chemical Pass"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instrument_set_id": {
+            "format": "uuid",
+            "title": "Instrument Set Id",
+            "type": "string"
+          },
+          "is_expired": {
+            "title": "Is Expired",
+            "type": "boolean"
+          },
+          "load_no": {
+            "title": "Load No",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "packed_at": {
+            "format": "date-time",
+            "title": "Packed At",
+            "type": "string"
+          },
+          "packed_by_name": {
+            "title": "Packed By Name",
+            "type": "string"
+          },
+          "set_code": {
+            "title": "Set Code",
+            "type": "string"
+          },
+          "set_name": {
+            "title": "Set Name",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "sterilizer_code": {
+            "title": "Sterilizer Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "instrument_set_id",
+          "set_code",
+          "set_name",
+          "method",
+          "sterilizer_code",
+          "load_no",
+          "status",
+          "packed_at",
+          "packed_by_name",
+          "started_at",
+          "finished_at",
+          "chemical_pass",
+          "biological_pass",
+          "expires_at",
+          "is_expired"
+        ],
+        "title": "SterilizationCycleView",
+        "type": "object"
+      },
       "StockCardView": {
         "properties": {
           "balance_after": {
@@ -7041,6 +7591,529 @@
         "summary": "Verify Cppt",
         "tags": [
           "cppt"
+        ]
+      }
+    },
+    "/api/v1/cssd/cycles": {
+      "get": {
+        "operationId": "list_cycles_api_v1_cssd_cycles_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "packed",
+                    "sterilizing",
+                    "sterile",
+                    "failed",
+                    "distributed",
+                    "returned",
+                    "expired"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instrument_set_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instrument Set Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SterilizationCycleView"
+                  },
+                  "title": "Response List Cycles Api V1 Cssd Cycles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Cycles",
+        "tags": [
+          "cssd"
+        ]
+      },
+      "post": {
+        "description": "Kemas set untuk disterilkan. Kemasan steril lama yang kedaluwarsa ditutup `expired`.",
+        "operationId": "pack_cycle_api_v1_cssd_cycles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CyclePack"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SterilizationCycleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Pack Cycle",
+        "tags": [
+          "cssd"
+        ]
+      }
+    },
+    "/api/v1/cssd/cycles/{cycle_id}/finish": {
+      "post": {
+        "description": "Catat hasil indikator; lulus → `sterile` + kedaluwarsa, selain itu `failed`.",
+        "operationId": "finish_cycle_api_v1_cssd_cycles__cycle_id__finish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cycle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Cycle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CycleFinish"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SterilizationCycleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Finish Cycle",
+        "tags": [
+          "cssd"
+        ]
+      }
+    },
+    "/api/v1/cssd/cycles/{cycle_id}/start": {
+      "post": {
+        "operationId": "start_cycle_api_v1_cssd_cycles__cycle_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cycle_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Cycle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CycleStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SterilizationCycleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Start Cycle",
+        "tags": [
+          "cssd"
+        ]
+      }
+    },
+    "/api/v1/cssd/distributions": {
+      "get": {
+        "operationId": "list_distributions_api_v1_cssd_distributions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "open_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Open Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "surgery_booking_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Surgery Booking Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CssdDistributionView"
+                  },
+                  "title": "Response List Distributions Api V1 Cssd Distributions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Distributions",
+        "tags": [
+          "cssd"
+        ]
+      },
+      "post": {
+        "description": "Serahkan kemasan steril yang belum kedaluwarsa ke unit/kamar operasi.",
+        "operationId": "distribute_api_v1_cssd_distributions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CssdDistributionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CssdDistributionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Distribute",
+        "tags": [
+          "cssd"
+        ]
+      }
+    },
+    "/api/v1/cssd/distributions/{distribution_id}/return": {
+      "post": {
+        "description": "Set kotor kembali ke CSSD; siklus ditutup dan set siap dikemas ulang.",
+        "operationId": "return_distribution_api_v1_cssd_distributions__distribution_id__return_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "distribution_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Distribution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CssdDistributionReturn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CssdDistributionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Return Distribution",
+        "tags": [
+          "cssd"
+        ]
+      }
+    },
+    "/api/v1/cssd/sets": {
+      "get": {
+        "operationId": "list_instrument_sets_api_v1_cssd_sets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentSetView"
+                  },
+                  "title": "Response List Instrument Sets Api V1 Cssd Sets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Instrument Sets",
+        "tags": [
+          "cssd"
+        ]
+      },
+      "post": {
+        "operationId": "create_instrument_set_api_v1_cssd_sets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentSetCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentSetView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Instrument Set",
+        "tags": [
+          "cssd"
+        ]
+      }
+    },
+    "/api/v1/cssd/sets/{set_id}": {
+      "patch": {
+        "operationId": "update_instrument_set_api_v1_cssd_sets__set_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "set_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Set Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentSetUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentSetView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update Instrument Set",
+        "tags": [
+          "cssd"
         ]
       }
     },

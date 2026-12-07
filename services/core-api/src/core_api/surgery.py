@@ -618,7 +618,7 @@ _CONSUMABLE_SELECT = (
 
 
 def _consumables(conn: Connection, where: str, params: dict[str, object]) -> list[ConsumableView]:
-    sql = f"{_CONSUMABLE_SELECT} WHERE {where} ORDER BY c.created_at"  # noqa: S608 - konstan
+    sql = f"{_CONSUMABLE_SELECT} WHERE {where} ORDER BY c.created_at, bt.expires_on, c.id"  # noqa: S608 - konstan
     return [ConsumableView(**dict(r)) for r in conn.execute(text(sql), params).mappings()]
 
 

@@ -16,4 +16,5 @@
 - Fase 3d (PR #21, merge): ADR 0019, domain 06 ICU + UI /icu.
 - Dev DB: container myitaru-dev-postgres-1 (docker start), password dari env container.
 - Fase 3e (PR #22, merge): ADR 0020, domain 07 OK (paket, booking + bentrok kamar, status intra-operasi, BMHP FEFO via kartu stok, laporan operasi) + UI /ok; direktori pegawai kini memuat staff_user_id.
-- Berikut: domain 08 Gizi (branch feat/gizi dari main).
+- Fase 3f (PR #23, merge): ADR 0021, domain 08 Gizi (skrining, order diet, menu harian, distribusi makan) + UI /gizi.
+- Berikut: domain 09 (branch dari main).
