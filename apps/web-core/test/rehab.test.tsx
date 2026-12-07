@@ -88,7 +88,9 @@ describe("Rehabilitasi Medik", () => {
     expect(await screen.findByText("Belum dievaluasi")).toBeTruthy();
     expect(screen.queryByLabelText("Hasil program")).toBeNull();
 
-    fireEvent.change(await screen.findByLabelText("Kunjungan sesi"), { target: { value: ENC } });
+    const encSelect = (await screen.findByLabelText("Kunjungan sesi")) as HTMLSelectElement;
+    await waitFor(() => expect([...encSelect.options].some((o) => o.value === ENC)).toBe(true)); // opsi kunjungan dimuat async
+    fireEvent.change(encSelect, { target: { value: ENC } });
     fireEvent.change(screen.getByLabelText("Intervensi"), { target: { value: "TENS, latihan gait" } });
     fireEvent.click(screen.getByRole("button", { name: "Simpan sesi" }));
     expect(await post(calls, "/sessions")).toEqual({ encounter_id: ENC, attended: true, duration_min: 45, interventions: "TENS, latihan gait", notes: null });
