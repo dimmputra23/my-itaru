@@ -25,6 +25,9 @@ class Settings(BaseSettings):
 
     gemini_api_key: str = ""
 
+    # ADR-0024: URL dasar server video (mis. Jitsi self-hosted). Kosong = video telemedicine 503.
+    telemed_video_base_url: str = ""
+
     # ADR-0012: base64 32 byte, dua kunci berbeda. Kosong = operasi NIK gagal tertutup.
     phi_encryption_key: SecretStr = SecretStr("")
     phi_blind_index_key: SecretStr = SecretStr("")
@@ -53,6 +56,10 @@ class Settings(BaseSettings):
         return all(
             (self.bpjs_vclaim_base_url, self.bpjs_cons_id, self.bpjs_secret_key, self.bpjs_user_key)
         )
+
+    @property
+    def telemed_video_configured(self) -> bool:
+        return self.telemed_video_base_url.startswith("https://")
 
     @property
     def ai_configured(self) -> bool:

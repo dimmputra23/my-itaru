@@ -1,4 +1,4 @@
-import { Activity, ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, RefreshCw, Scissors, Users, Utensils } from "lucide-react";
+import { Activity, ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, RefreshCw, Scissors, Users, Utensils, Video } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -27,6 +27,14 @@ export const MODULES: ModuleDef[] = [
     icon: ClipboardCheck,
     category: "Pelayanan",
     permissions: ["patient.read"],
+  },
+  {
+    id: "telemedicine",
+    label: "Telemedicine",
+    path: "/telemedicine",
+    icon: Video,
+    category: "Pelayanan",
+    permissions: ["rme.soap.write"],
   },
   {
     id: "farmasi",

@@ -23,6 +23,7 @@ from core_api import (
     rehab,
     satusehat_api,
     surgery,
+    telemedicine,
 )
 from core_api.config import Settings, get_settings
 from core_api.db import ping
@@ -48,6 +49,7 @@ app.include_router(surgery.router)
 app.include_router(nutrition.router)
 app.include_router(cssd.router)
 app.include_router(rehab.router)
+app.include_router(telemedicine.router)
 
 
 @app.exception_handler(RequestValidationError)

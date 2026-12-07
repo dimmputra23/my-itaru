@@ -51,6 +51,7 @@ from core_api.models.surgery import (
     SurgeryPackage,
     SurgeryReport,
 )
+from core_api.models.telemedicine import TelemedNote, TelemedPrescription, TelemedSession
 
 __all__ = [
     "CssdDistribution",
@@ -61,6 +62,9 @@ __all__ = [
     "NutritionAssessment",
     "RehabProgram",
     "RehabSession",
+    "TelemedNote",
+    "TelemedPrescription",
+    "TelemedSession",
     "TherapyEvaluation",
     "SurgeryBooking",
     "SurgeryConsumable",
