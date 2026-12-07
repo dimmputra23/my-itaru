@@ -72,6 +72,197 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/crm/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Complaints
+         * @description Default: keluhan terbuka (open/in_progress), tingkat tinggi dulu lalu terlama.
+         */
+        get: operations["list_complaints_api_v1_crm_complaints_get"];
+        put?: never;
+        /**
+         * Create Complaint
+         * @description Catat keluhan; bila kunjungan diisi, pasien diambil dari kunjungan.
+         */
+        post: operations["create_complaint_api_v1_crm_complaints_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{complaint_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Complaint */
+        get: operations["get_complaint_api_v1_crm_complaints__complaint_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{complaint_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Complaint
+         * @description Tutup keluhan selesai; ditolak bila masih ada tindak lanjut terjadwal.
+         */
+        post: operations["close_complaint_api_v1_crm_complaints__complaint_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{complaint_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Complaint */
+        post: operations["resolve_complaint_api_v1_crm_complaints__complaint_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/complaints/{complaint_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Complaint */
+        post: operations["start_complaint_api_v1_crm_complaints__complaint_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/followups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Followups
+         * @description Default: terjadwal, jatuh tempo terdekat dulu.
+         */
+        get: operations["list_followups_api_v1_crm_followups_get"];
+        put?: never;
+        /** Create Followup */
+        post: operations["create_followup_api_v1_crm_followups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/followups/{followup_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Followup */
+        post: operations["cancel_followup_api_v1_crm_followups__followup_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/followups/{followup_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Followup */
+        post: operations["complete_followup_api_v1_crm_followups__followup_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Crm Summary
+         * @description Rata-rata skor, NPS (% promotor 9–10 − % detraktor 0–6), keluhan per status.
+         */
+        get: operations["crm_summary_api_v1_crm_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/crm/surveys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Surveys */
+        get: operations["list_surveys_api_v1_crm_surveys_get"];
+        put?: never;
+        /**
+         * Create Survey
+         * @description Survei kepuasan untuk kunjungan selesai; satu per kunjungan.
+         */
+        post: operations["create_survey_api_v1_crm_surveys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cssd/cycles": {
         parameters: {
             query?: never;
@@ -2500,6 +2691,82 @@ export interface components {
             /** Display */
             display: string;
         };
+        /** ComplaintCreate */
+        ComplaintCreate: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "pelayanan_medis" | "keperawatan" | "administrasi" | "fasilitas" | "biaya" | "farmasi" | "lainnya";
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "langsung" | "telepon" | "whatsapp" | "email" | "kotak_saran" | "portal";
+            /** Description */
+            description: string;
+            /** Encounter Id */
+            encounter_id?: string | null;
+            /** Patient Id */
+            patient_id?: string | null;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "rendah" | "sedang" | "tinggi";
+        };
+        /** ComplaintDetail */
+        ComplaintDetail: {
+            complaint: components["schemas"]["ComplaintView"];
+            /** Followups */
+            followups: components["schemas"]["FollowupView"][];
+        };
+        /** ComplaintResolve */
+        ComplaintResolve: {
+            /** Resolution */
+            resolution: string;
+        };
+        /** ComplaintView */
+        ComplaintView: {
+            /** Category */
+            category: string;
+            /** Channel */
+            channel: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Description */
+            description: string;
+            /** Encounter Id */
+            encounter_id: string | null;
+            /** Handled By Name */
+            handled_by_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mrn */
+            mrn: string | null;
+            /** Patient Id */
+            patient_id: string | null;
+            /** Patient Name */
+            patient_name: string | null;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /** Received By Name */
+            received_by_name: string;
+            /** Resolution */
+            resolution: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Severity */
+            severity: string;
+            /** Status */
+            status: string;
+        };
         /** ConsumableReturn */
         ConsumableReturn: {
             /** Quantity */
@@ -2671,6 +2938,29 @@ export interface components {
             full_name: string;
             /** Unit */
             unit: string;
+        };
+        /** CrmSummary */
+        CrmSummary: {
+            /** Avg Score */
+            avg_score: number | null;
+            /** Complaints By Status */
+            complaints_by_status: {
+                [key: string]: number;
+            };
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Nps */
+            nps: number | null;
+            /** Surveys */
+            surveys: number;
         };
         /** CssdDistributionCreate */
         CssdDistributionCreate: {
@@ -3280,6 +3570,80 @@ export interface components {
             supersedes_id: string | null;
             /** Volume Ml */
             volume_ml: number;
+        };
+        /** FollowupCancel */
+        FollowupCancel: {
+            /** Reason */
+            reason: string;
+        };
+        /** FollowupComplete */
+        FollowupComplete: {
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "tercapai" | "tidak_tercapai";
+        };
+        /** FollowupCreate */
+        FollowupCreate: {
+            /** Complaint Id */
+            complaint_id?: string | null;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Encounter Id */
+            encounter_id?: string | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "telepon" | "whatsapp" | "kunjungan" | "email";
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "keluhan" | "pasca_rawat" | "kontrol" | "lainnya";
+        };
+        /** FollowupView */
+        FollowupView: {
+            /** Complaint Id */
+            complaint_id: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Created By Name */
+            created_by_name: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Encounter Id */
+            encounter_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Method */
+            method: string;
+            /** Mrn */
+            mrn: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Outcome */
+            outcome: string | null;
+            /** Patient Id */
+            patient_id: string | null;
+            /** Patient Name */
+            patient_name: string | null;
+            /** Purpose */
+            purpose: string;
+            /** Status */
+            status: string;
         };
         /** IhsInput */
         IhsInput: {
@@ -4755,6 +5119,60 @@ export interface components {
             /** Verified By */
             verified_by: string | null;
         };
+        /** SurveyCreate */
+        SurveyCreate: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "petugas" | "kiosk" | "whatsapp" | "portal";
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Nps */
+            nps?: number | null;
+            /** Overall Score */
+            overall_score: number;
+        };
+        /** SurveyView */
+        SurveyView: {
+            /** Channel */
+            channel: string;
+            /** Comment */
+            comment: string | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mrn */
+            mrn: string;
+            /** Nps */
+            nps: number | null;
+            /** Overall Score */
+            overall_score: number;
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
         /** SwapCreate */
         SwapCreate: {
             /**
@@ -5264,6 +5682,429 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CpptView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_complaints_api_v1_crm_complaints_get: {
+        parameters: {
+            query?: {
+                status?: ("open" | "in_progress" | "resolved" | "closed") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_complaint_api_v1_crm_complaints_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    get_complaint_api_v1_crm_complaints__complaint_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                complaint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    close_complaint_api_v1_crm_complaints__complaint_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                complaint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    resolve_complaint_api_v1_crm_complaints__complaint_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                complaint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplaintResolve"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    start_complaint_api_v1_crm_complaints__complaint_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                complaint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_followups_api_v1_crm_followups_get: {
+        parameters: {
+            query?: {
+                status?: "planned" | "done" | "cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_followup_api_v1_crm_followups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowupCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    cancel_followup_api_v1_crm_followups__followup_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowupCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    complete_followup_api_v1_crm_followups__followup_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                followup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowupComplete"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    crm_summary_api_v1_crm_summary_get: {
+        parameters: {
+            query?: {
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmSummary"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_surveys_api_v1_crm_surveys_get: {
+        parameters: {
+            query?: {
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_survey_api_v1_crm_surveys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SurveyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurveyView"];
                 };
             };
             /** @description Error */
