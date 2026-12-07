@@ -5,6 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from core_api import (
+    backup,
     branches,
     clinical_notes,
     cppt,
@@ -60,6 +61,7 @@ app.include_router(portal.router)
 app.include_router(branches.router)
 app.include_router(safety.router)
 app.include_router(monitoring.router)
+app.include_router(backup.router)
 
 
 @app.exception_handler(RequestValidationError)

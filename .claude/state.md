@@ -14,5 +14,6 @@
 - Ref UI: docs/legacy/app-inti-map.md.
 - Dev DB: container myitaru-dev-postgres-1 (docker start), password dari env container.
 - Fase 3l–3m (PR #30–#31, merge): ADR 0027 Multi-Branch + /cabang; ADR 0028 Patient Safety + /keselamatan. Papan tugas: docs/BACKLOG.md.
-- Fase 3n (A1, feat/system-monitoring): ADR 0029 System Monitoring (health metrics, hardware bridge, error rate; keterangan hanya kode) + UI /monitoring.
+- Fase 3n (A1, PR #33 merge): ADR 0029 System Monitoring + UI /monitoring.
+- Fase 3o (A3): ADR 0031 Disaster Recovery + UI /pemulihan.
 - Berikut: ambil tugas berikut di docs/BACKLOG.md, sesi baru dari main.
