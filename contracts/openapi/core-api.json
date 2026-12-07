@@ -5541,6 +5541,442 @@
         "title": "PatientView",
         "type": "object"
       },
+      "PortalAccountCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ],
+        "title": "PortalAccountCreate",
+        "type": "object"
+      },
+      "PortalAccountView": {
+        "properties": {
+          "card_token": {
+            "title": "Card Token",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "suspended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended At"
+          },
+          "verified_at": {
+            "format": "date-time",
+            "title": "Verified At",
+            "type": "string"
+          },
+          "verified_by_name": {
+            "title": "Verified By Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "patient_name",
+          "mrn",
+          "status",
+          "card_token",
+          "verified_by_name",
+          "verified_at",
+          "suspended_at"
+        ],
+        "title": "PortalAccountView",
+        "type": "object"
+      },
+      "PortalAppointmentCancel": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "PortalAppointmentCancel",
+        "type": "object"
+      },
+      "PortalAppointmentCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "appointment_date": {
+            "format": "date",
+            "title": "Appointment Date",
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "loket",
+              "telepon",
+              "whatsapp"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "doctor_schedule_id": {
+            "format": "uuid",
+            "title": "Doctor Schedule Id",
+            "type": "string"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "payer_type": {
+            "enum": [
+              "umum",
+              "bpjs",
+              "asuransi"
+            ],
+            "title": "Payer Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id",
+          "doctor_schedule_id",
+          "appointment_date",
+          "channel",
+          "payer_type"
+        ],
+        "title": "PortalAppointmentCreate",
+        "type": "object"
+      },
+      "PortalAppointmentReschedule": {
+        "additionalProperties": false,
+        "properties": {
+          "appointment_date": {
+            "format": "date",
+            "title": "Appointment Date",
+            "type": "string"
+          },
+          "doctor_schedule_id": {
+            "format": "uuid",
+            "title": "Doctor Schedule Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doctor_schedule_id",
+          "appointment_date"
+        ],
+        "title": "PortalAppointmentReschedule",
+        "type": "object"
+      },
+      "PortalAppointmentView": {
+        "properties": {
+          "appointment_date": {
+            "format": "date",
+            "title": "Appointment Date",
+            "type": "string"
+          },
+          "booked_at": {
+            "format": "date-time",
+            "title": "Booked At",
+            "type": "string"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "clinic_id": {
+            "format": "uuid",
+            "title": "Clinic Id",
+            "type": "string"
+          },
+          "clinic_name": {
+            "title": "Clinic Name",
+            "type": "string"
+          },
+          "doctor_name": {
+            "title": "Doctor Name",
+            "type": "string"
+          },
+          "doctor_schedule_id": {
+            "format": "uuid",
+            "title": "Doctor Schedule Id",
+            "type": "string"
+          },
+          "encounter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encounter Id"
+          },
+          "end_time": {
+            "format": "time",
+            "title": "End Time",
+            "type": "string"
+          },
+          "has_intake": {
+            "title": "Has Intake",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "payer_type": {
+            "title": "Payer Type",
+            "type": "string"
+          },
+          "queue_number": {
+            "title": "Queue Number",
+            "type": "integer"
+          },
+          "start_time": {
+            "format": "time",
+            "title": "Start Time",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "patient_name",
+          "mrn",
+          "doctor_schedule_id",
+          "clinic_id",
+          "clinic_name",
+          "doctor_name",
+          "start_time",
+          "end_time",
+          "appointment_date",
+          "queue_number",
+          "channel",
+          "payer_type",
+          "status",
+          "encounter_id",
+          "cancel_reason",
+          "has_intake",
+          "booked_at"
+        ],
+        "title": "PortalAppointmentView",
+        "type": "object"
+      },
+      "PortalCardCheckin": {
+        "additionalProperties": false,
+        "properties": {
+          "card_token": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Card Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "card_token"
+        ],
+        "title": "PortalCardCheckin",
+        "type": "object"
+      },
+      "PortalIntakeCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "allergies": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allergies"
+          },
+          "chief_complaint": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Chief Complaint",
+            "type": "string"
+          },
+          "current_medications": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Medications"
+          },
+          "symptom_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symptom Days"
+          }
+        },
+        "required": [
+          "chief_complaint"
+        ],
+        "title": "PortalIntakeCreate",
+        "type": "object"
+      },
+      "PortalIntakeView": {
+        "properties": {
+          "allergies": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allergies"
+          },
+          "appointment_id": {
+            "format": "uuid",
+            "title": "Appointment Id",
+            "type": "string"
+          },
+          "chief_complaint": {
+            "title": "Chief Complaint",
+            "type": "string"
+          },
+          "current_medications": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Medications"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by_name": {
+            "title": "Recorded By Name",
+            "type": "string"
+          },
+          "symptom_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symptom Days"
+          }
+        },
+        "required": [
+          "id",
+          "appointment_id",
+          "patient_id",
+          "chief_complaint",
+          "symptom_days",
+          "allergies",
+          "current_medications",
+          "recorded_by_name",
+          "recorded_at"
+        ],
+        "title": "PortalIntakeView",
+        "type": "object"
+      },
       "ProcedureBody": {
         "additionalProperties": false,
         "properties": {
@@ -5864,6 +6300,163 @@
           "quantity"
         ],
         "title": "Receive",
+        "type": "object"
+      },
+      "RecoveryCheckinCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "enum": [
+              "telepon",
+              "whatsapp",
+              "kunjungan"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "condition": {
+            "enum": [
+              "membaik",
+              "sama",
+              "memburuk"
+            ],
+            "title": "Condition",
+            "type": "string"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "medication_adherence": {
+            "enum": [
+              "teratur",
+              "terlewat",
+              "berhenti",
+              "tidak_ada_obat"
+            ],
+            "title": "Medication Adherence",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "pain_score": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Score"
+          }
+        },
+        "required": [
+          "encounter_id",
+          "condition",
+          "medication_adherence",
+          "channel"
+        ],
+        "title": "RecoveryCheckinCreate",
+        "type": "object"
+      },
+      "RecoveryCheckinView": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "condition": {
+            "title": "Condition",
+            "type": "string"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "medication_adherence": {
+            "title": "Medication Adherence",
+            "type": "string"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "pain_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Score"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by_name": {
+            "title": "Recorded By Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "patient_id",
+          "patient_name",
+          "mrn",
+          "condition",
+          "pain_score",
+          "medication_adherence",
+          "note",
+          "channel",
+          "recorded_by_name",
+          "recorded_at"
+        ],
+        "title": "RecoveryCheckinView",
         "type": "object"
       },
       "RehabProgramClose": {
@@ -11059,6 +11652,50 @@
         ]
       }
     },
+    "/api/v1/encounters/{encounter_id}/intake": {
+      "get": {
+        "description": "Layar perawat/dokter: intake dari booking yang menghasilkan kunjungan ini.",
+        "operationId": "get_encounter_intake_api_v1_encounters__encounter_id__intake_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalIntakeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Encounter Intake",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
     "/api/v1/encounters/{encounter_id}/nutrition": {
       "get": {
         "description": "Skrining terkini (terbaru dulu) dan riwayat order diet satu kunjungan.",
@@ -16162,6 +16799,702 @@
         "summary": "Transfer Stock",
         "tags": [
           "pharmacy"
+        ]
+      }
+    },
+    "/api/v1/portal/accounts": {
+      "post": {
+        "description": "Buat akun setelah verifikasi identitas di loket; pasien wajib aktif & punya nomor HP.",
+        "operationId": "create_account_api_v1_portal_accounts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalAccountCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAccountView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Account",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/accounts/by-patient/{patient_id}": {
+      "get": {
+        "operationId": "get_account_by_patient_api_v1_portal_accounts_by_patient__patient_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Patient Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAccountView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Account By Patient",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/accounts/{account_id}/{action}": {
+      "post": {
+        "description": "Bekukan/aktifkan akun atau terbitkan ulang kartu (token lama langsung tak berlaku).",
+        "operationId": "account_action_api_v1_portal_accounts__account_id___action__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "enum": [
+                "suspend",
+                "activate",
+                "reissue-card"
+              ],
+              "title": "Action",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAccountView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Account Action",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/appointments": {
+      "get": {
+        "description": "Antrean booking per tanggal, urut jam praktik lalu nomor antrean.",
+        "operationId": "list_appointments_api_v1_portal_appointments_get",
+        "parameters": [
+          {
+            "description": "Tanggal; default hari ini",
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tanggal; default hari ini",
+              "title": "On"
+            }
+          },
+          {
+            "in": "query",
+            "name": "clinic_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Clinic Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "booked",
+                    "checked_in",
+                    "cancelled",
+                    "no_show"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PortalAppointmentView"
+                  },
+                  "title": "Response List Appointments Api V1 Portal Appointments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Appointments",
+        "tags": [
+          "portal"
+        ]
+      },
+      "post": {
+        "operationId": "create_appointment_api_v1_portal_appointments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalAppointmentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAppointmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Appointment",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/appointments/{appointment_id}/cancel": {
+      "post": {
+        "operationId": "cancel_appointment_api_v1_portal_appointments__appointment_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Appointment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalAppointmentCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAppointmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cancel Appointment",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/appointments/{appointment_id}/check-in": {
+      "post": {
+        "operationId": "check_in_appointment_api_v1_portal_appointments__appointment_id__check_in_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Appointment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAppointmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Check In Appointment",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/appointments/{appointment_id}/intake": {
+      "post": {
+        "description": "Satu intake per booking (append-only), sebelum/saat check-in.",
+        "operationId": "create_intake_api_v1_portal_appointments__appointment_id__intake_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Appointment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalIntakeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalIntakeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Intake",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/appointments/{appointment_id}/no-show": {
+      "post": {
+        "description": "Tandai tidak hadir; hanya untuk booking hari ini atau yang sudah lewat.",
+        "operationId": "no_show_appointment_api_v1_portal_appointments__appointment_id__no_show_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Appointment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAppointmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "No Show Appointment",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/appointments/{appointment_id}/reschedule": {
+      "post": {
+        "description": "Pindah jadwal/tanggal selama masih `booked`; nomor antrean baru.",
+        "operationId": "reschedule_appointment_api_v1_portal_appointments__appointment_id__reschedule_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Appointment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalAppointmentReschedule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAppointmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Reschedule Appointment",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/check-in": {
+      "post": {
+        "description": "Pindai QR kartu di loket/kiosk: tepat satu booking `booked` hari ini.",
+        "operationId": "check_in_by_card_api_v1_portal_check_in_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalCardCheckin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAppointmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Check In By Card",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/recovery-checkins": {
+      "get": {
+        "description": "Check-in terbaru (default 7 hari), `memburuk` di atas.",
+        "operationId": "list_recovery_checkins_api_v1_portal_recovery_checkins_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "condition",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "membaik",
+                    "sama",
+                    "memburuk"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Condition"
+            }
+          },
+          {
+            "in": "query",
+            "name": "encounter_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Encounter Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecoveryCheckinView"
+                  },
+                  "title": "Response List Recovery Checkins Api V1 Portal Recovery Checkins Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Recovery Checkins",
+        "tags": [
+          "portal"
+        ]
+      },
+      "post": {
+        "description": "Catat pemantauan pemulihan; hanya kunjungan `finished` (append-only).",
+        "operationId": "create_recovery_checkin_api_v1_portal_recovery_checkins_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecoveryCheckinCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCheckinView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Recovery Checkin",
+        "tags": [
+          "portal"
         ]
       }
     },

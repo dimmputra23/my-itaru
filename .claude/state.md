@@ -13,7 +13,8 @@
 - Fase 3g (PR #24, merge): ADR 0022, domain 09 CSSD + UI /cssd.
 - Referensi UI: docs/legacy/app-inti-map.md (app lama db-inti).
 - Dev DB: container myitaru-dev-postgres-1 (docker start), password dari env container.
-- Fase 3h (PR #25, merge): ADR 0023, domain 10 Rehab (program, sesi, evaluasi) + UI /rehab.
+- Fase 3h (PR #25, merge): ADR 0023, domain 10 Rehab + UI /rehab.
 - Fase 3i (PR #26, merge): ADR 0024, domain 11 Telemedicine (sesi, SOAP, e-resep tertaut farmasi, video 503 tanpa config) + UI /telemedicine.
-- Fase 3j (PR feat/crm): ADR 0025, domain 12 CRM (keluhan, tindak lanjut, survei+NPS, izin crm.manage) + UI /crm.
-- Berikut: domain 13 Patient Portal (branch dari main).
+- Fase 3j (PR #28, merge): ADR 0025, domain 12 CRM (keluhan, tindak lanjut, survei+NPS, izin crm.manage) + UI /crm.
+- Fase 3k (PR domain 13, branch feat/patient-portal): ADR 0026 Portal sisi staf + UI /portal; menyusul OTP pasien (security-edge).
+- Berikut: domain 14 (branch dari main setelah merge).

@@ -9,6 +9,7 @@ import { GiziModule } from "./modules/gizi/GiziModule";
 import { RehabModule } from "./modules/rehab/RehabModule";
 import { REHAB_PERMISSIONS } from "./modules/rehab/shared";
 import { TELEMED_PERMISSIONS, TelemedicineModule } from "./modules/telemedicine/TelemedicineModule";
+import { PORTAL_PERMISSIONS, PortalModule } from "./modules/portal/PortalModule";
 import { CRM_PERMISSIONS, CrmModule } from "./modules/crm/CrmModule";
 import { GIZI_PERMISSIONS } from "./modules/gizi/shared";
 import { IcuModule } from "./modules/icu/IcuModule";
@@ -56,6 +57,7 @@ export function AppRoutes() {
       <Route path="/sdm" element={<RequireAuth><HrModule /></RequireAuth>} />
       <Route path="/ok" element={<RequireAuth permissions={[...OK_PERMISSIONS, "patient.read"]}><OkModule /></RequireAuth>} />
       <Route path="/gizi" element={<RequireAuth permissions={GIZI_PERMISSIONS}><GiziModule /></RequireAuth>} />
+      <Route path="/portal" element={<RequireAuth permissions={PORTAL_PERMISSIONS}><PortalModule /></RequireAuth>} />
       <Route path="/telemedicine" element={<RequireAuth permissions={TELEMED_PERMISSIONS}><TelemedicineModule /></RequireAuth>} />
       <Route path="/crm" element={<RequireAuth permissions={CRM_PERMISSIONS}><CrmModule /></RequireAuth>} />
       <Route path="/rehab" element={<RequireAuth permissions={REHAB_PERMISSIONS}><RehabModule /></RequireAuth>} />
