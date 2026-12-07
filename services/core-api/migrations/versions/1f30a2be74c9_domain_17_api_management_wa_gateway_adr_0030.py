@@ -198,7 +198,7 @@ def upgrade() -> None:
         sa.UniqueConstraint(
             "event_id",
             "subscription_id",
-            name=op.f("uq_webhook_deliveries_event_subscription"),
+            name=op.f("uq_webhook_deliveries_event_id"),
         ),
     )
     op.create_index(

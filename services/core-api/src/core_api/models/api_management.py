@@ -130,7 +130,7 @@ class WebhookDelivery(Base):
             name="sent_at_lifecycle",
         ),
         CheckConstraint("attempts >= 0", name="attempts_nonneg"),
-        UniqueConstraint("event_id", "subscription_id", name="event_subscription"),
+        UniqueConstraint("event_id", "subscription_id"),
         Index(
             "ix_webhook_deliveries_due",
             "next_attempt_at",
