@@ -20,6 +20,7 @@ from core_api import (
     pharmacy,
     pharmacy_rx,
     procedures,
+    rehab,
     satusehat_api,
     surgery,
 )
@@ -46,6 +47,7 @@ app.include_router(icu.router)
 app.include_router(surgery.router)
 app.include_router(nutrition.router)
 app.include_router(cssd.router)
+app.include_router(rehab.router)
 
 
 @app.exception_handler(RequestValidationError)

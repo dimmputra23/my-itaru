@@ -1,4 +1,4 @@
-import { ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, RefreshCw, Scissors, Users, Utensils } from "lucide-react";
+import { Activity, ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, RefreshCw, Scissors, Users, Utensils } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -59,6 +59,14 @@ export const MODULES: ModuleDef[] = [
     icon: Utensils,
     category: "Unit Khusus",
     permissions: ["nutrition.screening.write", "nutrition.diet_order.write", "nutrition.meal.distribute"],
+  },
+  {
+    id: "rehab",
+    label: "Rehabilitasi Medik",
+    path: "/rehab",
+    icon: Activity,
+    category: "Unit Khusus",
+    permissions: ["rehab.program.write", "rehab.session.write"],
   },
   {
     id: "cssd",

@@ -436,6 +436,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/encounters/{encounter_id}/rehab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Encounter Rehab
+         * @description Semua program rehabilitasi pasien dari kunjungan ini (aktif dulu, lalu terbaru).
+         */
+        get: operations["encounter_rehab_api_v1_encounters__encounter_id__rehab_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/encounters/{encounter_id}/soap": {
         parameters: {
             query?: never;
@@ -1838,6 +1858,110 @@ export interface paths {
         post?: never;
         /** Remove Procedure */
         delete: operations["remove_procedure_api_v1_procedures__procedure_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rehab/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Rehab Programs
+         * @description Daftar kerja program rehabilitasi per status (default aktif), terbaru dulu.
+         */
+        get: operations["list_rehab_programs_api_v1_rehab_programs_get"];
+        put?: never;
+        /**
+         * Create Rehab Program
+         * @description Program rehabilitasi dari kunjungan aktif; satu program aktif per pasien per jenis.
+         */
+        post: operations["create_rehab_program_api_v1_rehab_programs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rehab/programs/{program_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Rehab Program
+         * @description Program beserta seluruh sesi (urut nomor) dan evaluasi (terbaru dulu).
+         */
+        get: operations["get_rehab_program_api_v1_rehab_programs__program_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rehab/programs/{program_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Rehab Program
+         * @description Tutup program: `completed` (target tercapai) atau `stopped` (wajib alasan).
+         */
+        post: operations["close_rehab_program_api_v1_rehab_programs__program_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rehab/programs/{program_id}/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Therapy Evaluation
+         * @description Evaluasi kemajuan terapi; bila terkait sesi, sesi harus hadir & milik program ini.
+         */
+        post: operations["create_therapy_evaluation_api_v1_rehab_programs__program_id__evaluations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rehab/programs/{program_id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Rehab Session
+         * @description Catat sesi terapi; nomor urut dihitung server. Sesi hadir dibatasi target program.
+         */
+        post: operations["create_rehab_session_api_v1_rehab_programs__program_id__sessions_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3827,6 +3951,151 @@ export interface components {
             /** Quantity */
             quantity: number;
         };
+        /** RehabProgramClose */
+        RehabProgramClose: {
+            /** Note */
+            note?: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "completed" | "stopped";
+        };
+        /** RehabProgramCreate */
+        RehabProgramCreate: {
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Goals */
+            goals: string;
+            /** Plan */
+            plan?: string | null;
+            /** Planned Sessions */
+            planned_sessions: number;
+            /** Sessions Per Week */
+            sessions_per_week: number;
+            /**
+             * Therapy Type
+             * @enum {string}
+             */
+            therapy_type: "fisioterapi" | "terapi_okupasi" | "terapi_wicara";
+        };
+        /** RehabProgramDetail */
+        RehabProgramDetail: {
+            /** Evaluations */
+            evaluations: components["schemas"]["TherapyEvaluationView"][];
+            program: components["schemas"]["RehabProgramView"];
+            /** Sessions */
+            sessions: components["schemas"]["RehabSessionView"][];
+        };
+        /** RehabProgramView */
+        RehabProgramView: {
+            /** Close Note */
+            close_note: string | null;
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Goals */
+            goals: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mrn */
+            mrn: string;
+            /** Ordered By Name */
+            ordered_by_name: string;
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Plan */
+            plan: string | null;
+            /** Planned Sessions */
+            planned_sessions: number;
+            /** Sessions Attended */
+            sessions_attended: number;
+            /** Sessions Missed */
+            sessions_missed: number;
+            /** Sessions Per Week */
+            sessions_per_week: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Therapy Type */
+            therapy_type: string;
+        };
+        /** RehabSessionCreate */
+        RehabSessionCreate: {
+            /** Attended */
+            attended: boolean;
+            /** Duration Min */
+            duration_min?: number | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /** Interventions */
+            interventions?: string | null;
+            /** Missed Reason */
+            missed_reason?: ("sakit" | "pemeriksaan" | "menolak" | "tidak_datang" | "lainnya") | null;
+            /** Notes */
+            notes?: string | null;
+            /** Performed At */
+            performed_at?: string | null;
+        };
+        /** RehabSessionView */
+        RehabSessionView: {
+            /** Attended */
+            attended: boolean;
+            /** Duration Min */
+            duration_min: number | null;
+            /**
+             * Encounter Id
+             * Format: uuid
+             */
+            encounter_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Interventions */
+            interventions: string | null;
+            /** Missed Reason */
+            missed_reason: string | null;
+            /** Notes */
+            notes: string | null;
+            /**
+             * Performed At
+             * Format: date-time
+             */
+            performed_at: string;
+            /**
+             * Program Id
+             * Format: uuid
+             */
+            program_id: string;
+            /** Session No */
+            session_no: number;
+            /** Therapist Name */
+            therapist_name: string;
+        };
         /** ReportCreate */
         ReportCreate: {
             /** Blood Loss Ml */
@@ -4382,6 +4651,57 @@ export interface components {
             /** Target Name */
             target_name: string;
             target_roster: components["schemas"]["RosterView"];
+        };
+        /** TherapyEvaluationCreate */
+        TherapyEvaluationCreate: {
+            /** Evaluated At */
+            evaluated_at?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Pain Nrs */
+            pain_nrs?: number | null;
+            /**
+             * Progress
+             * @enum {string}
+             */
+            progress: "membaik" | "tetap" | "memburuk";
+            /**
+             * Recommendation
+             * @enum {string}
+             */
+            recommendation: "lanjut" | "ubah_program" | "selesai" | "rujuk";
+            /** Session Id */
+            session_id?: string | null;
+        };
+        /** TherapyEvaluationView */
+        TherapyEvaluationView: {
+            /**
+             * Evaluated At
+             * Format: date-time
+             */
+            evaluated_at: string;
+            /** Evaluated By Name */
+            evaluated_by_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Notes */
+            notes: string | null;
+            /** Pain Nrs */
+            pain_nrs: number | null;
+            /**
+             * Program Id
+             * Format: uuid
+             */
+            program_id: string;
+            /** Progress */
+            progress: string;
+            /** Recommendation */
+            recommendation: string;
+            /** Session Id */
+            session_id: string | null;
         };
         /** Transfer */
         Transfer: {
@@ -5642,6 +5962,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProcedureView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    encounter_rehab_api_v1_encounters__encounter_id__rehab_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehabProgramView"][];
                 };
             };
             /** @description Error */
@@ -8748,6 +9099,208 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_rehab_programs_api_v1_rehab_programs_get: {
+        parameters: {
+            query?: {
+                status?: "active" | "completed" | "stopped";
+                therapy_type?: ("fisioterapi" | "terapi_okupasi" | "terapi_wicara") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehabProgramView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_rehab_program_api_v1_rehab_programs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RehabProgramCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehabProgramView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    get_rehab_program_api_v1_rehab_programs__program_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehabProgramDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    close_rehab_program_api_v1_rehab_programs__program_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RehabProgramClose"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehabProgramView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_therapy_evaluation_api_v1_rehab_programs__program_id__evaluations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TherapyEvaluationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TherapyEvaluationView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_rehab_session_api_v1_rehab_programs__program_id__sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RehabSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehabSessionView"];
+                };
             };
             /** @description Error */
             default: {
