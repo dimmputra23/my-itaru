@@ -1,4 +1,4 @@
-import { ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, Scissors, Users, Utensils } from "lucide-react";
+import { ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, RefreshCw, Scissors, Users, Utensils } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -59,6 +59,14 @@ export const MODULES: ModuleDef[] = [
     icon: Utensils,
     category: "Unit Khusus",
     permissions: ["nutrition.screening.write", "nutrition.diet_order.write", "nutrition.meal.distribute"],
+  },
+  {
+    id: "cssd",
+    label: "CSSD (Sterilisasi)",
+    path: "/cssd",
+    icon: RefreshCw,
+    category: "Unit Khusus",
+    permissions: ["cssd.cycle.write", "cssd.distribution.write", "ok.schedule.manage"],
   },
   {
     id: "sdm",

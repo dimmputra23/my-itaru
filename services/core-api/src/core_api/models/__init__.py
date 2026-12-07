@@ -10,6 +10,7 @@ from core_api.models.clinical import (
     ProcedureIcd9,
     SoapNote,
 )
+from core_api.models.cssd import CssdDistribution, InstrumentSet, SterilizationCycle
 from core_api.models.documents import DocumentRegistry
 from core_api.models.hr import (
     AttendanceLog,
@@ -51,6 +52,9 @@ from core_api.models.surgery import (
 )
 
 __all__ = [
+    "CssdDistribution",
+    "InstrumentSet",
+    "SterilizationCycle",
     "DietOrder",
     "MealDistribution",
     "NutritionAssessment",
