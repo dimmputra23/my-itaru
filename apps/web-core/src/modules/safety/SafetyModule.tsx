@@ -11,11 +11,10 @@ import { attempt, useLoad } from "../../lib/useLoad";
 import { Table } from "../hr/shared";
 import type { Item } from "../pharmacy/shared";
 import { ItemPicker } from "../pharmacy/Stock";
+import { ALLERGY_READ, ALLERGY_WRITE, KIND, SEVERITY } from "./AllergyBanner";
 
 export const RULES = "safety.rules.manage";
 export const INCIDENT = "safety.incident.manage";
-const ALLERGY_WRITE = ["rx.write", "triage.write", "vitals.write", "nursing.care.write", "pharmacy.rx.review"];
-const ALLERGY_READ = [...ALLERGY_WRITE, "patient.read"];
 const RULES_READ = [RULES, "rx.write", "pharmacy.rx.review"];
 
 type Patient = { id: string; full_name: string; mrn: string };
@@ -32,8 +31,6 @@ const INCIDENT_TYPE: Record<IncidentType, string> = {
 };
 const GRADING: Record<Grading, string> = { biru: "Biru", hijau: "Hijau", kuning: "Kuning", merah: "Merah" };
 const INCIDENT_STATUS: Record<string, string> = { reported: "Dilaporkan", investigating: "Investigasi", closed: "Ditutup" };
-const SEVERITY: Record<string, string> = { ringan: "Ringan", sedang: "Sedang", berat: "Berat" };
-const KIND: Record<string, string> = { obat: "Obat", makanan: "Makanan", lingkungan: "Lingkungan", lainnya: "Lainnya" };
 const INTERACTION: Record<string, string> = { minor: "Minor", moderat: "Moderat", mayor: "Mayor", kontraindikasi: "Kontraindikasi" };
 
 const gradingTone = (g: string | null) => (g === "merah" ? "rose" : g === "kuning" ? "amber" : g === "hijau" ? "green" : g === "biru" ? "blue" : "slate");

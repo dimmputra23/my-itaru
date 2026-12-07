@@ -5,6 +5,7 @@ import { Badge, Button, Card, ErrorBanner, Field, Select } from "../../component
 import { AppShell } from "../../layout/AppShell";
 import { ApiFailure, api, unwrap } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { AllergyBanner } from "../safety/AllergyBanner";
 import { ENCOUNTER_CLASS, ENCOUNTER_STATUS, PAYER, SEX, formatDate, formatDateTime } from "../../lib/format";
 
 type Patient = Schemas["PatientView"];
@@ -92,6 +93,7 @@ export function PatientDetailPage() {
           </dl>
         </Card>
       )}
+      {patient && <AllergyBanner patientId={patient.id} />}
       {patient && can("patient.register", "triage.write") && <NewEncounter patientId={patient.id} onCreated={load} />}
       {patient && (
         <Card title="Riwayat Kunjungan">
