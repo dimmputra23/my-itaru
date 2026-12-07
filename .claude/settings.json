@@ -41,7 +41,7 @@
       { "matcher": "Read", "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/read-guard.js\"", "timeout": 5 } ] }
     ],
     "SessionStart": [
-      { "matcher": "compact|resume", "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/state-inject.js\"", "timeout": 5 } ] }
+      { "matcher": "startup|clear|compact|resume", "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/state-inject.js\"", "timeout": 5 } ] }
     ]
   }
 }

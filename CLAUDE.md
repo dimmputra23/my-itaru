@@ -67,3 +67,8 @@ Berlaku otomatis di SETIAP sesi baru sejak turn pertama, tanpa perlu diingatkan 
 
 ## Gotchas
 - (tambahkan koreksi 1 baris setiap ada kesalahan berulang)
+- uv memilih Python LibreOffice → `uv tool install`/`uv python` pakai `--managed-python`.
+- `scripts/q.sh npx ...` salah resolve path; web-core pakai `npm run -s typecheck` / `npm run -s test -- <file>`.
+- Fixture `test_icu.new_encounter` satu pasien per test; rawat jalan (AMB) wajib poli → pakai `EMER`/`IMP`.
+- FastAPI `Query` default lewat `Annotated[...]` (ruff B008); f-string SQL konstan beri `# noqa: S608 - konstan`.
+- Sesi Desktop tidak lewat proxy Headroom; untuk hemat via proxy jalankan CLI `headroom wrap claude`.
