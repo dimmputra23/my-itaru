@@ -10,6 +10,7 @@ from core_api.models.clinical import (
     ProcedureIcd9,
     SoapNote,
 )
+from core_api.models.crm import CrmFollowup, PatientComplaint, SatisfactionSurvey
 from core_api.models.cssd import CssdDistribution, InstrumentSet, SterilizationCycle
 from core_api.models.documents import DocumentRegistry
 from core_api.models.hr import (
@@ -54,6 +55,9 @@ from core_api.models.surgery import (
 from core_api.models.telemedicine import TelemedNote, TelemedPrescription, TelemedSession
 
 __all__ = [
+    "CrmFollowup",
+    "PatientComplaint",
+    "SatisfactionSurvey",
     "CssdDistribution",
     "InstrumentSet",
     "SterilizationCycle",

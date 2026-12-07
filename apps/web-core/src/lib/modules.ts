@@ -1,4 +1,4 @@
-import { Activity, ClipboardCheck, ClipboardList, HeartPulse, type LucideIcon, Pill, RefreshCw, Scissors, Users, Utensils, Video } from "lucide-react";
+import { Activity, ClipboardCheck, HeartHandshake, ClipboardList, HeartPulse, type LucideIcon, Pill, RefreshCw, Scissors, Users, Utensils, Video } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -91,5 +91,13 @@ export const MODULES: ModuleDef[] = [
     icon: Users,
     category: "Manajemen",
     permissions: [],
+  },
+  {
+    id: "crm",
+    label: "CRM & Keluhan",
+    path: "/crm",
+    icon: HeartHandshake,
+    category: "Manajemen",
+    permissions: ["crm.manage", "dashboard.executive.read"],
   },
 ];
