@@ -39,5 +39,8 @@ return [
         'url' => env('WA_SIDECAR_URL', ''),
         'token' => env('WA_SIDECAR_TOKEN', ''),
     ],
+    'wa_gateway' => [
+        'token' => env('WA_GATEWAY_TOKEN', ''),
+    ],
 
 ];

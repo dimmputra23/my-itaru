@@ -13,6 +13,11 @@ components:
       type: apiKey
       in: cookie
       name: myitaru_session
+    apiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: MYITARU
+      description: Scope API key berlaku hanya pada rute `/api/*`; scope ditetapkan saat key dibuat.
   schemas:
     ApiError:
       type: object

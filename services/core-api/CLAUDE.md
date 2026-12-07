@@ -1,5 +1,6 @@
 # core-api
 
+- API Management & WA (ADR-0030): izin `admin.api_keys.manage` dan `admin.wa.pair` untuk `super_admin`. API key hanya SHA-256 di DB, sekali tampil, dan wajib punya scope izin eksplisit; scope tidak boleh mengelola key/RBAC. Webhook hanya mengirim metadata non-PHI untuk event yang didukung, ditandatangani HMAC, dan dibatasi `WEBHOOK_ALLOWED_HOSTS`. URL bridge HTTPS kecuali loopback; credential webhook/bridge hanya env ref. WA Gateway wajib dikonfigurasi via `WA_GATEWAY_URL`/`WA_GATEWAY_TOKEN`; outbox worker menolak mock sukses, dan nomor/pesan/QR tidak masuk audit/log.
 - Python 3.12, FastAPI, SQLAlchemy 2, Alembic, psycopg 3. Paket di `src/core_api/`.
 - Semua env lewat `config.Settings`; kredensial kosong → `*_configured` False → endpoint integrasi balas 503, tanpa mock.
 - Model baru turunkan dari `db.Base`; migrasi `uv run alembic revision --autogenerate -m "..."`, review manual sebelum commit.

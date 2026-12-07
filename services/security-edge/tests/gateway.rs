@@ -12,6 +12,7 @@ use security_edge::crypto::hash_password;
 use security_edge::gateway::{canonical, sign};
 use security_edge::{AppState, Config, router};
 use serde_json::json;
+use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;
@@ -162,6 +163,62 @@ async fn forwards_with_signed_identity_and_strips_client_headers() {
     );
     assert_eq!(get("x-myitaru-signature"), expected);
     cleanup(&pool, id).await;
+}
+
+#[tokio::test]
+async fn api_key_forwards_only_its_scoped_permissions() {
+    let Ok(url) = std::env::var("TEST_DATABASE_URL") else {
+        return;
+    };
+    let pool = PgPool::connect(&url).await.unwrap();
+    let seen = Seen::default();
+    let core = stub_core(seen.clone()).await;
+    let app = app_with(&pool, &url, &core);
+    let (owner_id, _) = login(&app, &pool, "pendaftaran_rm").await;
+    let token = format!("myi_{}", "a".repeat(43));
+    let key_id = Uuid::new_v4();
+    let digest = Sha256::digest(token.as_bytes());
+    sqlx::query(
+        "INSERT INTO api_keys (id, name, key_prefix, key_hash, permissions, created_by) \
+         VALUES ($1, 'gateway test', $2, $3, $4, $5)",
+    )
+    .bind(key_id)
+    .bind(&token[..12])
+    .bind(&digest[..])
+    .bind(vec!["patient.register".to_owned()])
+    .bind(owner_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let req = Request::get("/api/v1/patients")
+        .header(header::AUTHORIZATION, format!("Bearer {token}"))
+        .body(Body::empty())
+        .unwrap();
+    let res = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(res.status(), StatusCode::CREATED);
+    let (_, _, headers, _) = seen.0.lock().unwrap().pop().unwrap();
+    assert_eq!(headers["x-myitaru-session"], key_id.to_string());
+    assert_eq!(headers["x-myitaru-permissions"], "patient.register");
+    assert!(headers.get(header::AUTHORIZATION).is_none());
+
+    let invalid = format!("myi_{}", "b".repeat(43));
+    let req = Request::get("/api/v1/patients")
+        .header(header::AUTHORIZATION, format!("Bearer {invalid}"))
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(
+        app.oneshot(req).await.unwrap().status(),
+        StatusCode::UNAUTHORIZED
+    );
+    assert!(seen.0.lock().unwrap().is_empty());
+
+    sqlx::query("DELETE FROM api_keys WHERE id = $1")
+        .bind(key_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    cleanup(&pool, owner_id).await;
 }
 
 #[tokio::test]

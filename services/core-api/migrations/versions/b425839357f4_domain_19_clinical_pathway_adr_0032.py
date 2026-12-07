@@ -1,7 +1,7 @@
 """domain 19 clinical pathway adr 0032
 
 Revision ID: b425839357f4
-Revises: 4a0ad58b1d39
+Revises: 1f30a2be74c9
 Create Date: 2026-12-07 13:58:59.791194
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "b425839357f4"
-down_revision: str | Sequence[str] | None = "4a0ad58b1d39"
+down_revision: str | Sequence[str] | None = "1f30a2be74c9"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
