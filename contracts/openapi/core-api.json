@@ -7134,6 +7134,343 @@
         "title": "SwapView",
         "type": "object"
       },
+      "TelemedCancel": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "TelemedCancel",
+        "type": "object"
+      },
+      "TelemedNoteCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "subjective": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subjective"
+          }
+        },
+        "title": "TelemedNoteCreate",
+        "type": "object"
+      },
+      "TelemedNoteView": {
+        "properties": {
+          "assessment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "subjective": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subjective"
+          },
+          "written_at": {
+            "format": "date-time",
+            "title": "Written At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "session_id",
+          "subjective",
+          "objective",
+          "assessment",
+          "plan",
+          "written_at",
+          "author_name"
+        ],
+        "title": "TelemedNoteView",
+        "type": "object"
+      },
+      "TelemedSessionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "chief_complaint": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chief Complaint"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "scheduled_at": {
+            "format": "date-time",
+            "title": "Scheduled At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "encounter_id",
+          "scheduled_at"
+        ],
+        "title": "TelemedSessionCreate",
+        "type": "object"
+      },
+      "TelemedSessionDetail": {
+        "properties": {
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/TelemedNoteView"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "prescriptions": {
+            "items": {
+              "$ref": "#/components/schemas/RxView"
+            },
+            "title": "Prescriptions",
+            "type": "array"
+          },
+          "session": {
+            "$ref": "#/components/schemas/TelemedSessionView"
+          }
+        },
+        "required": [
+          "session",
+          "notes",
+          "prescriptions"
+        ],
+        "title": "TelemedSessionDetail",
+        "type": "object"
+      },
+      "TelemedSessionView": {
+        "properties": {
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "chief_complaint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chief Complaint"
+          },
+          "doctor_id": {
+            "format": "uuid",
+            "title": "Doctor Id",
+            "type": "string"
+          },
+          "doctor_name": {
+            "title": "Doctor Name",
+            "type": "string"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "notes_count": {
+            "title": "Notes Count",
+            "type": "integer"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "scheduled_at": {
+            "format": "date-time",
+            "title": "Scheduled At",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "patient_id",
+          "patient_name",
+          "mrn",
+          "doctor_id",
+          "doctor_name",
+          "scheduled_at",
+          "chief_complaint",
+          "status",
+          "started_at",
+          "ended_at",
+          "cancel_reason",
+          "notes_count"
+        ],
+        "title": "TelemedSessionView",
+        "type": "object"
+      },
+      "TelemedVideoRoom": {
+        "properties": {
+          "join_url": {
+            "title": "Join Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "join_url"
+        ],
+        "title": "TelemedVideoRoom",
+        "type": "object"
+      },
       "TherapyEvaluationCreate": {
         "additionalProperties": false,
         "properties": {
@@ -15163,6 +15500,449 @@
         "summary": "Lock Soap",
         "tags": [
           "clinical-notes"
+        ]
+      }
+    },
+    "/api/v1/telemedicine/sessions": {
+      "get": {
+        "description": "Default: sesi terbuka (terjadwal/berlangsung), urut jadwal.",
+        "operationId": "list_telemed_sessions_api_v1_telemedicine_sessions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "scheduled",
+                    "in_progress",
+                    "completed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mine",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Mine",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TelemedSessionView"
+                  },
+                  "title": "Response List Telemed Sessions Api V1 Telemedicine Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Telemed Sessions",
+        "tags": [
+          "telemedicine"
+        ]
+      },
+      "post": {
+        "description": "Jadwalkan telekonsultasi dari kunjungan aktif; dokter sesi = pembuat.",
+        "operationId": "create_telemed_session_api_v1_telemedicine_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemedSessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemedSessionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Telemed Session",
+        "tags": [
+          "telemedicine"
+        ]
+      }
+    },
+    "/api/v1/telemedicine/sessions/{session_id}": {
+      "get": {
+        "operationId": "get_telemed_session_api_v1_telemedicine_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemedSessionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Telemed Session",
+        "tags": [
+          "telemedicine"
+        ]
+      }
+    },
+    "/api/v1/telemedicine/sessions/{session_id}/cancel": {
+      "post": {
+        "operationId": "cancel_telemed_session_api_v1_telemedicine_sessions__session_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemedCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemedSessionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cancel Telemed Session",
+        "tags": [
+          "telemedicine"
+        ]
+      }
+    },
+    "/api/v1/telemedicine/sessions/{session_id}/complete": {
+      "post": {
+        "operationId": "complete_telemed_session_api_v1_telemedicine_sessions__session_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemedSessionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Complete Telemed Session",
+        "tags": [
+          "telemedicine"
+        ]
+      }
+    },
+    "/api/v1/telemedicine/sessions/{session_id}/notes": {
+      "post": {
+        "operationId": "create_telemed_note_api_v1_telemedicine_sessions__session_id__notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemedNoteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemedNoteView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Telemed Note",
+        "tags": [
+          "telemedicine"
+        ]
+      }
+    },
+    "/api/v1/telemedicine/sessions/{session_id}/prescriptions": {
+      "post": {
+        "description": "E-resep farmasi pada kunjungan sesi (Clinical Safety Check tetap berlaku), lalu ditautkan.",
+        "operationId": "create_telemed_prescription_api_v1_telemedicine_sessions__session_id__prescriptions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RxCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RxView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Telemed Prescription",
+        "tags": [
+          "telemedicine"
+        ]
+      }
+    },
+    "/api/v1/telemedicine/sessions/{session_id}/start": {
+      "post": {
+        "operationId": "start_telemed_session_api_v1_telemedicine_sessions__session_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemedSessionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Start Telemed Session",
+        "tags": [
+          "telemedicine"
+        ]
+      }
+    },
+    "/api/v1/telemedicine/sessions/{session_id}/video": {
+      "post": {
+        "description": "URL ruang video sesi berlangsung; 503 bila server video belum dikonfigurasi.",
+        "operationId": "telemed_video_room_api_v1_telemedicine_sessions__session_id__video_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemedVideoRoom"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Telemed Video Room",
+        "tags": [
+          "telemedicine"
         ]
       }
     }

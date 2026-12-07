@@ -10,8 +10,9 @@
 - Token: target -90% per tugas (CLAUDE.md "Sesi & turn", docs/token-discipline.md §7); satu domain = satu sesi.
 - Toolchain: gh di "/c/Program Files/GitHub CLI"; deny rule blokir baca lockfile.
 - Fase 3a–3f (PR #18–#23, merge): ADR 0016–0021; domain 03 outbox SATUSEHAT, 04 SDM, 05 farmasi (E2E lulus), 06 ICU, 07 OK, 08 Gizi + UI masing-masing.
-- Fase 3g (PR #24, merge): ADR 0022, domain 09 CSSD (master set, siklus sterilisasi, distribusi + booking OK) + UI /cssd.
+- Fase 3g (PR #24, merge): ADR 0022, domain 09 CSSD + UI /cssd.
 - Referensi UI: docs/legacy/app-inti-map.md (app lama db-inti).
 - Dev DB: container myitaru-dev-postgres-1 (docker start), password dari env container.
-- Fase 3h (PR feat/rehab): ADR 0023, domain 10 Rehab (program, sesi, evaluasi) + UI /rehab.
-- Berikut: domain 11 Telemedicine (branch dari main).
+- Fase 3h (PR #25, merge): ADR 0023, domain 10 Rehab (program, sesi, evaluasi) + UI /rehab.
+- Fase 3i (PR feat/telemedicine): ADR 0024, domain 11 Telemedicine (sesi, SOAP, e-resep tertaut farmasi, video 503 tanpa config) + UI /telemedicine.
+- Berikut: domain 12 Patient Relations/CRM (branch dari main).
