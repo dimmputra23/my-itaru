@@ -9,6 +9,7 @@ SIMK/SIMRS polyglot (TypeScript/React, Python FastAPI, Rust Axum, Laravel WA Gat
 - Detail per paket ada di `<paket>/CLAUDE.md` + `<paket>/CODEMAP.md`.
 
 ## Token Discipline (WAJIB, target −90% per tugas; detail `docs/token-discipline.md` §7)
+Berlaku otomatis di SETIAP sesi baru sejak turn pertama, tanpa perlu diingatkan owner.
 
 ### Sesi & turn (tuas terbesar: biaya = ukuran konteks × jumlah turn)
 - Satu domain/PR = satu sesi. Setelah PR dibuka atau di-merge: perbarui `.claude/state.md`, lalu minta owner mulai sesi baru. Jangan lanjut domain berikutnya di sesi yang sama sampai auto-compact.
@@ -51,8 +52,15 @@ SIMK/SIMRS polyglot (TypeScript/React, Python FastAPI, Rust Axum, Laravel WA Gat
 - Skill hanya jika owner menyebutnya atau tugas jelas cocok. Jangan muat skill proses/meta untuk edit kecil.
 
 ### Balasan
+- Laporan/balasan ke owner WAJIB gaya caveman (skill `caveman`): jawaban dulu, kalimat pendek, tanpa filler; fakta teknis utuh.
 - Tanpa pembuka, tanpa mengulang tugas, tanpa ringkasan penutup panjang. Jangan echo kode/output yang sudah ada; rujuk path:line.
 - Tutup dengan ≤2 baris: apa yang belum diverifikasi / risiko. Kode, path, perintah, error tetap verbatim.
+
+### Alat hemat token (terpasang global)
+- RTK: hook otomatis meringkas output shell; `rtk bypass <cmd>` hanya bila output rusak.
+- Serena MCP: navigasi/edit berbasis simbol LSP; utamakan dibanding Read file utuh.
+- Ponytail: perubahan terkecil yang menyelesaikan tugas (YAGNI).
+- Headroom: sesi CLI terminal lewat `headroom wrap claude` (sesi Desktop tidak lewat proxy).
 
 ### State
 - Pertahankan `.claude/state.md` ≤2 KB: tujuan, keputusan, file disentuh, langkah berikut. Perbarui tiap subtugas selesai.
