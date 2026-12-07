@@ -1,4 +1,4 @@
-import { Activity, ClipboardCheck, HeartHandshake, ClipboardList, HeartPulse, type LucideIcon, Network, Pill, RefreshCw, Scissors, Smartphone, Users, Utensils, Video } from "lucide-react";
+import { Activity, ClipboardCheck, HeartHandshake, ClipboardList, HeartPulse, type LucideIcon, Network, Pill, RefreshCw, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -115,5 +115,13 @@ export const MODULES: ModuleDef[] = [
     icon: Network,
     category: "Manajemen",
     permissions: ["admin.branches.manage", "patient.register", "patient.read"],
+  },
+  {
+    id: "keselamatan",
+    label: "Keselamatan Pasien",
+    path: "/keselamatan",
+    icon: ShieldAlert,
+    category: "Pelayanan",
+    permissions: [],
   },
 ];

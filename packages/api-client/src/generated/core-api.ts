@@ -1751,6 +1751,26 @@ export interface paths {
         patch: operations["update_package_api_v1_ok_packages__package_id__patch"];
         trace?: never;
     };
+    "/api/v1/patient-allergies/{allergy_id}/inactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inactivate Allergy
+         * @description Nonaktifkan (salah input/tidak alergi lagi); riwayat tetap tersimpan.
+         */
+        post: operations["inactivate_allergy_api_v1_patient_allergies__allergy_id__inactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/patients": {
         parameters: {
             query?: never;
@@ -1796,6 +1816,30 @@ export interface paths {
         get: operations["get_patient_api_v1_patients__patient_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/{patient_id}/allergies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Allergies
+         * @description Alergi aktif dulu (berat → ringan), lalu terbaru.
+         */
+        get: operations["list_allergies_api_v1_patients__patient_id__allergies_get"];
+        put?: never;
+        /**
+         * Create Allergy
+         * @description Catat alergi. Alergi obat dengan item katalog: nama alergen default = nama generik item.
+         */
+        post: operations["create_allergy_api_v1_patients__patient_id__allergies_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2094,7 +2138,7 @@ export interface paths {
         put?: never;
         /**
          * Safety Check
-         * @description Clinical Safety Check sebelum resep disimpan (PRD §5). Alergi/interaksi: domain 15.
+         * @description Clinical Safety Check sebelum resep disimpan (PRD §5); alergi pasien bila kunjungan diisi.
          */
         post: operations["safety_check_api_v1_pharmacy_safety_check_post"];
         delete?: never;
@@ -2568,6 +2612,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/safety/drug-interactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Interactions */
+        get: operations["list_interactions_api_v1_safety_drug_interactions_get"];
+        put?: never;
+        /**
+         * Create Interaction
+         * @description Pasangan disimpan berurutan sehingga A–B dan B–A dianggap sama.
+         */
+        post: operations["create_interaction_api_v1_safety_drug_interactions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/drug-interactions/{interaction_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Interaction */
+        patch: operations["update_interaction_api_v1_safety_drug_interactions__interaction_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/safety/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Incidents
+         * @description Pengelola insiden melihat semua; staf lain hanya laporannya sendiri.
+         */
+        get: operations["list_incidents_api_v1_safety_incidents_get"];
+        put?: never;
+        /**
+         * Report Incident
+         * @description Semua staf boleh melapor. Sentinel otomatis grading merah; bila kunjungan diisi, pasien
+         *     diambil dari kunjungan.
+         */
+        post: operations["report_incident_api_v1_safety_incidents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/incidents/{incident_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Incident */
+        post: operations["close_incident_api_v1_safety_incidents__incident_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/incidents/{incident_id}/investigate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Investigate Incident
+         * @description Mulai investigasi dengan grading risiko; grading boleh diubah selama investigasi.
+         */
+        post: operations["investigate_incident_api_v1_safety_incidents__incident_id__investigate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/lasa-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rules */
+        get: operations["list_rules_api_v1_safety_lasa_rules_get"];
+        put?: never;
+        /**
+         * Create Rule
+         * @description Buat aturan dan tandai item katalog (`is_lasa`/`is_high_alert`) untuk verifikasi ganda.
+         */
+        post: operations["create_rule_api_v1_safety_lasa_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/lasa-rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Rule */
+        patch: operations["update_rule_api_v1_safety_lasa_rules__rule_id__patch"];
+        trace?: never;
+    };
     "/api/v1/satusehat/queue": {
         parameters: {
             query?: never;
@@ -2896,6 +3078,61 @@ export interface components {
             status: string;
             /** Ventilator Mode */
             ventilator_mode: string | null;
+        };
+        /** AllergyCreate */
+        AllergyCreate: {
+            /** Allergen */
+            allergen?: string | null;
+            /**
+             * Allergen Kind
+             * @enum {string}
+             */
+            allergen_kind: "obat" | "makanan" | "lingkungan" | "lainnya";
+            /** Item Id */
+            item_id?: string | null;
+            /** Reaction */
+            reaction?: string | null;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "ringan" | "sedang" | "berat";
+        };
+        /** AllergyView */
+        AllergyView: {
+            /** Allergen */
+            allergen: string;
+            /** Allergen Kind */
+            allergen_kind: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inactivated At */
+            inactivated_at: string | null;
+            /** Item Id */
+            item_id: string | null;
+            /** Item Name */
+            item_name: string | null;
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Reaction */
+            reaction: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Recorded By Name */
+            recorded_by_name: string;
+            /** Severity */
+            severity: string;
+            /** Status */
+            status: string;
         };
         ApiError: {
             error: {
@@ -4142,6 +4379,88 @@ export interface components {
             /** Ihs Number */
             ihs_number: string;
         };
+        /** IncidentClose */
+        IncidentClose: {
+            /** Resolution */
+            resolution: string;
+        };
+        /** IncidentCreate */
+        IncidentCreate: {
+            /** Description */
+            description: string;
+            /** Encounter Id */
+            encounter_id?: string | null;
+            /** Immediate Action */
+            immediate_action?: string | null;
+            /**
+             * Incident Type
+             * @enum {string}
+             */
+            incident_type: "ktd" | "knc" | "ktc" | "kpc" | "sentinel";
+            /** Location */
+            location: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Patient Id */
+            patient_id?: string | null;
+        };
+        /** IncidentInvestigate */
+        IncidentInvestigate: {
+            /**
+             * Grading
+             * @enum {string}
+             */
+            grading: "biru" | "hijau" | "kuning" | "merah";
+        };
+        /** IncidentView */
+        IncidentView: {
+            /** Closed At */
+            closed_at: string | null;
+            /** Description */
+            description: string;
+            /** Encounter Id */
+            encounter_id: string | null;
+            /** Grading */
+            grading: string | null;
+            /** Handled By Name */
+            handled_by_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Immediate Action */
+            immediate_action: string | null;
+            /** Incident Type */
+            incident_type: string;
+            /** Location */
+            location: string;
+            /** Mrn */
+            mrn: string | null;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Patient Id */
+            patient_id: string | null;
+            /** Patient Name */
+            patient_name: string | null;
+            /**
+             * Reported At
+             * Format: date-time
+             */
+            reported_at: string;
+            /** Reported By Name */
+            reported_by_name: string;
+            /** Resolution */
+            resolution: string | null;
+            /** Status */
+            status: string;
+        };
         /** InstrumentSetCreate */
         InstrumentSetCreate: {
             /**
@@ -4186,6 +4505,74 @@ export interface components {
             is_active: boolean;
             /** Name */
             name: string;
+        };
+        /** InteractionCreate */
+        InteractionCreate: {
+            /** Description */
+            description: string;
+            /**
+             * Item A Id
+             * Format: uuid
+             */
+            item_a_id: string;
+            /**
+             * Item B Id
+             * Format: uuid
+             */
+            item_b_id: string;
+            /** Recommendation */
+            recommendation?: string | null;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "minor" | "moderat" | "mayor" | "kontraindikasi";
+        };
+        /** InteractionUpdate */
+        InteractionUpdate: {
+            /** Description */
+            description?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Recommendation */
+            recommendation?: string | null;
+            /** Severity */
+            severity?: ("minor" | "moderat" | "mayor" | "kontraindikasi") | null;
+        };
+        /** InteractionView */
+        InteractionView: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Item A Id
+             * Format: uuid
+             */
+            item_a_id: string;
+            /** Item A Name */
+            item_a_name: string;
+            /**
+             * Item B Id
+             * Format: uuid
+             */
+            item_b_id: string;
+            /** Item B Name */
+            item_b_name: string;
+            /** Recommendation */
+            recommendation: string | null;
+            /** Severity */
+            severity: string;
         };
         /** ItemCreate */
         ItemCreate: {
@@ -5492,6 +5879,69 @@ export interface components {
             /** Volume Ml */
             volume_ml: number;
         };
+        /** RuleCreate */
+        RuleCreate: {
+            /** Instruction */
+            instruction: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Paired Item Id */
+            paired_item_id?: string | null;
+            /**
+             * Requires Double Check
+             * @default true
+             */
+            requires_double_check: boolean;
+            /**
+             * Rule Kind
+             * @enum {string}
+             */
+            rule_kind: "lasa" | "high_alert";
+        };
+        /** RuleUpdate */
+        RuleUpdate: {
+            /** Instruction */
+            instruction?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Requires Double Check */
+            requires_double_check?: boolean | null;
+        };
+        /** RuleView */
+        RuleView: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Instruction */
+            instruction: string;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Item Name */
+            item_name: string;
+            /** Paired Item Id */
+            paired_item_id: string | null;
+            /** Paired Item Name */
+            paired_item_name: string | null;
+            /** Requires Double Check */
+            requires_double_check: boolean;
+            /** Rule Kind */
+            rule_kind: string;
+        };
         /** RxCreate */
         RxCreate: {
             /** Items */
@@ -5605,6 +6055,8 @@ export interface components {
         };
         /** SafetyCheck */
         SafetyCheck: {
+            /** Encounter Id */
+            encounter_id?: string | null;
             /** Item Ids */
             item_ids: string[];
         };
@@ -5612,6 +6064,8 @@ export interface components {
         SafetyWarning: {
             /** Code */
             code: string;
+            /** Detail */
+            detail?: string | null;
             /**
              * Item Id
              * Format: uuid
@@ -5621,7 +6075,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "inactive" | "narkotika" | "psikotropika" | "lasa" | "high_alert";
+            kind: "inactive" | "narkotika" | "psikotropika" | "lasa" | "high_alert" | "allergy" | "interaction";
             /** Name */
             name: string;
         };
@@ -10513,6 +10967,37 @@ export interface operations {
             };
         };
     };
+    inactivate_allergy_api_v1_patient_allergies__allergy_id__inactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                allergy_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllergyView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     create_patient_api_v1_patients_post: {
         parameters: {
             query?: never;
@@ -10599,6 +11084,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PatientView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_allergies_api_v1_patients__patient_id__allergies_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllergyView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_allergy_api_v1_patients__patient_id__allergies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllergyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllergyView"];
                 };
             };
             /** @description Error */
@@ -12095,6 +12648,338 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RehabSessionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_interactions_api_v1_safety_drug_interactions_get: {
+        parameters: {
+            query?: {
+                item_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InteractionView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_interaction_api_v1_safety_drug_interactions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InteractionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InteractionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    update_interaction_api_v1_safety_drug_interactions__interaction_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                interaction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InteractionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InteractionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_incidents_api_v1_safety_incidents_get: {
+        parameters: {
+            query?: {
+                status?: ("reported" | "investigating" | "closed") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    report_incident_api_v1_safety_incidents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    close_incident_api_v1_safety_incidents__incident_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentClose"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    investigate_incident_api_v1_safety_incidents__incident_id__investigate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentInvestigate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_rules_api_v1_safety_lasa_rules_get: {
+        parameters: {
+            query?: {
+                rule_kind?: ("lasa" | "high_alert") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_rule_api_v1_safety_lasa_rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    update_rule_api_v1_safety_lasa_rules__rule_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleView"];
                 };
             };
             /** @description Error */
