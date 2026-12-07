@@ -35,7 +35,7 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 
 | Status | ID | Tugas | Tabel / cakupan | Tergantung | ADR | Pemegang | PR |
 |---|---|---|---|---|---|---|---|
-| `[ ]` | A1 | Domain 16 System Monitoring | `service_health_metrics`, `hardware_bridge_status`, `error_rate_logs` (izin `command_center.read`) | – | 0029 | | |
+| `[~]` | A1 | Domain 16 System Monitoring | `service_health_metrics`, `hardware_bridge_status`, `error_rate_logs` (izin `command_center.read`) | – | 0029 | claude · feat/system-monitoring · 2026-12-07 | |
 | `[ ]` | A2 | Domain 17 API Management & WA Gateway (core-api + Laravel WA Gateway) | `api_keys`, `external_bridge_configs`, `webhook_subscriptions`, `wa_device_sessions`, `wa_message_outbox` (secret hanya hash/env; izin `admin.api_keys.manage`, `admin.wa.pair`) | – | 0030 | | |
 | `[ ]` | A3 | Domain 18 Disaster Recovery | `backup_schedules`, `backup_archives`, `restore_verification_logs` (izin `admin.backup.manage`) | – | 0031 | | |
 | `[ ]` | A4 | Domain 19 Clinical Pathway (tertaut kunjungan/RME) | `pathway_templates`, `pathway_steps`, `pathway_variances` | – | 0032 | | |
@@ -44,8 +44,8 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 
 | Status | ID | Tugas | File utama | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|---|
-| `[ ]` | B1 | Patient Safety: cek alergi & interaksi di resep telemedicine | `telemedicine.py` (pakai `pharmacy_rx.safety_warnings`) | PR #31 merge | | |
-| `[ ]` | B2 | Patient Safety: alergi tampil di Patient 360 / RME | `apps/web-core/src/modules/rme/` | PR #31 merge | | |
+| `[ ]` | B1 | Patient Safety: cek alergi & interaksi di resep telemedicine | `telemedicine.py` (pakai `pharmacy_rx.safety_warnings`) | – | | |
+| `[ ]` | B2 | Patient Safety: alergi tampil di Patient 360 / RME | `apps/web-core/src/modules/rme/` | – | | |
 | `[ ]` | B3 | Patient Safety: penanda batas lapor insiden 2×24 jam + formulir RCA grading merah | `safety.py`, `models/safety.py` | B1 | | |
 | `[ ]` | B4 | Patient Safety: interaksi per zat aktif/KFA + cek dosis maksimum | `safety.py`, `pharmacy_rx.py` | B3 | | |
 | `[ ]` | B5 | Multi-Branch: kolom `branch_id` di kunjungan/stok/staf/poli + pelingkupan akses per cabang | `encounters.py`, `pharmacy.py`, `hr.py`, `masterdata*.py` | – | | |
@@ -82,4 +82,4 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 | ID | Tugas | PR |
 |---|---|---|
 | D01–D14 | Fase 0–3l (keamanan, pasien/RME, SATUSEHAT, SDM, farmasi, ICU, OK, gizi, CSSD, rehab, telemedicine, CRM, portal staf, multi-cabang) | #1–#30 |
-| D15 | Patient Safety (ADR-0028) | #31 (menunggu merge) |
+| D15 | Patient Safety (ADR-0028) | #31 |
