@@ -45,6 +45,12 @@ from core_api.models.pharmacy import (
     PrescriptionItem,
     StockCard,
 )
+from core_api.models.portal import (
+    OnlineAppointment,
+    PatientAccount,
+    PrevisitIntake,
+    RecoveryCheckin,
+)
 from core_api.models.rehab import RehabProgram, RehabSession, TherapyEvaluation
 from core_api.models.surgery import (
     SurgeryBooking,
@@ -55,6 +61,10 @@ from core_api.models.surgery import (
 from core_api.models.telemedicine import TelemedNote, TelemedPrescription, TelemedSession
 
 __all__ = [
+    "OnlineAppointment",
+    "PatientAccount",
+    "PrevisitIntake",
+    "RecoveryCheckin",
     "CrmFollowup",
     "PatientComplaint",
     "SatisfactionSurvey",

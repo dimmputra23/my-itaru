@@ -1,4 +1,4 @@
-import { Activity, ClipboardCheck, HeartHandshake, ClipboardList, HeartPulse, type LucideIcon, Pill, RefreshCw, Scissors, Users, Utensils, Video } from "lucide-react";
+import { Activity, ClipboardCheck, HeartHandshake, ClipboardList, HeartPulse, type LucideIcon, Pill, RefreshCw, Scissors, Smartphone, Users, Utensils, Video } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -35,6 +35,14 @@ export const MODULES: ModuleDef[] = [
     icon: Video,
     category: "Pelayanan",
     permissions: ["rme.soap.write"],
+  },
+  {
+    id: "portal",
+    label: "Portal Pasien",
+    path: "/portal",
+    icon: Smartphone,
+    category: "Pelayanan",
+    permissions: ["patient.register", "queue.poli.manage", "patient.read", "triage.write", "nursing.care.write", "crm.manage"],
   },
   {
     id: "farmasi",
