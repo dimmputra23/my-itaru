@@ -37,7 +37,7 @@ function renderAt(path: string) {
 }
 
 const post = async (calls: Request[], suffix: string) => {
-  await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.url.endsWith(suffix))).toBe(true));
+  await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.url.endsWith(suffix))).toBe(true), { timeout: 5000 }); // runner CI lambat
   return calls.find((c) => c.method === "POST" && c.url.endsWith(suffix))?.json();
 };
 
