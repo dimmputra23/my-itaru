@@ -6,6 +6,8 @@ import { HrModule } from "./modules/hr/HrModule";
 import { CssdModule } from "./modules/cssd/CssdModule";
 import { CSSD_PERMISSIONS } from "./modules/cssd/shared";
 import { GiziModule } from "./modules/gizi/GiziModule";
+import { RehabModule } from "./modules/rehab/RehabModule";
+import { REHAB_PERMISSIONS } from "./modules/rehab/shared";
 import { GIZI_PERMISSIONS } from "./modules/gizi/shared";
 import { IcuModule } from "./modules/icu/IcuModule";
 import { OkModule } from "./modules/ok/OkModule";
@@ -52,6 +54,7 @@ export function AppRoutes() {
       <Route path="/sdm" element={<RequireAuth><HrModule /></RequireAuth>} />
       <Route path="/ok" element={<RequireAuth permissions={[...OK_PERMISSIONS, "patient.read"]}><OkModule /></RequireAuth>} />
       <Route path="/gizi" element={<RequireAuth permissions={GIZI_PERMISSIONS}><GiziModule /></RequireAuth>} />
+      <Route path="/rehab" element={<RequireAuth permissions={REHAB_PERMISSIONS}><RehabModule /></RequireAuth>} />
       <Route path="/cssd" element={<RequireAuth permissions={CSSD_PERMISSIONS}><CssdModule /></RequireAuth>} />
       <Route path="/icu" element={<RequireAuth permissions={ICU_PERMISSIONS}><IcuModule /></RequireAuth>} />
       <Route path="/farmasi" element={<RequireAuth permissions={PHARMACY_PERMISSIONS}><PharmacyModule /></RequireAuth>} />

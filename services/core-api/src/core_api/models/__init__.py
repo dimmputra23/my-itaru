@@ -44,6 +44,7 @@ from core_api.models.pharmacy import (
     PrescriptionItem,
     StockCard,
 )
+from core_api.models.rehab import RehabProgram, RehabSession, TherapyEvaluation
 from core_api.models.surgery import (
     SurgeryBooking,
     SurgeryConsumable,
@@ -58,6 +59,9 @@ __all__ = [
     "DietOrder",
     "MealDistribution",
     "NutritionAssessment",
+    "RehabProgram",
+    "RehabSession",
+    "TherapyEvaluation",
     "SurgeryBooking",
     "SurgeryConsumable",
     "SurgeryPackage",

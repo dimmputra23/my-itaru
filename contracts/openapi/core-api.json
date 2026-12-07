@@ -5299,6 +5299,424 @@
         "title": "Receive",
         "type": "object"
       },
+      "RehabProgramClose": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "outcome": {
+            "enum": [
+              "completed",
+              "stopped"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "RehabProgramClose",
+        "type": "object"
+      },
+      "RehabProgramCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "goals": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Goals",
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "planned_sessions": {
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Planned Sessions",
+            "type": "integer"
+          },
+          "sessions_per_week": {
+            "maximum": 14.0,
+            "minimum": 1.0,
+            "title": "Sessions Per Week",
+            "type": "integer"
+          },
+          "therapy_type": {
+            "enum": [
+              "fisioterapi",
+              "terapi_okupasi",
+              "terapi_wicara"
+            ],
+            "title": "Therapy Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "encounter_id",
+          "therapy_type",
+          "goals",
+          "planned_sessions",
+          "sessions_per_week"
+        ],
+        "title": "RehabProgramCreate",
+        "type": "object"
+      },
+      "RehabProgramDetail": {
+        "properties": {
+          "evaluations": {
+            "items": {
+              "$ref": "#/components/schemas/TherapyEvaluationView"
+            },
+            "title": "Evaluations",
+            "type": "array"
+          },
+          "program": {
+            "$ref": "#/components/schemas/RehabProgramView"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/RehabSessionView"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "program",
+          "sessions",
+          "evaluations"
+        ],
+        "title": "RehabProgramDetail",
+        "type": "object"
+      },
+      "RehabProgramView": {
+        "properties": {
+          "close_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Note"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "goals": {
+            "title": "Goals",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          },
+          "ordered_by_name": {
+            "title": "Ordered By Name",
+            "type": "string"
+          },
+          "patient_id": {
+            "format": "uuid",
+            "title": "Patient Id",
+            "type": "string"
+          },
+          "patient_name": {
+            "title": "Patient Name",
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "planned_sessions": {
+            "title": "Planned Sessions",
+            "type": "integer"
+          },
+          "sessions_attended": {
+            "title": "Sessions Attended",
+            "type": "integer"
+          },
+          "sessions_missed": {
+            "title": "Sessions Missed",
+            "type": "integer"
+          },
+          "sessions_per_week": {
+            "title": "Sessions Per Week",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "therapy_type": {
+            "title": "Therapy Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_id",
+          "patient_id",
+          "patient_name",
+          "mrn",
+          "therapy_type",
+          "goals",
+          "plan",
+          "planned_sessions",
+          "sessions_per_week",
+          "sessions_attended",
+          "sessions_missed",
+          "status",
+          "started_at",
+          "ordered_by_name",
+          "closed_at",
+          "close_note"
+        ],
+        "title": "RehabProgramView",
+        "type": "object"
+      },
+      "RehabSessionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "attended": {
+            "title": "Attended",
+            "type": "boolean"
+          },
+          "duration_min": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Min"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "interventions": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interventions"
+          },
+          "missed_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sakit",
+                  "pemeriksaan",
+                  "menolak",
+                  "tidak_datang",
+                  "lainnya"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missed Reason"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "performed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed At"
+          }
+        },
+        "required": [
+          "encounter_id",
+          "attended"
+        ],
+        "title": "RehabSessionCreate",
+        "type": "object"
+      },
+      "RehabSessionView": {
+        "properties": {
+          "attended": {
+            "title": "Attended",
+            "type": "boolean"
+          },
+          "duration_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Min"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "interventions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interventions"
+          },
+          "missed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missed Reason"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "performed_at": {
+            "format": "date-time",
+            "title": "Performed At",
+            "type": "string"
+          },
+          "program_id": {
+            "format": "uuid",
+            "title": "Program Id",
+            "type": "string"
+          },
+          "session_no": {
+            "title": "Session No",
+            "type": "integer"
+          },
+          "therapist_name": {
+            "title": "Therapist Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "program_id",
+          "encounter_id",
+          "session_no",
+          "attended",
+          "missed_reason",
+          "duration_min",
+          "interventions",
+          "notes",
+          "performed_at",
+          "therapist_name"
+        ],
+        "title": "RehabSessionView",
+        "type": "object"
+      },
       "ReportCreate": {
         "additionalProperties": false,
         "properties": {
@@ -6714,6 +7132,163 @@
           "created_at"
         ],
         "title": "SwapView",
+        "type": "object"
+      },
+      "TherapyEvaluationCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "evaluated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluated At"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "pain_nrs": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Nrs"
+          },
+          "progress": {
+            "enum": [
+              "membaik",
+              "tetap",
+              "memburuk"
+            ],
+            "title": "Progress",
+            "type": "string"
+          },
+          "recommendation": {
+            "enum": [
+              "lanjut",
+              "ubah_program",
+              "selesai",
+              "rujuk"
+            ],
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "required": [
+          "progress",
+          "recommendation"
+        ],
+        "title": "TherapyEvaluationCreate",
+        "type": "object"
+      },
+      "TherapyEvaluationView": {
+        "properties": {
+          "evaluated_at": {
+            "format": "date-time",
+            "title": "Evaluated At",
+            "type": "string"
+          },
+          "evaluated_by_name": {
+            "title": "Evaluated By Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "pain_nrs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Nrs"
+          },
+          "program_id": {
+            "format": "uuid",
+            "title": "Program Id",
+            "type": "string"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "string"
+          },
+          "recommendation": {
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "required": [
+          "id",
+          "program_id",
+          "session_id",
+          "pain_nrs",
+          "progress",
+          "recommendation",
+          "notes",
+          "evaluated_at",
+          "evaluated_by_name"
+        ],
+        "title": "TherapyEvaluationView",
         "type": "object"
       },
       "Transfer": {
@@ -9029,6 +9604,54 @@
         "summary": "Add Procedure",
         "tags": [
           "procedures"
+        ]
+      }
+    },
+    "/api/v1/encounters/{encounter_id}/rehab": {
+      "get": {
+        "description": "Semua program rehabilitasi pasien dari kunjungan ini (aktif dulu, lalu terbaru).",
+        "operationId": "encounter_rehab_api_v1_encounters__encounter_id__rehab_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RehabProgramView"
+                  },
+                  "title": "Response Encounter Rehab Api V1 Encounters  Encounter Id  Rehab Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Encounter Rehab",
+        "tags": [
+          "rehab"
         ]
       }
     },
@@ -13930,6 +14553,338 @@
         "summary": "Remove Procedure",
         "tags": [
           "procedures"
+        ]
+      }
+    },
+    "/api/v1/rehab/programs": {
+      "get": {
+        "description": "Daftar kerja program rehabilitasi per status (default aktif), terbaru dulu.",
+        "operationId": "list_rehab_programs_api_v1_rehab_programs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "enum": [
+                "active",
+                "completed",
+                "stopped"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "therapy_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "fisioterapi",
+                    "terapi_okupasi",
+                    "terapi_wicara"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Therapy Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RehabProgramView"
+                  },
+                  "title": "Response List Rehab Programs Api V1 Rehab Programs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Rehab Programs",
+        "tags": [
+          "rehab"
+        ]
+      },
+      "post": {
+        "description": "Program rehabilitasi dari kunjungan aktif; satu program aktif per pasien per jenis.",
+        "operationId": "create_rehab_program_api_v1_rehab_programs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RehabProgramCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehabProgramView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Rehab Program",
+        "tags": [
+          "rehab"
+        ]
+      }
+    },
+    "/api/v1/rehab/programs/{program_id}": {
+      "get": {
+        "description": "Program beserta seluruh sesi (urut nomor) dan evaluasi (terbaru dulu).",
+        "operationId": "get_rehab_program_api_v1_rehab_programs__program_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "program_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Program Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehabProgramDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Rehab Program",
+        "tags": [
+          "rehab"
+        ]
+      }
+    },
+    "/api/v1/rehab/programs/{program_id}/close": {
+      "post": {
+        "description": "Tutup program: `completed` (target tercapai) atau `stopped` (wajib alasan).",
+        "operationId": "close_rehab_program_api_v1_rehab_programs__program_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "program_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Program Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RehabProgramClose"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehabProgramView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Close Rehab Program",
+        "tags": [
+          "rehab"
+        ]
+      }
+    },
+    "/api/v1/rehab/programs/{program_id}/evaluations": {
+      "post": {
+        "description": "Evaluasi kemajuan terapi; bila terkait sesi, sesi harus hadir & milik program ini.",
+        "operationId": "create_therapy_evaluation_api_v1_rehab_programs__program_id__evaluations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "program_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Program Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TherapyEvaluationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TherapyEvaluationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Therapy Evaluation",
+        "tags": [
+          "rehab"
+        ]
+      }
+    },
+    "/api/v1/rehab/programs/{program_id}/sessions": {
+      "post": {
+        "description": "Catat sesi terapi; nomor urut dihitung server. Sesi hadir dibatasi target program.",
+        "operationId": "create_rehab_session_api_v1_rehab_programs__program_id__sessions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "program_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Program Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RehabSessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehabSessionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Rehab Session",
+        "tags": [
+          "rehab"
         ]
       }
     },
