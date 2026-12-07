@@ -10,11 +10,8 @@
 - Token: target -90% per tugas (CLAUDE.md "Sesi & turn", docs/token-discipline.md §7); satu domain = satu sesi.
 - Toolchain: gh di "/c/Program Files/GitHub CLI"; deny rule blokir baca lockfile.
 - Fase 3a–3f (PR #18–#23, merge): ADR 0016–0021; domain 03 outbox SATUSEHAT, 04 SDM, 05 farmasi (E2E lulus), 06 ICU, 07 OK, 08 Gizi + UI masing-masing.
-- Fase 3g (PR #24, merge): ADR 0022, domain 09 CSSD + UI /cssd.
+- Fase 3g–3k (PR #24–#29, merge): ADR 0022–0026 domain 09 CSSD, 10 Rehab, 11 Telemedicine, 12 CRM, 13 Portal sisi staf (OTP pasien menyusul di security-edge).
 - Referensi UI: docs/legacy/app-inti-map.md (app lama db-inti).
 - Dev DB: container myitaru-dev-postgres-1 (docker start), password dari env container.
-- Fase 3h (PR #25, merge): ADR 0023, domain 10 Rehab + UI /rehab.
-- Fase 3i (PR #26, merge): ADR 0024, domain 11 Telemedicine (sesi, SOAP, e-resep tertaut farmasi, video 503 tanpa config) + UI /telemedicine.
-- Fase 3j (PR #28, merge): ADR 0025, domain 12 CRM (keluhan, tindak lanjut, survei+NPS, izin crm.manage) + UI /crm.
-- Fase 3k (PR domain 13, branch feat/patient-portal): ADR 0026 Portal sisi staf + UI /portal; menyusul OTP pasien (security-edge).
-- Berikut: domain 14 (branch dari main setelah merge).
+- Fase 3l (PR domain 14, feat/multi-branch): ADR 0027 Multi-Branch (cabang, konfigurasi non-rahasia, transfer antar cabang) + UI /cabang; branch_id di tabel lain menyusul.
+- Berikut: domain 15 Patient Safety (PRD §7: drug_interactions, patient_allergies, safety_incidents, lasa_high_alert_rules), branch feat/patient-safety dari main.
