@@ -7,10 +7,11 @@
 - Cek: `uv run pytest -q --tb=short -x`, `uv run ruff check --output-format concise .`, `uv run ruff format --check .`.
 - Jalankan lewat `core-api` (access log mati). Bila memanggil uvicorn langsung wajib `--no-access-log`: query string bisa memuat istilah diagnosis.
 - Gotcha: `opentelemetry-api<1.46` di-constraint (fastapi 0.165 tidak kompatibel dengan 1.46).
-- Test constraint DB butuh `TEST_DATABASE_URL` (Postgres yang sudah `alembic upgrade head`); tanpa itu di-skip. CI menjalankannya.
+- Test constraint DB butuh `TEST_DATABASE_URL` (Postgres yang sudah `alembic upgrade head`); tanpa itu di-skip. Tes grant audit juga butuh `CREATEROLE`. CI menjalankannya.
 - Master data (ADR-0010-c): ICD/wilayah/poli tidak di-commit. Isi lewat `python -m core_api.masterdata import ...`; jangan tambah CSV data ke repo atau seed poli bawaan.
 - PHI (ADR-0012): NIK hanya lewat `core_api.phi.NikCipher`; simpan `nik_ciphertext` + `nik_blind_index`, cari via blind index. NIK, nama, No. RM, diagnosis tidak boleh di log/exception/audit details.
 - Endpoint ber-auth pakai dependency `Staff` (ADR-0013) dan `staff.require_any(...)`; tulis `audit.record` di transaksi yang sama. Error lewat `ApiError`; jangan pakai `HTTPException(detail=...)` berisi input.
+- Role audit produksi disiapkan DBA setelah migrasi dengan `infra/postgres/audit-role.sql`; runtime hanya `SELECT`/`INSERT` pada `audit_events` dan `USAGE` sequence. Jangan jalankan sebagai kredensial runtime.
 - Catatan klinis (ADR-0014): SOAP terkunci dan CPPT tidak bisa diubah/dihapus (trigger DB); koreksi lewat addendum. Jangan tulis migrasi/endpoint yang mengubah baris terkunci. Isi catatan dan kode diagnosis tidak masuk audit details.
 - Dossier (ADR-0015): form baru/ubah = edit `dossier_forms.py` + naikkan `version` + test; jangan terima skor dari klien. Isi form dan skor tidak masuk audit details.
 - SATUSEHAT (ADR-0016): jangan simpan payload FHIR/isi respons upstream; antrean hanya referensi, payload dibangun saat kirim. Uji upstream lewat `httpx.MockTransport`, bukan mock sukses di kode produksi.

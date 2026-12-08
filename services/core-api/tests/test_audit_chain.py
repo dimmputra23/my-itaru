@@ -68,6 +68,40 @@ def test_mutation_is_blocked(conn: Connection, sql: str) -> None:
     sp.rollback()
 
 
+def test_audit_writer_role_can_only_insert_and_select(conn: Connection) -> None:
+    conn.execute(text("CREATE ROLE myitaru_audit_writer_test NOLOGIN"))
+    conn.execute(text("GRANT USAGE ON SCHEMA public TO myitaru_audit_writer_test"))
+    conn.execute(text("GRANT SELECT, INSERT ON audit_events TO myitaru_audit_writer_test"))
+    conn.execute(text("GRANT USAGE ON SEQUENCE audit_events_id_seq TO myitaru_audit_writer_test"))
+    for sql in (
+        "GRANT EXECUTE ON FUNCTION audit_event_hash(bytea, audit_events) "
+        "TO myitaru_audit_writer_test",
+        "GRANT EXECUTE ON FUNCTION audit_events_chain() TO myitaru_audit_writer_test",
+        "GRANT EXECUTE ON FUNCTION audit_events_block() TO myitaru_audit_writer_test",
+    ):
+        conn.execute(text(sql))
+    conn.execute(text("GRANT myitaru_audit_writer_test TO CURRENT_USER"))
+    conn.execute(text("SET LOCAL ROLE myitaru_audit_writer_test"))
+
+    event_id = _insert(conn)
+    assert (
+        conn.execute(
+            text("SELECT id FROM audit_events WHERE id = :id"), {"id": event_id}
+        ).scalar_one()
+        == event_id
+    )
+
+    for sql, params in (
+        ("UPDATE audit_events SET outcome = 'error' WHERE id = :id", {"id": event_id}),
+        ("DELETE FROM audit_events WHERE id = :id", {"id": event_id}),
+        ("TRUNCATE audit_events", {}),
+    ):
+        sp = conn.begin_nested()
+        with pytest.raises(DBAPIError):
+            conn.execute(text(sql), params)
+        sp.rollback()
+
+
 def test_verifier_detects_tampering_even_by_table_owner(conn: Connection) -> None:
     first = _insert(conn)
     _insert(conn)

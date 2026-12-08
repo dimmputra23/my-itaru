@@ -1,9 +1,8 @@
 # State (maks 2 KB, perbarui tiap subtugas selesai)
 
-- Tujuan: MYITARU PRD v4.1.0 (§5 RBAC, §7 19 domain); satu domain/PR per sesi. Kredensial kosong → 503; zero-PHI audit/log.
-- Riwayat: PR #1–#36 merged (A1–A4). B2 alergi RME PR #37 (branch feat/rme-allergy-banner, UI saja).
-- Alembic: rantai ...→4a0ad58b1d39 (D18)→1f30a2be74c9 (D17 A2)→b425839357f4 (D19 A4). Satu head.
-- Owner-only: Cloudflare Tunnel staging, rotasi Fonnte/Xendit/aksita. Utang: SQLx `query!`, izin DB audit, retensi audit.
-- Dev DB: container myitaru-dev-postgres-1. Toolchain: gh di "/c/Program Files/GitHub CLI". Ref UI: docs/legacy/app-inti-map.md.
-- Tugas aktif: B9 pengingat obat WA; klaim commit `6d68482` di main; branch `dimmputra23-feat/wa-medication-reminders`. ADR-0033: reminder satu kali dari staf, consent eksplisit, pesan generik via outbox; PRD tidak ada di checkout.
-- PR B9: #41. Validasi: Ruff, format, OpenAPI, API-client typecheck/lint lulus; pytest 2 passed/9 skipped (`TEST_DATABASE_URL` kosong). Status backlog tetap `[~]` sampai merge.
+- Tujuan: MYITARU PRD v4.1.0; zero-PHI audit/log.
+- Riwayat: PR #1–#39 merged; A1–A4, B2, C2 selesai. B1, B5, C1 dipegang sesi lain.
+- Alembic: ...→4a0ad58b1d39 (D18)→1f30a2be74c9 (D17 A2)→b425839357f4 (D19); satu head.
+- Owner-only: Cloudflare Tunnel staging, rotasi Fonnte/Xendit/aksita. C2: audit owner/writer NOLOGIN; runtime SELECT/INSERT + sequence USAGE; provisioning `infra/postgres/audit-role.sql`.
+- B9: klaim `6d68482` di main; branch `dimmputra23-feat/wa-medication-reminders`; PR #41 open. ADR-0033: pengingat WA satu kali dari staf, persetujuan eksplisit, pesan generik; PRD tidak ada di checkout.
+- Validasi B9: Ruff, format, OpenAPI, API-client typecheck/lint lulus; pytest 2 passed/9 skipped (`TEST_DATABASE_URL` kosong). Backlog B9 tetap `[~]` sampai merge.
