@@ -5,4 +5,4 @@
 - Alembic: rantai ...→4a0ad58b1d39 (D18)→1f30a2be74c9 (D17 A2)→b425839357f4 (D19 A4)→7c1e5b9d2a40 (B5)→e3c7a9b1d204 (C3 ADR-0034). Satu head. Ubah skema yang dipakai security-edge → `cargo sqlx prepare`.
 - Owner-only: Cloudflare Tunnel staging, rotasi Fonnte/Xendit/aksita. Owner: putuskan `AUDIT_RETENTION_DAYS` (ADR-0034) + jadwal job.
 - Dev DB: container myitaru-dev-postgres-1. Toolchain: gh di "/c/Program Files/GitHub CLI". Ref UI: docs/legacy/app-inti-map.md.
-- Berikut: sesi baru dari main: B6 (timezone cabang + kunjungan otomatis saat transfer completed) / B7 (OTP portal, Rust) . C3 (ADR-0034 segel+arsip+pangkas audit, `core_api.audit_retention`) PR terbuka. Dev DB lokal drift (webhook_deliveries hilang) — test pakai DB segar. Ubah kontrak → `pnpm run generate` di packages/api-client.
+- Berikut: sesi baru dari main: B6 (timezone cabang + kunjungan otomatis saat transfer completed) / B7 (OTP portal, Rust) . C3 (ADR-0034 segel+arsip+pangkas audit, `core_api.audit_retention`) PR #44. Dev DB lokal drift (webhook_deliveries hilang) — test pakai DB segar. Ubah kontrak → `pnpm run generate` di packages/api-client.
