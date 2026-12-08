@@ -5,9 +5,11 @@ izin pusat melihat semua cabang. Baris ber-`branch_id` NULL berlaku untuk semua 
 """
 
 import uuid
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import Connection, text
 
+from core_api.config import Settings
 from core_api.edge_auth import StaffContext
 from core_api.errors import ApiError
 
@@ -22,6 +24,26 @@ def staff_branch(conn: Connection, staff: StaffContext) -> uuid.UUID | None:
         text("SELECT branch_id FROM employees WHERE staff_user_id = :u AND is_active"),
         {"u": staff.user_id},
     ).scalar_one_or_none()
+
+
+def zone(conn: Connection, settings: Settings, branch_id: uuid.UUID | None) -> ZoneInfo:
+    """Zona cabang (`branch_configs.timezone`, ADR-0034); tanpa konfigurasi: FACILITY_TIMEZONE."""
+    name = None
+    if branch_id is not None:
+        name = conn.execute(
+            text("SELECT value FROM branch_configs WHERE branch_id = :b AND key = 'timezone'"),
+            {"b": branch_id},
+        ).scalar_one_or_none()
+    return ZoneInfo(name or settings.facility_timezone)
+
+
+def staff_zone(conn: Connection, staff: StaffContext, settings: Settings) -> ZoneInfo:
+    """Zona cabang tempat pegawai bertugas (`employees.branch_id`), juga untuk staf pusat."""
+    branch = conn.execute(
+        text("SELECT branch_id FROM employees WHERE staff_user_id = :u AND is_active"),
+        {"u": staff.user_id},
+    ).scalar_one_or_none()
+    return zone(conn, settings, branch)
 
 
 def clause(column: str) -> str:

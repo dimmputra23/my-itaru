@@ -20,7 +20,7 @@ from core_api.config import Settings, get_settings
 from core_api.edge_auth import Staff, StaffContext
 from core_api.encounters import EncounterCreate, create_encounter
 from core_api.errors import ApiError
-from core_api.hr import facility_today
+from core_api.hr import staff_today
 from core_api.patients import READ, REGISTER, Conn
 
 QUEUE = "queue.poli.manage"
@@ -288,7 +288,7 @@ def create_appointment(
         body.doctor_schedule_id,
         body.appointment_date,
         body.patient_id,
-        facility_today(settings),
+        staff_today(conn, staff, settings),
     )
     appointment_id = conn.execute(
         text(
@@ -324,7 +324,7 @@ def list_appointments(
     """Antrean booking per tanggal, urut jam praktik lalu nomor antrean."""
     staff.require_any(*BOOK_READ)
     clauses = ["b.appointment_date = :on"]
-    params: dict[str, object] = {"on": on or facility_today(settings)}
+    params: dict[str, object] = {"on": on or staff_today(conn, staff, settings)}
     if clinic_id:
         clauses.append("s.clinic_id = :c")
         params["c"] = clinic_id
@@ -359,7 +359,7 @@ def reschedule_appointment(
         body.doctor_schedule_id,
         body.appointment_date,
         current.patient_id,  # type: ignore[attr-defined]
-        facility_today(settings),
+        staff_today(conn, staff, settings),
         exclude=appointment_id,
     )
     conn.execute(
@@ -413,7 +413,7 @@ def no_show_appointment(
     current = _lock_appointment(conn, appointment_id)
     if current.status != "booked":  # type: ignore[attr-defined]
         raise _invalid_status()
-    if current.appointment_date > facility_today(settings):  # type: ignore[attr-defined]
+    if current.appointment_date > staff_today(conn, staff, settings):  # type: ignore[attr-defined]
         raise ApiError(422, "PORTAL_NOT_YET_DUE", "Booking belum jatuh tempo.")
     conn.execute(
         text(
@@ -473,7 +473,7 @@ def _check_in(
 def check_in_appointment(
     appointment_id: uuid.UUID, staff: Staff, conn: Conn, settings: SettingsDep
 ) -> PortalAppointmentView:
-    return _check_in(conn, staff, appointment_id, facility_today(settings))
+    return _check_in(conn, staff, appointment_id, staff_today(conn, staff, settings))
 
 
 @router.post("/api/v1/portal/check-in")
@@ -482,7 +482,7 @@ def check_in_by_card(
 ) -> PortalAppointmentView:
     """Pindai QR kartu di loket/kiosk: tepat satu booking `booked` hari ini."""
     staff.require_any(REGISTER)
-    today = facility_today(settings)
+    today = staff_today(conn, staff, settings)
     patient_id = conn.execute(
         text("SELECT patient_id FROM patient_accounts WHERE card_token = :t AND status = 'active'"),
         {"t": body.card_token},

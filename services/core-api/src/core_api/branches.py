@@ -2,6 +2,7 @@
 
 Kelola cabang/konfigurasi = `admin.branches.manage`. Transfer tulis = `patient.register`;
 baca juga `patient.read`. Audit hanya id; alasan transfer dan catatan keputusan tidak diaudit.
+Transfer `completed` membuat kunjungan di cabang tujuan dalam transaksi yang sama (ADR-0034).
 """
 
 import uuid
@@ -14,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
-from core_api import audit
+from core_api import audit, branch_scope
 from core_api.edge_auth import Staff
 from core_api.errors import ApiError
 from core_api.patients import Conn
@@ -246,6 +247,7 @@ class TransferView(BaseModel):
     decided_at: datetime | None
     decision_note: str | None
     completed_at: datetime | None
+    destination_encounter_id: uuid.UUID | None
 
 
 class TransferCreate(_BranchIn):
@@ -264,7 +266,8 @@ _T_SELECT = (
     "SELECT t.id, t.patient_id, pt.full_name AS patient_name, pt.mrn, t.encounter_id, "
     "t.from_branch_id, fb.name AS from_branch_name, t.to_branch_id, tb.name AS to_branch_name, "
     "t.reason, t.status, r.full_name AS requested_by_name, t.requested_at, "
-    "d.full_name AS decided_by_name, t.decided_at, t.decision_note, t.completed_at "
+    "d.full_name AS decided_by_name, t.decided_at, t.decision_note, t.completed_at, "
+    "t.destination_encounter_id "
     "FROM cross_branch_transfers t JOIN patients pt ON pt.id = t.patient_id "
     "JOIN branches fb ON fb.id = t.from_branch_id JOIN branches tb ON tb.id = t.to_branch_id "
     "JOIN staff_users r ON r.id = t.requested_by LEFT JOIN staff_users d ON d.id = t.decided_by"
@@ -348,6 +351,42 @@ def list_transfers(
     return [TransferView(**dict(r)) for r in rows]
 
 
+def _arrival(conn: Connection, staff: Staff, transfer_id: uuid.UUID) -> uuid.UUID:
+    """Kunjungan di cabang tujuan: rawat inap tetap IMP, selain itu diterima lewat IGD (EMER);
+    penjamin mengikuti kunjungan asal, tanpa kunjungan asal `umum`."""
+    t = conn.execute(
+        text(
+            "SELECT t.patient_id, t.to_branch_id, e.encounter_class, e.payer_type "
+            "FROM cross_branch_transfers t LEFT JOIN encounters e ON e.id = t.encounter_id "
+            "WHERE t.id = :id"
+        ),
+        {"id": transfer_id},
+    ).one()
+    _active_branch(conn, t.to_branch_id)
+    branch = branch_scope.assign(conn, branch_scope.staff_branch(conn, staff), t.to_branch_id)
+    enc_id = conn.execute(
+        text(
+            "INSERT INTO encounters (patient_id, encounter_class, status, payer_type, branch_id, "
+            "created_by) VALUES (:p, :c, 'arrived', :payer, :br, :by) RETURNING id"
+        ),
+        {
+            "p": t.patient_id,
+            "c": "IMP" if t.encounter_class == "IMP" else "EMER",
+            "payer": t.payer_type or "umum",
+            "br": branch,
+            "by": staff.user_id,
+        },
+    ).scalar_one()
+    audit.record(
+        conn,
+        staff,
+        "encounter.create",
+        ("encounter", str(enc_id)),
+        {"patient_id": str(t.patient_id), "transfer_id": str(transfer_id)},
+    )
+    return enc_id
+
+
 def _move(
     conn: Connection,
     staff: Staff,
@@ -365,13 +404,14 @@ def _move(
     if current not in allowed:
         raise ApiError(409, "BRANCH_TRANSFER_INVALID_STATUS", "Status tidak mengizinkan aksi ini.")
     stamp = (
-        "completed_at = now()"
+        "completed_at = now(), destination_encounter_id = :enc"
         if new_status == "completed"
         else "decided_by = :by, decided_at = now(), decision_note = :note"
     )
+    enc = _arrival(conn, staff, transfer_id) if new_status == "completed" else None
     conn.execute(
         text(f"UPDATE cross_branch_transfers SET status = :s, {stamp} WHERE id = :id"),  # noqa: S608 - konstan
-        {"s": new_status, "by": staff.user_id, "note": note, "id": transfer_id},
+        {"s": new_status, "by": staff.user_id, "note": note, "enc": enc, "id": transfer_id},
     )
     audit.record(
         conn,
@@ -407,6 +447,6 @@ def cancel_transfer(
 
 @router.post("/api/v1/branch-transfers/{transfer_id}/complete")
 def complete_transfer(transfer_id: uuid.UUID, staff: Staff, conn: Conn) -> TransferView:
-    """Pasien sudah diterima di cabang tujuan."""
+    """Pasien sudah diterima di cabang tujuan; kunjungan baru dibuat di cabang itu."""
     staff.require_any(REGISTER)
     return _move(conn, staff, transfer_id, ("accepted",), "completed")

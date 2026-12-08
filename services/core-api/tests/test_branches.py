@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError
+from test_branch_scope import _place
 from test_icu import new_encounter
 from test_patients_api import DB_URL, call
 
@@ -86,6 +87,15 @@ def test_cross_branch_transfer_lifecycle(
     assert call(client, "POST", f"{url}/accept", perms=REG).json()["status"] == "accepted"
     done = call(client, "POST", f"{url}/complete", perms=REG).json()
     assert done["status"] == "completed" and done["completed_at"] and done["decided_by_name"]
+    arrival = conn.execute(
+        text(
+            "SELECT patient_id, branch_id, encounter_class, status, payer_type, clinic_id "
+            "FROM encounters WHERE id = :id"
+        ),
+        {"id": done["destination_encounter_id"]},
+    ).one()
+    assert str(arrival.patient_id) == t["patient_id"] and str(arrival.branch_id) == b["id"]
+    assert (arrival.encounter_class, arrival.status, arrival.clinic_id) == ("EMER", "arrived", None)
     listed = call(client, "GET", f"{T}?status=completed&branch_id={b['id']}", perms="patient.read")
     assert [x["id"] for x in listed.json()] == [t["id"]]
 
@@ -107,3 +117,23 @@ def test_cross_branch_transfer_lifecycle(
         "branch.transfer.completed",
         "branch.transfer.rejected",
     } <= set(actions)
+
+
+def test_transfer_complete_scoped_to_destination(
+    client: TestClient, conn: Connection, staff_id: str
+) -> None:
+    a, b = _branch(client, "ZZ21"), _branch(client, "ZZ22")
+    enc = new_encounter(client, "IMP")
+    body = {"encounter_id": enc, "from_branch_id": a["id"], "to_branch_id": b["id"], "reason": "x"}
+    url = f"{T}/{call(client, 'POST', T, body, perms=REG).json()['id']}"
+    call(client, "POST", f"{url}/accept", perms=REG)
+    _place(conn, staff_id, a["id"])
+    r = call(client, "POST", f"{url}/complete", perms=REG)
+    assert r.status_code == 403 and r.json()["error"]["code"] == "BRANCH_FORBIDDEN"
+    _place(conn, staff_id, b["id"])
+    done = call(client, "POST", f"{url}/complete", perms=REG).json()
+    cls = conn.execute(
+        text("SELECT encounter_class FROM encounters WHERE id = :id"),
+        {"id": done["destination_encounter_id"]},
+    ).scalar_one()
+    assert cls == "IMP"

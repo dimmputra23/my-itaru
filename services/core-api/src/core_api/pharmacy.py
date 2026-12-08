@@ -17,7 +17,7 @@ from core_api import audit, branch_scope
 from core_api.config import Settings
 from core_api.edge_auth import Staff, StaffContext
 from core_api.errors import ApiError
-from core_api.hr import SettingsDep, checked, facility_today, month_range
+from core_api.hr import SettingsDep, checked, month_range, staff_today
 from core_api.models.pharmacy import ITEM_CODE_PATTERN, KFA_PATTERN, LOCATION_PATTERN
 from core_api.patients import Conn
 
@@ -371,7 +371,7 @@ def receive_stock(body: Receive, staff: Staff, conn: Conn, settings: SettingsDep
     item = load_item(conn, body.item_id)
     if not item["is_active"]:
         raise ApiError(409, "ITEM_INACTIVE", "Item nonaktif tidak bisa diterima.")
-    if body.expires_on <= facility_today(settings):
+    if body.expires_on <= staff_today(conn, staff, settings):
         raise ApiError(409, "BATCH_EXPIRED", "Batch sudah kedaluwarsa.")
     if body.defecta_order_id is not None:
         order = (
@@ -484,7 +484,7 @@ def list_stock(
     clauses = ["(:empty OR b.qty_on_hand > 0)", branch_scope.clause("b.branch_id")]
     params: dict[str, object] = {
         "scope_branch": branch_scope.staff_branch(conn, staff),
-        "today": facility_today(settings),
+        "today": staff_today(conn, staff, settings),
         "empty": include_empty,
         "n": LIST_LIMIT,
     }
@@ -516,7 +516,7 @@ def expiring_stock(
 ) -> dict[str, list[BatchView]]:
     """Batch bersaldo yang sudah atau akan kedaluwarsa dalam `days` hari."""
     staff.require_any(*PHARMACY_ANY)
-    today = facility_today(settings)
+    today = staff_today(conn, staff, settings)
     rows = conn.execute(
         text(
             f"{_BATCH_SELECT} WHERE b.qty_on_hand > 0 AND b.expires_on <= :limit "
@@ -667,7 +667,7 @@ def defecta_suggestions(
             "FROM items_catalog i WHERE i.is_active AND i.min_stock > 0) s "
             "WHERE on_hand < min_stock ORDER BY name LIMIT :n"
         ),
-        {"loc": location, "today": facility_today(settings), "n": LIST_LIMIT},
+        {"loc": location, "today": staff_today(conn, staff, settings), "n": LIST_LIMIT},
     ).mappings()
     return {
         "items": [
@@ -734,7 +734,7 @@ def create_defecta(
         raise ApiError(409, "ITEM_INACTIVE", "Item nonaktif.")
     on_hand = conn.execute(
         text(f"SELECT {_on_hand_sql()} FROM items_catalog i WHERE i.id = :id"),  # noqa: S608 - konstan
-        {"id": body.item_id, "loc": body.location, "today": facility_today(settings)},
+        {"id": body.item_id, "loc": body.location, "today": staff_today(conn, staff, settings)},
     ).scalar_one()
     row = checked(
         conn,

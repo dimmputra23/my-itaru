@@ -11898,6 +11898,18 @@
             ],
             "title": "Decision Note"
           },
+          "destination_encounter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Encounter Id"
+          },
           "encounter_id": {
             "anyOf": [
               {
@@ -11981,7 +11993,8 @@
           "decided_by_name",
           "decided_at",
           "decision_note",
-          "completed_at"
+          "completed_at",
+          "destination_encounter_id"
         ],
         "title": "TransferView",
         "type": "object"
@@ -14159,7 +14172,7 @@
     },
     "/api/v1/branch-transfers/{transfer_id}/complete": {
       "post": {
-        "description": "Pasien sudah diterima di cabang tujuan.",
+        "description": "Pasien sudah diterima di cabang tujuan; kunjungan baru dibuat di cabang itu.",
         "operationId": "complete_transfer_api_v1_branch_transfers__transfer_id__complete_post",
         "parameters": [
           {
