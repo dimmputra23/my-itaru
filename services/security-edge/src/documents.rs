@@ -12,7 +12,6 @@ use axum::response::{IntoResponse, Response};
 use axum::{Json, Router, routing::get, routing::post};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use chrono::{DateTime, Utc};
 use ed25519_dalek::{Signature, Signer as _, SigningKey, VerifyingKey};
 use serde::Deserialize;
 use serde_json::json;
@@ -167,25 +166,27 @@ async fn issue(
 
     let signer = &state.signer;
     let mut tx = state.pool.begin().await?;
-    let inserted: Option<(Uuid, DateTime<Utc>)> = sqlx::query_as(
+    let inserted = sqlx::query!(
         "INSERT INTO document_registry (doc_type, doc_number, content_sha256, key_id, issued_by) \
          VALUES ($1, $2, $3, $4, $5) \
          ON CONFLICT (doc_type, doc_number) DO NOTHING RETURNING id, issued_at",
+        doc_type,
+        doc_number,
+        &sha[..],
+        signer.key_id(),
+        actor.profile.id
     )
-    .bind(doc_type)
-    .bind(doc_number)
-    .bind(&sha[..])
-    .bind(signer.key_id())
-    .bind(actor.profile.id)
     .fetch_optional(&mut *tx)
     .await?;
-    let Some((id, issued_at)) = inserted else {
+    let Some(inserted) = inserted else {
         return Err(ApiError::new(
             StatusCode::CONFLICT,
             "DOCUMENT_EXISTS",
             "Nomor dokumen untuk jenis ini sudah terdaftar.",
         ));
     };
+    let id = inserted.id;
+    let issued_at = inserted.issued_at;
     let id_str = id.to_string();
     audit::record(
         &mut *tx,
@@ -235,11 +236,12 @@ async fn revoke(
     }
 
     let mut tx = state.pool.begin().await?;
-    let current: Option<Option<DateTime<Utc>>> =
-        sqlx::query_scalar("SELECT revoked_at FROM document_registry WHERE id = $1 FOR UPDATE")
-            .bind(id)
-            .fetch_optional(&mut *tx)
-            .await?;
+    let current = sqlx::query!(
+        "SELECT revoked_at FROM document_registry WHERE id = $1 FOR UPDATE",
+        id
+    )
+    .fetch_optional(&mut *tx)
+    .await?;
     match current {
         None => {
             return Err(ApiError::new(
@@ -248,22 +250,22 @@ async fn revoke(
                 "Dokumen tidak ditemukan.",
             ));
         }
-        Some(Some(_)) => {
+        Some(row) if row.revoked_at.is_some() => {
             return Err(ApiError::new(
                 StatusCode::CONFLICT,
                 "DOCUMENT_ALREADY_REVOKED",
                 "Dokumen sudah dicabut.",
             ));
         }
-        Some(None) => {}
+        Some(_) => {}
     }
-    sqlx::query(
+    sqlx::query!(
         "UPDATE document_registry SET revoked_at = now(), revoked_by = $2, revoked_reason = $3 \
          WHERE id = $1",
+        id,
+        actor.profile.id,
+        reason
     )
-    .bind(id)
-    .bind(actor.profile.id)
-    .bind(reason)
     .execute(&mut *tx)
     .await?;
     let id_str = id.to_string();
@@ -293,24 +295,22 @@ async fn verify_public(
     let Some((id, sig)) = parse_token(&token) else {
         return Ok(invalid());
     };
-    type Row = (
-        String,
-        String,
-        Vec<u8>,
-        String,
-        DateTime<Utc>,
-        Option<DateTime<Utc>>,
-    );
-    let row: Option<Row> = sqlx::query_as(
+    let row = sqlx::query!(
         "SELECT doc_type, doc_number, content_sha256, key_id, issued_at, revoked_at \
          FROM document_registry WHERE id = $1",
+        id
     )
-    .bind(id)
     .fetch_optional(&state.pool)
     .await?;
-    let Some((doc_type, doc_number, sha, key_id, issued_at, revoked_at)) = row else {
+    let Some(row) = row else {
         return Ok(invalid());
     };
+    let doc_type = row.doc_type;
+    let doc_number = row.doc_number;
+    let sha = row.content_sha256;
+    let key_id = row.key_id;
+    let issued_at = row.issued_at;
+    let revoked_at = row.revoked_at;
     let Ok(sha) = <[u8; 32]>::try_from(sha.as_slice()) else {
         return Ok(invalid());
     };

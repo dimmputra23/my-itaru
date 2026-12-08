@@ -44,19 +44,19 @@ pub async fn record<'e>(exec: impl PgExecutor<'e>, entry: Entry<'_>) -> Result<(
         Outcome::Success => "success",
         Outcome::Denied => "denied",
     };
-    sqlx::query(
+    sqlx::query!(
         "INSERT INTO audit_events \
            (actor_kind, actor_user_id, session_id, action, resource_type, resource_id, outcome, details) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+        kind,
+        user,
+        entry.session_id,
+        entry.action,
+        entry.resource.map(|r| r.0),
+        entry.resource.map(|r| r.1),
+        outcome,
+        entry.details
     )
-    .bind(kind)
-    .bind(user)
-    .bind(entry.session_id)
-    .bind(entry.action)
-    .bind(entry.resource.map(|r| r.0))
-    .bind(entry.resource.map(|r| r.1))
-    .bind(outcome)
-    .bind(entry.details)
     .execute(exec)
     .await?;
     Ok(())
@@ -73,20 +73,19 @@ pub struct VerifyReport {
 }
 
 pub async fn verify<'e>(exec: impl PgExecutor<'e>) -> Result<VerifyReport, sqlx::Error> {
-    let (checked, first_broken_id, last_id, last_hash): (
-        i64,
-        Option<i64>,
-        Option<i64>,
-        Option<Vec<u8>>,
-    ) = sqlx::query_as("SELECT checked, first_broken_id, last_id, last_hash FROM audit_verify()")
-        .fetch_one(exec)
-        .await?;
+    let report = sqlx::query!(
+        "SELECT checked AS \"checked!\", first_broken_id, last_id, last_hash FROM audit_verify()"
+    )
+    .fetch_one(exec)
+    .await?;
     Ok(VerifyReport {
-        checked,
-        intact: first_broken_id.is_none(),
-        first_broken_id,
-        last_id,
-        last_hash: last_hash.map(|h| h.iter().map(|b| format!("{b:02x}")).collect()),
+        checked: report.checked,
+        intact: report.first_broken_id.is_none(),
+        first_broken_id: report.first_broken_id,
+        last_id: report.last_id,
+        last_hash: report
+            .last_hash
+            .map(|h| h.iter().map(|b| format!("{b:02x}")).collect()),
     })
 }
 

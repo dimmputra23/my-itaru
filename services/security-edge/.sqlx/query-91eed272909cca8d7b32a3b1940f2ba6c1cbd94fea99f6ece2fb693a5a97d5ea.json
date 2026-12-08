@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT permission, effect, reason, granted_by, expires_at, created_at FROM user_permission_overrides WHERE user_id = $1 ORDER BY permission",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "permission",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "user_permission_overrides",
+            "name": "permission"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "effect",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "user_permission_overrides",
+            "name": "effect"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "user_permission_overrides",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "granted_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "user_permission_overrides",
+            "name": "granted_by"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "user_permission_overrides",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "user_permission_overrides",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "91eed272909cca8d7b32a3b1940f2ba6c1cbd94fea99f6ece2fb693a5a97d5ea"
+}

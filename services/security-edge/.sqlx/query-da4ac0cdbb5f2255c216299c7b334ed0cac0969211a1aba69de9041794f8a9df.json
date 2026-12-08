@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO api_keys (id, name, key_prefix, key_hash, permissions, created_by) VALUES ($1, 'gateway test', $2, $3, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Varchar",
+        "Bytea",
+        "VarcharArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "da4ac0cdbb5f2255c216299c7b334ed0cac0969211a1aba69de9041794f8a9df"
+}

@@ -73,13 +73,13 @@ fn app_with(pool: &PgPool, url: &str, core: &str) -> Router {
 
 async fn login(app: &Router, pool: &PgPool, role: &str) -> (Uuid, String) {
     let username = format!("uji.{}", &Uuid::new_v4().simple().to_string()[..12]);
-    let id: Uuid = sqlx::query_scalar(
+    let id = sqlx::query_scalar!(
         "INSERT INTO staff_users (username, full_name, password_hash, role_id) \
          SELECT $1, 'Staf Uji', $2, id FROM roles WHERE code = $3 RETURNING id",
+        &username,
+        hash_password(PASSWORD).unwrap(),
+        role
     )
-    .bind(&username)
-    .bind(hash_password(PASSWORD).unwrap())
-    .bind(role)
     .fetch_one(pool)
     .await
     .unwrap();
@@ -102,8 +102,7 @@ async fn login(app: &Router, pool: &PgPool, role: &str) -> (Uuid, String) {
 }
 
 async fn cleanup(pool: &PgPool, id: Uuid) {
-    sqlx::query("DELETE FROM staff_users WHERE id = $1")
-        .bind(id)
+    sqlx::query!("DELETE FROM staff_users WHERE id = $1", id)
         .execute(pool)
         .await
         .unwrap();
@@ -178,15 +177,15 @@ async fn api_key_forwards_only_its_scoped_permissions() {
     let token = format!("myi_{}", "a".repeat(43));
     let key_id = Uuid::new_v4();
     let digest = Sha256::digest(token.as_bytes());
-    sqlx::query(
+    sqlx::query!(
         "INSERT INTO api_keys (id, name, key_prefix, key_hash, permissions, created_by) \
          VALUES ($1, 'gateway test', $2, $3, $4, $5)",
+        key_id,
+        &token[..12],
+        &digest[..],
+        &vec!["patient.register".to_owned()],
+        owner_id
     )
-    .bind(key_id)
-    .bind(&token[..12])
-    .bind(&digest[..])
-    .bind(vec!["patient.register".to_owned()])
-    .bind(owner_id)
     .execute(&pool)
     .await
     .unwrap();
@@ -213,8 +212,7 @@ async fn api_key_forwards_only_its_scoped_permissions() {
     );
     assert!(seen.0.lock().unwrap().is_empty());
 
-    sqlx::query("DELETE FROM api_keys WHERE id = $1")
-        .bind(key_id)
+    sqlx::query!("DELETE FROM api_keys WHERE id = $1", key_id)
         .execute(&pool)
         .await
         .unwrap();

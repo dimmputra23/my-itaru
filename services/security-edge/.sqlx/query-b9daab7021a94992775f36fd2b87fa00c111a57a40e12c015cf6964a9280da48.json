@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE staff_users SET locked_until = now() - interval '1 second' WHERE role_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b9daab7021a94992775f36fd2b87fa00c111a57a40e12c015cf6964a9280da48"
+}

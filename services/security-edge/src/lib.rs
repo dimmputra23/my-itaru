@@ -75,7 +75,10 @@ pub fn router(state: AppState) -> Router {
 }
 
 async fn health(State(state): State<AppState>) -> (StatusCode, Json<Value>) {
-    match sqlx::query("SELECT 1").execute(&state.pool).await {
+    match sqlx::query_scalar!("SELECT 1 AS one")
+        .fetch_one(&state.pool)
+        .await
+    {
         Ok(_) => (
             StatusCode::OK,
             Json(json!({ "status": "ok", "checks": { "database": "ok" } })),

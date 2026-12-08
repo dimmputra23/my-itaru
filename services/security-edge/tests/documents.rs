@@ -74,13 +74,13 @@ async fn send(app: &Router, req: Request<Body>) -> (StatusCode, Value) {
 impl Ctx {
     async fn staff(&self, role: &str) -> Staff {
         let username = format!("uji.{}", &Uuid::new_v4().simple().to_string()[..12]);
-        let id: Uuid = sqlx::query_scalar(
+        let id = sqlx::query_scalar!(
             "INSERT INTO staff_users (username, full_name, password_hash, role_id) \
              SELECT $1, 'Staf Uji', $2, id FROM roles WHERE code = $3 RETURNING id",
+            &username,
+            hash_password(PASSWORD).unwrap(),
+            role
         )
-        .bind(&username)
-        .bind(hash_password(PASSWORD).unwrap())
-        .bind(role)
         .fetch_one(&self.pool)
         .await
         .unwrap();
@@ -114,15 +114,14 @@ impl Ctx {
 
     async fn cleanup(self) {
         let ids = self.users.lock().unwrap().clone();
-        sqlx::query(
+        sqlx::query!(
             "DELETE FROM document_registry WHERE issued_by = ANY($1) OR revoked_by = ANY($1)",
+            &ids
         )
-        .bind(&ids)
         .execute(&self.pool)
         .await
         .unwrap();
-        sqlx::query("DELETE FROM staff_users WHERE id = ANY($1)")
-            .bind(&ids)
+        sqlx::query!("DELETE FROM staff_users WHERE id = ANY($1)", &ids)
             .execute(&self.pool)
             .await
             .unwrap();
@@ -198,11 +197,11 @@ async fn issue_verify_revoke_lifecycle() {
     assert_eq!(v["status"], "revoked");
     assert!(v["revoked_at"].is_string());
 
-    let actions: Vec<String> = sqlx::query_scalar(
+    let actions = sqlx::query_scalar!(
         "SELECT action FROM audit_events WHERE resource_type = 'document' AND resource_id = $1 \
          ORDER BY id",
+        &id
     )
-    .bind(&id)
     .fetch_all(&ctx.pool)
     .await
     .unwrap();

@@ -56,8 +56,8 @@ pub async fn effective_permissions(
     state: &AppState,
     user_id: Uuid,
 ) -> Result<BTreeSet<String>, ApiError> {
-    let rows: Vec<String> = sqlx::query_scalar(
-        "SELECT rp.permission FROM role_permissions rp \
+    let rows = sqlx::query_scalar!(
+        "SELECT rp.permission AS \"permission!\" FROM role_permissions rp \
            JOIN staff_users u ON u.role_id = rp.role_id WHERE u.id = $1 \
          UNION \
          SELECT permission FROM user_permission_overrides \
@@ -65,8 +65,8 @@ pub async fn effective_permissions(
          EXCEPT \
          SELECT permission FROM user_permission_overrides \
            WHERE user_id = $1 AND effect = 'deny' AND (expires_at IS NULL OR expires_at > now())",
+        user_id
     )
-    .bind(user_id)
     .fetch_all(&state.pool)
     .await?;
     Ok(rows.into_iter().collect())
@@ -81,7 +81,7 @@ pub fn routes() -> Router<AppState> {
         )
 }
 
-#[derive(Serialize, sqlx::FromRow)]
+#[derive(Serialize)]
 struct OverrideRow {
     permission: String,
     effect: String,
@@ -132,11 +132,12 @@ async fn ensure_target(
             "Override untuk akun sendiri harus diberikan admin lain.",
         ));
     }
-    let exists: bool =
-        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM staff_users WHERE id = $1)")
-            .bind(target)
-            .fetch_one(&state.pool)
-            .await?;
+    let exists = sqlx::query_scalar!(
+        "SELECT EXISTS (SELECT 1 FROM staff_users WHERE id = $1) AS \"exists!\"",
+        target
+    )
+    .fetch_one(&state.pool)
+    .await?;
     if exists {
         Ok(())
     } else {
@@ -154,11 +155,12 @@ async fn list_overrides(
     Path(target): Path<Uuid>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     actor.require(MANAGE_OVERRIDES)?;
-    let rows: Vec<OverrideRow> = sqlx::query_as(
+    let rows = sqlx::query_as!(
+        OverrideRow,
         "SELECT permission, effect, reason, granted_by, expires_at, created_at \
          FROM user_permission_overrides WHERE user_id = $1 ORDER BY permission",
+        target
     )
-    .bind(target)
     .fetch_all(&state.pool)
     .await?;
     Ok(Json(json!({ "overrides": rows })))
@@ -186,11 +188,12 @@ async fn put_override(
         ));
     }
     // Hanya izin yang dikenal katalog (dimiliki minimal satu peran) yang boleh di-override.
-    let known: bool =
-        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM role_permissions WHERE permission = $1)")
-            .bind(&permission)
-            .fetch_one(&state.pool)
-            .await?;
+    let known = sqlx::query_scalar!(
+        "SELECT EXISTS (SELECT 1 FROM role_permissions WHERE permission = $1) AS \"known!\"",
+        &permission
+    )
+    .fetch_one(&state.pool)
+    .await?;
     if !known {
         return Err(unprocessable(
             "UNKNOWN_PERMISSION",
@@ -199,19 +202,19 @@ async fn put_override(
     }
 
     let mut tx = state.pool.begin().await?;
-    sqlx::query(
+    sqlx::query!(
         "INSERT INTO user_permission_overrides (user_id, permission, effect, reason, granted_by, expires_at) \
          VALUES ($1, $2, $3, $4, $5, $6) \
          ON CONFLICT (user_id, permission) DO UPDATE SET \
            effect = EXCLUDED.effect, reason = EXCLUDED.reason, granted_by = EXCLUDED.granted_by, \
            expires_at = EXCLUDED.expires_at, created_at = now()",
+        target,
+        &permission,
+        req.effect.as_str(),
+        reason,
+        actor.profile.id,
+        req.expires_at
     )
-    .bind(target)
-    .bind(&permission)
-    .bind(req.effect.as_str())
-    .bind(reason)
-    .bind(actor.profile.id)
-    .bind(req.expires_at)
     .execute(&mut *tx)
     .await?;
     let target_str = target.to_string();
@@ -243,13 +246,14 @@ async fn delete_override(
 ) -> Result<Response, ApiError> {
     ensure_target(&state, &actor, target).await?;
     let mut tx = state.pool.begin().await?;
-    let deleted =
-        sqlx::query("DELETE FROM user_permission_overrides WHERE user_id = $1 AND permission = $2")
-            .bind(target)
-            .bind(&permission)
-            .execute(&mut *tx)
-            .await?
-            .rows_affected();
+    let deleted = sqlx::query!(
+        "DELETE FROM user_permission_overrides WHERE user_id = $1 AND permission = $2",
+        target,
+        &permission
+    )
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
     if deleted > 0 {
         let target_str = target.to_string();
         audit::record(
