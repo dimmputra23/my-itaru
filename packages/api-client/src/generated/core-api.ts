@@ -3847,6 +3847,8 @@ export interface components {
         BatchView: {
             /** Batch No */
             batch_no: string;
+            /** Branch Id */
+            branch_id: string | null;
             /** Expired */
             expired: boolean;
             /**
@@ -4144,6 +4146,8 @@ export interface components {
         ClinicView: {
             /** Bpjs Poli Code */
             bpjs_poli_code: string | null;
+            /** Branch Id */
+            branch_id: string | null;
             /** Code */
             code: string;
             /**
@@ -4703,6 +4707,8 @@ export interface components {
         };
         /** DirectoryEntry */
         DirectoryEntry: {
+            /** Branch Id */
+            branch_id: string | null;
             /** Employee No */
             employee_no: string;
             /** Full Name */
@@ -4808,6 +4814,8 @@ export interface components {
         };
         /** EmployeeCreate */
         EmployeeCreate: {
+            /** Branch Id */
+            branch_id?: string | null;
             /** Employee No */
             employee_no: string;
             /** Full Name */
@@ -4842,6 +4850,8 @@ export interface components {
         };
         /** EmployeeUpdate */
         EmployeeUpdate: {
+            /** Branch Id */
+            branch_id?: string | null;
             /** Full Name */
             full_name?: string | null;
             /** Hired On */
@@ -4871,6 +4881,8 @@ export interface components {
         };
         /** EmployeeView */
         EmployeeView: {
+            /** Branch Id */
+            branch_id: string | null;
             /** Employee No */
             employee_no: string;
             /** Full Name */
@@ -4907,6 +4919,8 @@ export interface components {
         };
         /** EncounterCreate */
         EncounterCreate: {
+            /** Branch Id */
+            branch_id?: string | null;
             /** Clinic Id */
             clinic_id?: string | null;
             /**
@@ -4947,6 +4961,8 @@ export interface components {
         };
         /** EncounterView */
         EncounterView: {
+            /** Branch Id */
+            branch_id: string | null;
             /** Clinic Id */
             clinic_id: string | null;
             /** Encounter Class */
@@ -6514,6 +6530,8 @@ export interface components {
         Receive: {
             /** Batch No */
             batch_no: string;
+            /** Branch Id */
+            branch_id?: string | null;
             /** Defecta Order Id */
             defecta_order_id?: string | null;
             /**

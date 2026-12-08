@@ -95,7 +95,9 @@ def _clinic(row: dict[str, str]) -> dict[str, object] | str:
     bpjs = row["bpjs_poli_code"].strip().upper() or None
     if bpjs is not None and not _BPJS_RX.match(bpjs):
         return "format kode poli BPJS salah"
-    return {"code": code, "name": name, "bpjs_poli_code": bpjs}
+    # ADR-0033: kolom opsional; kosong = poli berlaku semua cabang.
+    branch = (row.get("branch_code") or "").strip().upper() or None
+    return {"code": code, "name": name, "bpjs_poli_code": bpjs, "branch_code": branch}
 
 
 KINDS: dict[str, Kind] = {
@@ -154,6 +156,20 @@ def _check_region_parents(conn: Connection, rows: list[dict[str, object]]) -> No
         raise ImportFailed([f"{missing} kode induk wilayah tidak ada di file maupun database"])
 
 
+def _resolve_branches(conn: Connection, rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    ids = dict(conn.execute(text("SELECT code, id FROM branches WHERE status = 'active'")).all())
+    missing = {r["branch_code"] for r in rows if r["branch_code"] and r["branch_code"] not in ids}
+    if missing:
+        raise ImportFailed([f"{len(missing)} kode cabang tidak ada atau nonaktif"])
+    return [
+        {
+            **{k: v for k, v in r.items() if k != "branch_code"},
+            "branch_id": ids.get(r["branch_code"]),
+        }
+        for r in rows
+    ]
+
+
 def import_rows(
     conn: Connection, kind_name: str, rows: list[dict[str, object]], source_version: str | None
 ) -> dict[str, int]:
@@ -164,6 +180,8 @@ def import_rows(
     if kind_name == "regions":
         _check_region_parents(conn, rows)
         rows = sorted(rows, key=lambda r: int(r["level"]))  # induk dulu
+    if kind_name == "clinics":
+        rows = _resolve_branches(conn, rows)
 
     cols = list(rows[0])
     if kind.needs_version:
