@@ -8,6 +8,7 @@ import { ModuleLayout } from "../../layout/ModuleLayout";
 import { api, unwrap } from "../../lib/api";
 import { ENCOUNTER_CLASS, ENCOUNTER_STATUS, PAYER, SEX, formatDate, formatDateTime } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
+import { AllergyBanner } from "../safety/AllergyBanner";
 import { DiagnosisTab, ProcedureTab } from "./CodingTab";
 import { CpptTab } from "./CpptTab";
 import { DossierTab } from "./DossierTab";
@@ -58,6 +59,7 @@ export function RmePage() {
             </span>
             <Badge tone={data.encounter.status === "in-progress" ? "blue" : "slate"}>{ENCOUNTER_STATUS[data.encounter.status]}</Badge>
           </div>
+          <AllergyBanner patientId={data.patient.id} />
           <ModuleLayout title="Rekam Medis Elektronik" category="RME" icon={ClipboardCheck} tabs={TABS}>
             {(tab) => {
               const props = { encounterId: data.encounter.id, status: data.encounter.status };
