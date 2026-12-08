@@ -29,6 +29,7 @@ ALTER ROLE myitaru_audit_writer NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB
 
 ALTER TABLE public.audit_events OWNER TO myitaru_audit_owner;
 ALTER SEQUENCE public.audit_events_id_seq OWNER TO myitaru_audit_owner;
+ALTER TABLE public.audit_retention_seals OWNER TO myitaru_audit_owner;
 ALTER FUNCTION public.audit_event_hash(bytea, public.audit_events)
     OWNER TO myitaru_audit_owner;
 ALTER FUNCTION public.audit_events_chain() OWNER TO myitaru_audit_owner;
@@ -36,6 +37,9 @@ ALTER FUNCTION public.audit_events_block() OWNER TO myitaru_audit_owner;
 ALTER FUNCTION public.audit_verify() OWNER TO myitaru_audit_owner;
 
 REVOKE ALL ON TABLE public.audit_events FROM PUBLIC;
+REVOKE ALL ON TABLE public.audit_retention_seals FROM PUBLIC;
+REVOKE ALL ON TABLE public.audit_retention_seals FROM myitaru_audit_writer;
+REVOKE ALL ON TABLE public.audit_retention_seals FROM :"runtime_role";
 REVOKE ALL ON SEQUENCE public.audit_events_id_seq FROM PUBLIC;
 REVOKE ALL ON TABLE public.audit_events FROM myitaru_audit_writer;
 REVOKE ALL ON SEQUENCE public.audit_events_id_seq FROM myitaru_audit_writer;
@@ -77,6 +81,8 @@ REVOKE ADMIN OPTION FOR myitaru_audit_writer FROM :"runtime_role";
 
 GRANT USAGE ON SCHEMA public TO myitaru_audit_writer;
 GRANT SELECT, INSERT ON TABLE public.audit_events TO myitaru_audit_writer;
+-- Trigger rantai & verifier membaca hash segel retensi (ADR-0034).
+GRANT SELECT ON TABLE public.audit_retention_seals TO myitaru_audit_writer;
 GRANT USAGE ON SEQUENCE public.audit_events_id_seq TO myitaru_audit_writer;
 GRANT EXECUTE ON FUNCTION public.audit_event_hash(bytea, public.audit_events)
     TO myitaru_audit_writer;
@@ -93,6 +99,10 @@ SELECT
     AND NOT has_table_privilege(:'runtime_role', 'public.audit_events', 'UPDATE')
     AND NOT has_table_privilege(:'runtime_role', 'public.audit_events', 'DELETE')
     AND NOT has_table_privilege(:'runtime_role', 'public.audit_events', 'TRUNCATE')
+    AND has_table_privilege(:'runtime_role', 'public.audit_retention_seals', 'SELECT')
+    AND NOT has_table_privilege(
+        :'runtime_role', 'public.audit_retention_seals', 'INSERT,UPDATE,DELETE,TRUNCATE'
+    )
     AND has_sequence_privilege(
         :'runtime_role', 'public.audit_events_id_seq', 'USAGE'
     )
