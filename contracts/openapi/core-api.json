@@ -24791,7 +24791,7 @@
     },
     "/api/v1/telemedicine/sessions/{session_id}/prescriptions": {
       "post": {
-        "description": "E-resep farmasi pada kunjungan sesi (Clinical Safety Check tetap berlaku), lalu ditautkan.",
+        "description": "E-resep sesi memakai Clinical Safety Check farmasi, lalu ditautkan.",
         "operationId": "create_telemed_prescription_api_v1_telemedicine_sessions__session_id__prescriptions_post",
         "parameters": [
           {
