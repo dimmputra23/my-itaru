@@ -62,7 +62,7 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 | Status | ID | Tugas | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|
 | `[ ]` | C1 | security-edge: SQLx ke `query!` + `sqlx prepare` (ADR-0002) | – | | |
-| `[~]` | C2 | Role DB produksi INSERT/SELECT-only untuk tabel audit | – | claude · dimmputra23-audit-database-role-c2 · 2026-12-07 | |
+| `[~]` | C2 | Role DB produksi INSERT/SELECT-only untuk tabel audit | – | claude · dimmputra23-audit-database-role-c2 · 2026-12-07 | #39 |
 | `[ ]` | C3 | Kebijakan & job masa simpan audit | C2 | | |
 
 ## D. Penutup

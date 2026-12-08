@@ -6,4 +6,4 @@
 - Keputusan: `myitaru_audit_owner` NOLOGIN memiliki objek audit; `myitaru_audit_writer` NOLOGIN memberi runtime hanya SELECT/INSERT + sequence USAGE. DBA jalankan `infra/postgres/audit-role.sql` sesudah migrasi.
 - File: SQL provisioning, tes ACL audit, ADR-0010-a, CLAUDE/CODEMAP core-api dan security-edge.
 - Verifikasi: PostgreSQL 16 terisolasi; provisioning dijalankan dua kali; runtime INSERT/SELECT lulus, UPDATE/DELETE/TRUNCATE ditolak; 8 tes audit lulus; Ruff lulus.
-- Berikut: buka PR C2 dan isi kolom PR; C2 tetap `[~]` sampai merge. Jangan terapkan script ke DB produksi.
+- Berikut: PR #39 terbuka; C2 tetap `[~]` sampai merge. Jangan terapkan script ke DB produksi.
