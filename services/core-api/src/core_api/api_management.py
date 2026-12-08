@@ -14,11 +14,11 @@ import httpx
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import text
-from sqlalchemy.engine import RowMapping
+from sqlalchemy.engine import Connection, RowMapping
 
 from core_api import audit
 from core_api.config import Settings, get_settings
-from core_api.edge_auth import Staff
+from core_api.edge_auth import Staff, StaffContext
 from core_api.errors import ApiError, unconfigured
 from core_api.patients import Conn
 
@@ -228,6 +228,79 @@ def _wa_device(row: RowMapping) -> WaDeviceView:
 
 def _wa_message(row: RowMapping) -> WaMessageView:
     return WaMessageView(**dict(row))
+
+
+def queue_wa_message(
+    conn: Connection,
+    staff: StaffContext,
+    *,
+    recipient: str,
+    message_text: str,
+    idempotency_key: uuid.UUID,
+    audit_action: str = "wa_message.enqueue",
+    audit_details: dict[str, object] | None = None,
+) -> WaMessageView:
+    existing = (
+        conn.execute(
+            text(
+                "SELECT id, idempotency_key, status, attempts, last_error_code, created_at, "
+                "sent_at, recipient, message_text FROM wa_message_outbox "
+                "WHERE idempotency_key = :key"
+            ),
+            {"key": idempotency_key},
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if existing is not None:
+        if existing["recipient"] != recipient or existing["message_text"] != message_text:
+            raise ApiError(409, "IDEMPOTENCY_KEY_REUSED", "Kunci idempotensi sudah digunakan.")
+        return _wa_message(existing)
+
+    row = (
+        conn.execute(
+            text(
+                "INSERT INTO wa_message_outbox "
+                "(idempotency_key, recipient, message_text, created_by) "
+                "VALUES (:key, :recipient, :message, :by) "
+                "ON CONFLICT (idempotency_key) DO NOTHING "
+                "RETURNING id, idempotency_key, status, attempts, last_error_code, "
+                "created_at, sent_at"
+            ),
+            {
+                "key": idempotency_key,
+                "recipient": recipient,
+                "message": message_text,
+                "by": staff.user_id,
+            },
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if row is None:
+        existing = (
+            conn.execute(
+                text(
+                    "SELECT id, idempotency_key, status, attempts, last_error_code, created_at, "
+                    "sent_at, recipient, message_text FROM wa_message_outbox "
+                    "WHERE idempotency_key = :key"
+                ),
+                {"key": idempotency_key},
+            )
+            .mappings()
+            .one()
+        )
+        if existing["recipient"] != recipient or existing["message_text"] != message_text:
+            raise ApiError(409, "IDEMPOTENCY_KEY_REUSED", "Kunci idempotensi sudah digunakan.")
+        return _wa_message(existing)
+    audit.record(
+        conn,
+        staff,
+        audit_action,
+        ("wa_message_outbox", str(row["id"])),
+        audit_details or {},
+    )
+    return _wa_message(row)
 
 
 @router.get("/api/v1/admin/api-keys")
@@ -596,61 +669,13 @@ def list_wa_devices(staff: Staff, conn: Conn) -> dict[str, list[WaDeviceView]]:
 @router.post("/api/v1/admin/wa/outbox", status_code=status.HTTP_202_ACCEPTED)
 def enqueue_wa_message(body: WaMessageCreate, staff: Staff, conn: Conn) -> WaMessageView:
     staff.require_any(WA_PAIR)
-    existing = (
-        conn.execute(
-            text(
-                "SELECT id, idempotency_key, status, attempts, last_error_code, created_at, "
-                "sent_at, "
-                "recipient, message_text FROM wa_message_outbox WHERE idempotency_key = :key"
-            ),
-            {"key": body.idempotency_key},
-        )
-        .mappings()
-        .one_or_none()
+    return queue_wa_message(
+        conn,
+        staff,
+        recipient=body.recipient,
+        message_text=body.message_text,
+        idempotency_key=body.idempotency_key,
     )
-    if existing is not None:
-        if existing["recipient"] != body.recipient or existing["message_text"] != body.message_text:
-            raise ApiError(409, "IDEMPOTENCY_KEY_REUSED", "Kunci idempotensi sudah digunakan.")
-        return _wa_message(existing)
-
-    row = (
-        conn.execute(
-            text(
-                "INSERT INTO wa_message_outbox "
-                "(idempotency_key, recipient, message_text, created_by) "
-                "VALUES (:key, :recipient, :message, :by) "
-                "ON CONFLICT (idempotency_key) DO NOTHING "
-                "RETURNING id, idempotency_key, status, attempts, last_error_code, "
-                "created_at, sent_at"
-            ),
-            {
-                "key": body.idempotency_key,
-                "recipient": body.recipient,
-                "message": body.message_text,
-                "by": staff.user_id,
-            },
-        )
-        .mappings()
-        .one_or_none()
-    )
-    if row is None:
-        existing = (
-            conn.execute(
-                text(
-                    "SELECT id, idempotency_key, status, attempts, last_error_code, created_at, "
-                    "sent_at, recipient, message_text FROM wa_message_outbox "
-                    "WHERE idempotency_key = :key"
-                ),
-                {"key": body.idempotency_key},
-            )
-            .mappings()
-            .one()
-        )
-        if existing["recipient"] != body.recipient or existing["message_text"] != body.message_text:
-            raise ApiError(409, "IDEMPOTENCY_KEY_REUSED", "Kunci idempotensi sudah digunakan.")
-        return _wa_message(existing)
-    audit.record(conn, staff, "wa_message.enqueue", ("wa_message_outbox", str(row["id"])), {})
-    return _wa_message(row)
 
 
 @router.get("/api/v1/admin/wa/outbox")

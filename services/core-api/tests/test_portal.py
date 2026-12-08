@@ -7,11 +7,14 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError
 from test_icu import new_encounter
 from test_patients_api import DB_URL, call
+
+from core_api.config import get_settings
 
 pytestmark = pytest.mark.skipif(not DB_URL, reason="TEST_DATABASE_URL tidak diisi")
 
@@ -242,3 +245,127 @@ def test_recovery_checkin(client: TestClient, conn: Connection, staff_id: str) -
     assert len(only) == 1
     with pytest.raises(DBAPIError), conn.begin_nested():
         conn.execute(text("DELETE FROM recovery_checkins WHERE encounter_id = :e"), {"e": enc})
+
+
+def test_medication_reminder_requires_consent_and_queues_generic_message(
+    client: TestClient, conn: Connection, staff_id: str
+) -> None:
+    enc = new_encounter(client, "EMER")
+    patient_id = conn.execute(
+        text("SELECT patient_id FROM encounters WHERE id = :id"), {"id": enc}
+    ).scalar_one()
+    for st in ("in-progress", "finished"):
+        response = call(
+            client,
+            "POST",
+            f"/api/v1/encounters/{enc}/status",
+            {"status": st},
+            perms=DOC,
+        )
+        assert response.status_code == 200
+
+    url = f"/api/v1/portal/encounters/{enc}/medication-reminders"
+    key = str(uuid.uuid4())
+    base_settings = client.app.dependency_overrides[get_settings]
+    without_gateway = call(
+        client,
+        "POST",
+        url,
+        {"consent_confirmed": True, "idempotency_key": key},
+        perms=NURSE,
+    )
+    assert without_gateway.status_code == 503
+
+    client.app.dependency_overrides[get_settings] = lambda: base_settings().model_copy(
+        update={
+            "wa_gateway_url": "https://wa.example.test",
+            "wa_gateway_token": SecretStr("test-token"),
+        }
+    )
+    no_medicine = call(
+        client,
+        "POST",
+        url,
+        {"consent_confirmed": True, "idempotency_key": key},
+        perms=NURSE,
+    )
+    assert no_medicine.status_code == 409
+    assert no_medicine.json()["error"]["code"] == "PORTAL_NO_DISPENSED_MEDICATION"
+
+    conn.execute(
+        text("UPDATE patients SET phone = '+6281234567890' WHERE id = :id"),
+        {"id": patient_id},
+    )
+    item_id = conn.execute(
+        text(
+            "INSERT INTO items_catalog (code, name, uom, kind) "
+            "VALUES (:code, 'Nama obat uji', 'tablet', 'obat') RETURNING id"
+        ),
+        {"code": f"OB{uuid.uuid4().hex[:8]}"},
+    ).scalar_one()
+    rx_id = conn.execute(
+        text(
+            "INSERT INTO prescriptions "
+            "(encounter_id, patient_id, prescriber_id, setting, status, reviewed_by, reviewed_at, "
+            "dispensed_by, dispensed_at, dispensed_location) "
+            "VALUES (:enc, :patient, :by, 'ralan', 'dispensed', :by, now(), :by, now(), "
+            "'depo_ralan') RETURNING id"
+        ),
+        {"enc": enc, "patient": patient_id, "by": staff_id},
+    ).scalar_one()
+    conn.execute(
+        text(
+            "INSERT INTO prescription_items (prescription_id, item_id, quantity, signa) "
+            "VALUES (:rx, :item, 7, '1 kali sehari')"
+        ),
+        {"rx": rx_id, "item": item_id},
+    )
+
+    missing_consent = call(client, "POST", url, {"idempotency_key": str(uuid.uuid4())}, perms=NURSE)
+    assert missing_consent.status_code == 422
+    assert (
+        call(
+            client,
+            "POST",
+            url,
+            {"consent_confirmed": True, "idempotency_key": key},
+            perms=READ,
+        ).status_code
+        == 403
+    )
+
+    queued = call(
+        client,
+        "POST",
+        url,
+        {"consent_confirmed": True, "idempotency_key": key},
+        perms=NURSE,
+    )
+    assert queued.status_code == 202, queued.text
+    assert queued.json()["status"] == "pending"
+    assert "+6281234567890" not in queued.text
+    assert "Nama obat uji" not in queued.text
+    repeated = call(
+        client,
+        "POST",
+        url,
+        {"consent_confirmed": True, "idempotency_key": key},
+        perms=NURSE,
+    )
+    assert repeated.status_code == 202 and repeated.json()["id"] == queued.json()["id"]
+    stored = conn.execute(
+        text("SELECT recipient, message_text FROM wa_message_outbox WHERE id = :id"),
+        {"id": queued.json()["id"]},
+    ).one()
+    assert stored.recipient == "+6281234567890"
+    assert "Nama obat uji" not in stored.message_text
+    assert "+6281234567890" not in stored.message_text
+    audit = conn.execute(
+        text(
+            "SELECT action, details FROM audit_events "
+            "WHERE resource_type = 'wa_message_outbox' AND resource_id = :id"
+        ),
+        {"id": queued.json()["id"]},
+    ).one()
+    assert audit.action == "portal.medication_reminder.enqueue"
+    assert audit.details == {"encounter_id": enc, "consent_confirmed": True}
