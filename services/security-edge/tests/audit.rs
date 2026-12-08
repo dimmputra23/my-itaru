@@ -35,13 +35,13 @@ async fn setup() -> Option<(Router, PgPool)> {
 
 async fn create(pool: &PgPool, role: &str) -> (Uuid, String) {
     let username = format!("audit.{}", &Uuid::new_v4().simple().to_string()[..12]);
-    let id = sqlx::query_scalar(
+    let id = sqlx::query_scalar!(
         "INSERT INTO staff_users (username, full_name, password_hash, role_id) \
          SELECT $1, 'Staf Uji', $2, id FROM roles WHERE code = $3 RETURNING id",
+        &username,
+        hash_password(PASSWORD).unwrap(),
+        role
     )
-    .bind(&username)
-    .bind(hash_password(PASSWORD).unwrap())
-    .bind(role)
     .fetch_one(pool)
     .await
     .unwrap();
@@ -93,11 +93,16 @@ async fn login(app: &Router, username: &str, password: &str) -> (StatusCode, Opt
 }
 
 async fn actions_for(pool: &PgPool, user: Uuid) -> Vec<(String, String)> {
-    sqlx::query_as("SELECT action, outcome FROM audit_events WHERE actor_user_id = $1 ORDER BY id")
-        .bind(user)
-        .fetch_all(pool)
-        .await
-        .unwrap()
+    sqlx::query!(
+        "SELECT action, outcome FROM audit_events WHERE actor_user_id = $1 ORDER BY id",
+        user
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap()
+    .into_iter()
+    .map(|row| (row.action, row.outcome))
+    .collect()
 }
 
 #[tokio::test]
@@ -125,24 +130,27 @@ async fn auth_events_are_recorded_without_secrets() {
     assert_eq!(got, want.map(|(a, o)| (a.to_owned(), o.to_owned())));
 
     // Tidak ada password, token, atau username di audit.
-    let dump: String = sqlx::query_scalar("SELECT coalesce(string_agg(details::text, ' '), '') FROM audit_events WHERE actor_user_id = $1")
-        .bind(id)
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let dump = sqlx::query_scalar!(
+        "SELECT coalesce(string_agg(details::text, ' '), '') AS \"dump!\" \
+         FROM audit_events WHERE actor_user_id = $1",
+        id
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     for secret in [PASSWORD, "salah", username.as_str()] {
         assert!(!dump.contains(secret), "audit memuat {secret}");
     }
-    let session_linked: bool = sqlx::query_scalar(
-        "SELECT session_id IS NOT NULL FROM audit_events WHERE actor_user_id = $1 AND action = 'auth.login.success'",
+    let session_linked = sqlx::query_scalar!(
+        "SELECT session_id IS NOT NULL AS \"session_linked!\" \
+         FROM audit_events WHERE actor_user_id = $1 AND action = 'auth.login.success'",
+        id
     )
-    .bind(id)
     .fetch_one(&pool)
     .await
     .unwrap();
     assert!(session_linked);
-    sqlx::query("DELETE FROM staff_users WHERE id = $1")
-        .bind(id)
+    sqlx::query!("DELETE FROM staff_users WHERE id = $1", id)
         .execute(&pool)
         .await
         .unwrap();
@@ -173,23 +181,26 @@ async fn override_changes_are_audited_and_verify_needs_audit_read() {
         StatusCode::NO_CONTENT
     );
 
-    let rows: Vec<(String, Option<String>, Value)> = sqlx::query_as(
+    let rows = sqlx::query!(
         "SELECT action, resource_id, details FROM audit_events \
          WHERE actor_user_id = $1 AND action LIKE 'rbac.%' ORDER BY id",
+        admin
     )
-    .bind(admin)
     .fetch_all(&pool)
     .await
     .unwrap();
     assert_eq!(rows.len(), 2);
-    assert_eq!(rows[0].0, "rbac.override.set");
-    assert_eq!(rows[0].1.as_deref(), Some(nurse.to_string().as_str()));
-    assert_eq!(rows[0].2["permission"], "rx.write");
+    assert_eq!(rows[0].action, "rbac.override.set");
+    assert_eq!(
+        rows[0].resource_id.as_deref(),
+        Some(nurse.to_string().as_str())
+    );
+    assert_eq!(rows[0].details["permission"], "rx.write");
     assert!(
-        !rows[0].2.to_string().contains("jaga IGD"),
+        !rows[0].details.to_string().contains("jaga IGD"),
         "alasan bebas tidak boleh masuk audit"
     );
-    assert_eq!(rows[1].0, "rbac.override.delete");
+    assert_eq!(rows[1].action, "rbac.override.delete");
 
     let (status, _, _) = send(
         &app,
@@ -212,16 +223,20 @@ async fn override_changes_are_audited_and_verify_needs_audit_read() {
     assert_eq!(report["intact"], true);
     assert_eq!(report["last_hash"].as_str().map(str::len), Some(64));
 
-    sqlx::query("DELETE FROM user_permission_overrides WHERE granted_by = $1")
-        .bind(admin)
-        .execute(&pool)
-        .await
-        .unwrap();
-    sqlx::query("DELETE FROM staff_users WHERE id = ANY($1)")
-        .bind(vec![admin, nurse])
-        .execute(&pool)
-        .await
-        .unwrap();
+    sqlx::query!(
+        "DELETE FROM user_permission_overrides WHERE granted_by = $1",
+        admin
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query!(
+        "DELETE FROM staff_users WHERE id = ANY($1)",
+        &vec![admin, nurse]
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
 }
 
 #[tokio::test]
@@ -230,7 +245,7 @@ async fn verifier_reports_tampering_inside_rolled_back_transaction() {
         return;
     };
     let mut tx = pool.begin().await.unwrap();
-    let id: i64 = sqlx::query_scalar(
+    let id = sqlx::query_scalar!(
         "INSERT INTO audit_events (actor_kind, action, outcome) VALUES ('system', 'uji.tamper.event', 'success') RETURNING id",
     )
     .fetch_one(&mut *tx)
@@ -238,15 +253,17 @@ async fn verifier_reports_tampering_inside_rolled_back_transaction() {
     .unwrap();
     assert!(verify(&mut *tx).await.unwrap().intact);
 
-    sqlx::query("ALTER TABLE audit_events DISABLE TRIGGER audit_events_no_mutation")
+    sqlx::query!("ALTER TABLE audit_events DISABLE TRIGGER audit_events_no_mutation")
         .execute(&mut *tx)
         .await
         .unwrap();
-    sqlx::query("UPDATE audit_events SET outcome = 'denied' WHERE id = $1")
-        .bind(id)
-        .execute(&mut *tx)
-        .await
-        .unwrap();
+    sqlx::query!(
+        "UPDATE audit_events SET outcome = 'denied' WHERE id = $1",
+        id
+    )
+    .execute(&mut *tx)
+    .await
+    .unwrap();
     let report = verify(&mut *tx).await.unwrap();
     assert!(!report.intact);
     assert_eq!(report.first_broken_id, Some(id));

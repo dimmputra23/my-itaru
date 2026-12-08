@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.id AS session_id, u.id, u.username, u.full_name, r.code AS role, k.permissions FROM api_keys k JOIN staff_users u ON u.id = k.created_by JOIN roles r ON r.id = u.role_id WHERE k.key_prefix = $1 AND k.key_hash = $2 AND k.revoked_at IS NULL AND (k.expires_at IS NULL OR k.expires_at > now()) AND u.is_active AND cardinality(k.permissions) > 0 AND NOT EXISTS ( SELECT 1 FROM unnest(k.permissions) AS kp(permission) WHERE kp.permission IN ('admin.api_keys.manage', 'rbac.override.manage') OR NOT EXISTS ( SELECT 1 FROM role_permissions rp WHERE rp.permission = kp.permission ) )",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "session_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "api_keys",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "staff_users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "username",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "staff_users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "full_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "staff_users",
+            "name": "full_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "role",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "roles",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "permissions",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "api_keys",
+            "name": "permissions"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ee6ddc50cb2cfe0af9373dcdf199a6b9d897f707184aa03bba92699619fec800"
+}

@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"sessions!\", count(*) FILTER (WHERE s.token_hash = $2) AS \"raw_stored!\" FROM active_sessions s JOIN staff_users u ON u.id = s.user_id WHERE u.role_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sessions!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "raw_stored!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "7d769b4c59e0a799da8d944164ddb62f6bb94b834ea78564e27cf8043fc63c09"
+}
