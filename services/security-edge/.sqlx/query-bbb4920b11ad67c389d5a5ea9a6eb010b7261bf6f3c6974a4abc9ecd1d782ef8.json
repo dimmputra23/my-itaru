@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM user_permission_overrides WHERE granted_by = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bbb4920b11ad67c389d5a5ea9a6eb010b7261bf6f3c6974a4abc9ecd1d782ef8"
+}

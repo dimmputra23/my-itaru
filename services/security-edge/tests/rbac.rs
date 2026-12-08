@@ -72,13 +72,13 @@ impl Ctx {
     /// Buat staf dengan peran hasil seed lalu login.
     async fn staff(&self, role: &str) -> Staff {
         let username = format!("uji.{}", &Uuid::new_v4().simple().to_string()[..12]);
-        let id: Uuid = sqlx::query_scalar(
+        let id = sqlx::query_scalar!(
             "INSERT INTO staff_users (username, full_name, password_hash, role_id) \
              SELECT $1, 'Staf Uji', $2, id FROM roles WHERE code = $3 RETURNING id",
+            &username,
+            hash_password(PASSWORD).unwrap(),
+            role
         )
-        .bind(&username)
-        .bind(hash_password(PASSWORD).unwrap())
-        .bind(role)
         .fetch_one(&self.pool)
         .await
         .unwrap();
@@ -144,15 +144,14 @@ impl Ctx {
 
     async fn cleanup(self) {
         let ids = self.users.lock().unwrap().clone();
-        sqlx::query(
+        sqlx::query!(
             "DELETE FROM user_permission_overrides WHERE user_id = ANY($1) OR granted_by = ANY($1)",
+            &ids
         )
-        .bind(&ids)
         .execute(&self.pool)
         .await
         .unwrap();
-        sqlx::query("DELETE FROM staff_users WHERE id = ANY($1)")
-            .bind(&ids)
+        sqlx::query!("DELETE FROM staff_users WHERE id = ANY($1)", &ids)
             .execute(&self.pool)
             .await
             .unwrap();
@@ -168,10 +167,10 @@ async fn every_seeded_role_gets_exactly_its_permissions() {
     let Some(ctx) = setup().await else { return };
     for role in ROLES {
         let who = ctx.staff(role).await;
-        let expected: BTreeSet<String> = sqlx::query_scalar(
+        let expected: BTreeSet<String> = sqlx::query_scalar!(
             "SELECT rp.permission FROM role_permissions rp JOIN roles r ON r.id = rp.role_id WHERE r.code = $1",
+            role
         )
-        .bind(role)
         .fetch_all(&ctx.pool)
         .await
         .unwrap()
@@ -259,12 +258,12 @@ async fn expired_override_has_no_effect() {
     let Some(ctx) = setup().await else { return };
     let admin = ctx.staff("super_admin").await;
     let cashier = ctx.staff("kasir").await;
-    sqlx::query(
+    sqlx::query!(
         "INSERT INTO user_permission_overrides (user_id, permission, effect, reason, granted_by, expires_at) \
          VALUES ($1, 'rx.write', 'allow', 'kedaluwarsa', $2, now() - interval '1 minute')",
+        cashier.id,
+        admin.id
     )
-    .bind(cashier.id)
-    .bind(admin.id)
     .execute(&ctx.pool)
     .await
     .unwrap();

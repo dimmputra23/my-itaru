@@ -1,6 +1,6 @@
 # security-edge
 
-- Rust 2024, Axum 0.8, Tokio, SQLx 0.9 (query runtime, tanpa macro `query!`), argon2 0.6, hmac 0.13.
+- Rust 2024, Axum 0.8, Tokio, SQLx 0.9 (`query!` macros), argon2 0.6, hmac 0.13.
 - Modul: `config` (fail-closed), `crypto` (Argon2id, token sesi), `auth` (login/me/logout), `rbac` (izin efektif, extractor `CurrentUser`, override admin), `bootstrap` (admin pertama), `audit` (penulis + verifier audit trail), `documents` (registry + QR Ed25519, ADR-0010-b), `lib.rs` (AppState, router, /health). `main.rs` hanya wiring + CLI.
 - Wajib env: `SESSION_SECRET` ≥32 byte, `DATABASE_URL`. Tanpa nilai bawaan. Struct berisi rahasia pakai Debug manual `[REDACTED]`, jangan `#[derive(Debug)]`.
 - Sesi: token acak 32 byte di cookie `myitaru_session` (HttpOnly, Secure, SameSite=Strict); DB hanya menyimpan HMAC-SHA256(SESSION_SECRET, token).
@@ -14,5 +14,6 @@
 - Jangkar audit: `security-edge verify-audit <file>` menambahkan hash terakhir ke file; file itu ikut backup off-site.
 - Admin pertama: `security-edge create-admin <username> "<nama>"`, password dari stdin, hanya bila belum ada staf. Tidak ada seed akun.
 - Skema milik Alembic di core-api (ADR-0002); jangan buat migrasi di sini.
+- Semua SQL memakai macro SQLx dan metadata `.sqlx/`; setelah perubahan query, perbarui dengan `cargo sqlx prepare -- --all-targets` terhadap DB yang sudah `alembic upgrade head`. CI menjalankan `cargo sqlx prepare --check -- --all-targets --locked`.
 - Cek: `cargo test -q` (test integrasi butuh `TEST_DATABASE_URL` ke Postgres yang sudah `alembic upgrade head`, kalau kosong di-skip), `cargo clippy -q --all-targets -- -D warnings`, `cargo fmt --check`.
 - Kontrak: rute baru wajib dicantumkan di `contracts/openapi/security-edge.yaml` (`tests/contract.rs` membandingkan).

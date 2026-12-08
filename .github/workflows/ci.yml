@@ -94,13 +94,23 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+      - name: Install SQLx CLI
+        run: cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: services/security-edge
+      - name: Verify SQLx query metadata (ADR-0002)
+        working-directory: services/security-edge
+        env:
+          DATABASE_URL: postgres://myitaru:ci-only-not-a-secret@127.0.0.1:5432/myitaru
+        run: cargo sqlx prepare --check -- --all-targets --locked
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
+        env:
+          SQLX_OFFLINE: true
       - run: cargo test --locked -q
         env:
+          SQLX_OFFLINE: true
           TEST_DATABASE_URL: postgres://myitaru:ci-only-not-a-secret@127.0.0.1:5432/myitaru
 
   wa-gateway:

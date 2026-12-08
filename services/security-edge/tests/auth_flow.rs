@@ -41,19 +41,20 @@ async fn setup() -> Option<Ctx> {
     let pool = PgPool::connect(cfg.database_url()).await.unwrap();
 
     let tag = Uuid::new_v4().simple().to_string();
-    let role_id: Uuid =
-        sqlx::query_scalar("INSERT INTO roles (code, name) VALUES ($1, $1) RETURNING id")
-            .bind(format!("uji_{}", &tag[..12]))
-            .fetch_one(&pool)
-            .await
-            .unwrap();
-    let username = format!("Staf.{}", &tag[..12]);
-    sqlx::query(
-        "INSERT INTO staff_users (username, full_name, password_hash, role_id) VALUES ($1, 'Staf Uji', $2, $3)",
+    let role_id = sqlx::query_scalar!(
+        "INSERT INTO roles (code, name) VALUES ($1, $1) RETURNING id",
+        format!("uji_{}", &tag[..12])
     )
-    .bind(&username)
-    .bind(hash_password(PASSWORD).unwrap())
-    .bind(role_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let username = format!("Staf.{}", &tag[..12]);
+    sqlx::query!(
+        "INSERT INTO staff_users (username, full_name, password_hash, role_id) VALUES ($1, 'Staf Uji', $2, $3)",
+        &username,
+        hash_password(PASSWORD).unwrap(),
+        role_id
+    )
     .execute(&pool)
     .await
     .unwrap();
@@ -69,13 +70,11 @@ async fn setup() -> Option<Ctx> {
 
 impl Ctx {
     async fn cleanup(self) {
-        sqlx::query("DELETE FROM staff_users WHERE role_id = $1")
-            .bind(self.role_id)
+        sqlx::query!("DELETE FROM staff_users WHERE role_id = $1", self.role_id)
             .execute(&self.pool)
             .await
             .unwrap();
-        sqlx::query("DELETE FROM roles WHERE id = $1")
-            .bind(self.role_id)
+        sqlx::query!("DELETE FROM roles WHERE id = $1", self.role_id)
             .execute(&self.pool)
             .await
             .unwrap();
@@ -141,15 +140,17 @@ async fn login_me_logout_roundtrip() {
     // Token mentah tidak tersimpan di DB: yang tersimpan hanya HMAC-nya.
     let raw = cookie.split_once('=').unwrap().1;
     let raw_bytes = URL_SAFE_NO_PAD.decode(raw).unwrap();
-    let (sessions, raw_stored): (i64, i64) = sqlx::query_as(
-        "SELECT count(*), count(*) FILTER (WHERE s.token_hash = $2)          FROM active_sessions s JOIN staff_users u ON u.id = s.user_id WHERE u.role_id = $1",
+    let counts = sqlx::query!(
+        "SELECT count(*) AS \"sessions!\", \
+         count(*) FILTER (WHERE s.token_hash = $2) AS \"raw_stored!\" \
+         FROM active_sessions s JOIN staff_users u ON u.id = s.user_id WHERE u.role_id = $1",
+        ctx.role_id,
+        &raw_bytes
     )
-    .bind(ctx.role_id)
-    .bind(&raw_bytes)
     .fetch_one(&ctx.pool)
     .await
     .unwrap();
-    assert_eq!((sessions, raw_stored), (1, 0));
+    assert_eq!((counts.sessions, counts.raw_stored), (1, 0));
 
     let (status, body) = ctx.call("GET", "/auth/me", Some(&cookie)).await;
     assert_eq!(status, StatusCode::OK);
@@ -190,10 +191,10 @@ async fn account_locks_after_max_failures_even_with_correct_password() {
     assert!(cookie.is_none());
 
     // Kunci yang sudah lewat membuka akun kembali.
-    sqlx::query(
+    sqlx::query!(
         "UPDATE staff_users SET locked_until = now() - interval '1 second' WHERE role_id = $1",
+        ctx.role_id
     )
-    .bind(ctx.role_id)
     .execute(&ctx.pool)
     .await
     .unwrap();
@@ -216,11 +217,13 @@ async fn forged_or_missing_cookie_is_rejected() {
 #[tokio::test]
 async fn inactive_user_cannot_login() {
     let Some(ctx) = setup().await else { return };
-    sqlx::query("UPDATE staff_users SET is_active = false WHERE role_id = $1")
-        .bind(ctx.role_id)
-        .execute(&ctx.pool)
-        .await
-        .unwrap();
+    sqlx::query!(
+        "UPDATE staff_users SET is_active = false WHERE role_id = $1",
+        ctx.role_id
+    )
+    .execute(&ctx.pool)
+    .await
+    .unwrap();
     let (status, _, _) = ctx.login(&ctx.username, PASSWORD).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     ctx.cleanup().await;
