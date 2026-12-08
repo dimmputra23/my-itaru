@@ -1,5 +1,5 @@
 import type { Schemas } from "@myitaru/api-client";
-import { ClipboardCheck, FileStack, NotebookPen, Pill, Stethoscope, Syringe, Tags } from "lucide-react";
+import { ClipboardCheck, FileStack, NotebookPen, Pill, Route, Stethoscope, Syringe, Tags } from "lucide-react";
 import { useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { Badge, ErrorBanner } from "../../components/ui";
@@ -8,9 +8,11 @@ import { ModuleLayout } from "../../layout/ModuleLayout";
 import { api, unwrap } from "../../lib/api";
 import { ENCOUNTER_CLASS, ENCOUNTER_STATUS, PAYER, SEX, formatDate, formatDateTime } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
+import { AllergyBanner } from "../safety/AllergyBanner";
 import { DiagnosisTab, ProcedureTab } from "./CodingTab";
 import { CpptTab } from "./CpptTab";
 import { DossierTab } from "./DossierTab";
+import { PathwayTab } from "./PathwayTab";
 import { RxTab } from "./RxTab";
 import { SoapTab } from "./SoapTab";
 
@@ -23,6 +25,7 @@ const TABS = [
   { label: "Tindakan ICD-9-CM", icon: Syringe },
   { label: "E-Resep", icon: Pill },
   { label: "Dossier", icon: FileStack },
+  { label: "Clinical Pathway", icon: Route },
 ];
 
 export function RmePage() {
@@ -56,6 +59,7 @@ export function RmePage() {
             </span>
             <Badge tone={data.encounter.status === "in-progress" ? "blue" : "slate"}>{ENCOUNTER_STATUS[data.encounter.status]}</Badge>
           </div>
+          <AllergyBanner patientId={data.patient.id} />
           <ModuleLayout title="Rekam Medis Elektronik" category="RME" icon={ClipboardCheck} tabs={TABS}>
             {(tab) => {
               const props = { encounterId: data.encounter.id, status: data.encounter.status };
@@ -70,6 +74,8 @@ export function RmePage() {
                   return <RxTab {...props} />;
                 case "Dossier":
                   return <DossierTab {...props} />;
+                case "Clinical Pathway":
+                  return <PathwayTab {...props} />;
                 default:
                   return <SoapTab {...props} />;
               }

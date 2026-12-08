@@ -1,10 +1,9 @@
 # State (maks 2 KB, perbarui tiap subtugas selesai)
 
-- Tujuan: MYITARU PRD v4.1.0; satu domain/PR per sesi. Kredensial kosong → 503; zero-PHI audit/log.
-- Riwayat: PR #1–#34 merged; A1 (PR #33) dan A3 (PR #34) selesai. A2 PR #35 terbuka, belum merge; status tetap `[~]`, claim `aaf5251`.
-- Owner-only: Cloudflare Tunnel staging dan rotasi Fonnte/Xendit/aksita. Utang lama: SQLx `query!`, izin DB audit, retensi audit.
-- A2 branch: `dimmputra23-api-management-wa-gateway`. Alembic owns domain 17 tables + webhook delivery outbox; API key bearer scopes enforced at security-edge; webhook dispatch uses HMAC and host allowlist. Details in ADR-0030.
-- A2 validation: local focused core tests 4 passed/5 skipped, WA Gateway 6 passed, Rust fmt/clippy/tests passed; `TEST_DATABASE_URL` is unset locally.
-- CI follow-up for PR #35: migration and all 215 Python tests passed; Alembic metadata mismatch fixed. Gitleaks, PHP, TypeScript, and Rust passed.
-- Latest PR checks pass after the metadata fix; DB-backed behavior verified in CI. A2 stays `[~]`; do not merge before owner review.
-- B1 diklaim ke main (`12fffbd`), PR #38 terbuka; telemedicine memakai pemeriksaan resep farmasi bersama. Test alergi/interaksi dan dokumentasi diperbarui; pytest `test_telemedicine.py` mengumpulkan 3 tes tetapi melewati semuanya karena `TEST_DATABASE_URL` kosong; Ruff lulus. Klaim `[~]` sampai PR B1 di-merge.
+- Tujuan: C1—SQLx compile-time query validation di security-edge; zero-PHI tetap wajib.
+- Riwayat: PR #1–#39 merged; A1–A4, B2, C2 selesai. B1 PR #38 dan B5 masih aktif; jangan ubah klaim B5.
+- C1: branch `dimmputra23-sqlx-compile-time-queries-c1`, PR #42; SQLx macros + metadata `.sqlx`; Alembic tetap pemilik skema (ADR-0002).
+- C2: production audit runtime memakai `myitaru_audit_writer` (PR #39, ADR-0010-a).
+- Verifikasi C1: PostgreSQL 16 terisolasi + Alembic head; 43 tes lulus; fmt, Clippy, dan `cargo sqlx prepare --check` lulus.
+- Berikut: PR #42 terbuka; task C1 tetap `[~]` di main sampai merge, lalu tandai `[x]` dan mulai sesi baru.
+- B1: PR #38 terbuka; telemedicine memakai pemeriksaan resep farmasi bersama. Tes khusus alergi/interaksi ditulis; tiga tes telemedicine dilewati lokal karena `TEST_DATABASE_URL` kosong. Status backlog tetap `[~]` sampai merge.

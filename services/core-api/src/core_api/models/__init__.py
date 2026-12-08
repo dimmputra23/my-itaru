@@ -48,6 +48,7 @@ from core_api.models.interop import (
 from core_api.models.masterdata import Clinic, Icd9cmCode, Icd10Code, Region
 from core_api.models.monitoring import ErrorRateLog, HardwareBridgeStatus, ServiceHealthMetric
 from core_api.models.nutrition import DietOrder, MealDistribution, NutritionAssessment
+from core_api.models.pathway import PathwayStep, PathwayTemplate, PathwayVariance
 from core_api.models.pharmacy import (
     DefectaOrder,
     ItemBatch,
@@ -144,6 +145,9 @@ __all__ = [
     "IhsPatientMapping",
     "IhsPractitionerMapping",
     "Patient",
+    "PathwayStep",
+    "PathwayTemplate",
+    "PathwayVariance",
     "PatientAllergy",
     "ProcedureIcd9",
     "Region",

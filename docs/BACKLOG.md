@@ -36,23 +36,23 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 | Status | ID | Tugas | Tabel / cakupan | Tergantung | ADR | Pemegang | PR |
 |---|---|---|---|---|---|---|---|
 | `[x]` | A1 | Domain 16 System Monitoring | `service_health_metrics`, `hardware_bridge_status`, `error_rate_logs` (izin `command_center.read`) | – | 0029 | claude · feat/system-monitoring · 2026-12-07 | #33 |
-| `[~]` | A2 | Domain 17 API Management & WA Gateway (core-api + Laravel WA Gateway) | `api_keys`, `external_bridge_configs`, `webhook_subscriptions`, `wa_device_sessions`, `wa_message_outbox` (secret hanya hash/env; izin `admin.api_keys.manage`, `admin.wa.pair`) | – | 0030 | claude · dimmputra23-api-management-wa-gateway · 2026-12-07 | #35 |
+| `[x]` | A2 | Domain 17 API Management & WA Gateway (core-api + Laravel WA Gateway) | `api_keys`, `external_bridge_configs`, `webhook_subscriptions`, `wa_device_sessions`, `wa_message_outbox` (secret hanya hash/env; izin `admin.api_keys.manage`, `admin.wa.pair`) | – | 0030 | claude · dimmputra23-api-management-wa-gateway · 2026-12-07 | #35 |
 | `[x]` | A3 | Domain 18 Disaster Recovery | `backup_schedules`, `backup_archives`, `restore_verification_logs` (izin `admin.backup.manage`) | – | 0031 | claude · feat/disaster-recovery · 2026-12-07 | #34 |
-| `[~]` | A4 | Domain 19 Clinical Pathway (tertaut kunjungan/RME) | `pathway_templates`, `pathway_steps`, `pathway_variances` | – | 0032 | claude · feat/clinical-pathway · 2026-12-07 | |
+| `[x]` | A4 | Domain 19 Clinical Pathway (tertaut kunjungan/RME) | `pathway_templates`, `pathway_steps`, `pathway_variances` | – | 0032 | claude · feat/clinical-pathway · 2026-12-07 | #36 |
 
 ## B. Lanjutan domain yang sudah ada
 
 | Status | ID | Tugas | File utama | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|---|
 | `[~]` | B1 | Patient Safety: cek alergi & interaksi di resep telemedicine | `telemedicine.py` (pakai `pharmacy_rx.safety_warnings`) | – | claude · dimmputra23-telemedicine-safety-checks-b1 · 2026-12-07 | #38 |
-| `[ ]` | B2 | Patient Safety: alergi tampil di Patient 360 / RME | `apps/web-core/src/modules/rme/` | – | | |
+| `[x]` | B2 | Patient Safety: alergi tampil di Patient 360 / RME | `apps/web-core/src/modules/rme/` | – | claude · feat/rme-allergy-banner · 2026-12-07 | #37 |
 | `[ ]` | B3 | Patient Safety: penanda batas lapor insiden 2×24 jam + formulir RCA grading merah | `safety.py`, `models/safety.py` | B1 | | |
 | `[ ]` | B4 | Patient Safety: interaksi per zat aktif/KFA + cek dosis maksimum | `safety.py`, `pharmacy_rx.py` | B3 | | |
-| `[ ]` | B5 | Multi-Branch: kolom `branch_id` di kunjungan/stok/staf/poli + pelingkupan akses per cabang | `encounters.py`, `pharmacy.py`, `hr.py`, `masterdata*.py` | – | | |
+| `[~]` | B5 | Multi-Branch: kolom `branch_id` di kunjungan/stok/staf/poli + pelingkupan akses per cabang | `encounters.py`, `pharmacy.py`, `hr.py`, `masterdata*.py` | – | claude · feat/multi-branch-scope · 2026-12-08 | |
 | `[ ]` | B6 | Multi-Branch: `timezone` cabang gantikan `FACILITY_TIMEZONE`; kunjungan otomatis saat transfer `completed` | `branches.py`, `hr.py` (`facility_today`) | B5 | | |
 | `[ ]` | B7 | Portal: OTP & sesi pasien di security-edge (Rust) | `services/security-edge/` | – | | |
 | `[ ]` | B8 | Portal: endpoint sisi pasien (booking/intake/check-in mandiri, unduh hasil/resume/tagihan) | `portal.py` | B7 | | |
-| `[ ]` | B9 | Portal: pengingat obat via WA | `portal.py`, WA gateway | A2 | | |
+| `[~]` | B9 | Portal: pengingat obat via WA | `portal.py`, WA gateway | A2 | copilot · feat/wa-medication-reminders · 2026-12-08 | |
 | `[ ]` | B10 | Dashboard lintas cabang / Command Center | web-core dashboard | A1, B5 | | |
 
 Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6 menyentuh `encounters` — jangan paralel dengan tugas lain yang mengubah kunjungan.
@@ -61,8 +61,8 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 
 | Status | ID | Tugas | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|
-| `[ ]` | C1 | security-edge: SQLx ke `query!` + `sqlx prepare` (ADR-0002) | – | | |
-| `[ ]` | C2 | Role DB produksi INSERT/SELECT-only untuk tabel audit | – | | |
+| `[x]` | C1 | security-edge: SQLx ke `query!` + `sqlx prepare` (ADR-0002) | – | Copilot · dimmputra23-sqlx-compile-time-queries-c1 · 2026-12-08 | #42 |
+| `[~]` | C2 | Role DB produksi INSERT/SELECT-only untuk tabel audit | – | claude · dimmputra23-audit-database-role-c2 · 2026-12-07 | #39 |
 | `[ ]` | C3 | Kebijakan & job masa simpan audit | C2 | | |
 
 ## D. Penutup

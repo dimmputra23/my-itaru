@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"existing!\" FROM staff_users",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "existing!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a6d03002d37280a9de30ecf6d2dcbf0c279de4fe234206134c44cbd1c1070183"
+}

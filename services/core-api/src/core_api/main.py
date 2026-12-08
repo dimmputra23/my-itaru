@@ -21,6 +21,7 @@ from core_api import (
     masterdata_api,
     monitoring,
     nutrition,
+    pathway,
     patients,
     pharmacy,
     pharmacy_rx,
@@ -64,6 +65,7 @@ app.include_router(branches.router)
 app.include_router(safety.router)
 app.include_router(monitoring.router)
 app.include_router(backup.router)
+app.include_router(pathway.router)
 
 
 @app.exception_handler(RequestValidationError)
