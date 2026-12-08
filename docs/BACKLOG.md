@@ -52,7 +52,7 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 | `[ ]` | B6 | Multi-Branch: `timezone` cabang gantikan `FACILITY_TIMEZONE`; kunjungan otomatis saat transfer `completed` | `branches.py`, `hr.py` (`facility_today`) | B5 | | |
 | `[ ]` | B7 | Portal: OTP & sesi pasien di security-edge (Rust) | `services/security-edge/` | – | | |
 | `[ ]` | B8 | Portal: endpoint sisi pasien (booking/intake/check-in mandiri, unduh hasil/resume/tagihan) | `portal.py` | B7 | | |
-| `[ ]` | B9 | Portal: pengingat obat via WA | `portal.py`, WA gateway | A2 | | |
+| `[~]` | B9 | Portal: pengingat obat via WA | `portal.py`, WA gateway | A2 | copilot · feat/wa-medication-reminders · 2026-12-08 | |
 | `[ ]` | B10 | Dashboard lintas cabang / Command Center | web-core dashboard | A1, B5 | | |
 
 Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6 menyentuh `encounters` — jangan paralel dengan tugas lain yang mengubah kunjungan.
@@ -61,7 +61,7 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 
 | Status | ID | Tugas | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|
-| `[ ]` | C1 | security-edge: SQLx ke `query!` + `sqlx prepare` (ADR-0002) | – | | |
+| `[~]` | C1 | security-edge: SQLx ke `query!` + `sqlx prepare` (ADR-0002) | – | Copilot · dimmputra23-sqlx-compile-time-queries-c1 · 2026-12-08 | |
 | `[~]` | C2 | Role DB produksi INSERT/SELECT-only untuk tabel audit | – | claude · dimmputra23-audit-database-role-c2 · 2026-12-07 | #39 |
 | `[ ]` | C3 | Kebijakan & job masa simpan audit | C2 | | |
 
