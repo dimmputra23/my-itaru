@@ -15,7 +15,7 @@ from fastapi import APIRouter, Query, status
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Connection, RowMapping, text
 
-from core_api import audit
+from core_api import audit, branch_scope
 from core_api.clinical_notes import encounter_status
 from core_api.edge_auth import Staff
 from core_api.errors import ApiError
@@ -654,11 +654,17 @@ def use_consumable(
     batches = (
         conn.execute(
             text(
-                "SELECT id, item_id, location, batch_no, expires_on, qty_on_hand "
+                "SELECT id, item_id, location, batch_no, expires_on, qty_on_hand "  # noqa: S608 - konstan
                 "FROM item_batches WHERE item_id = :i AND location = :l AND qty_on_hand > 0 "
+                f"AND {branch_scope.clause('branch_id')} "
                 "AND expires_on > :today ORDER BY expires_on, batch_no FOR UPDATE"
             ),
-            {"i": body.item_id, "l": body.location, "today": facility_today(settings)},
+            {
+                "i": body.item_id,
+                "l": body.location,
+                "today": facility_today(settings),
+                "scope_branch": branch_scope.staff_branch(conn, staff),
+            },
         )
         .mappings()
         .all()

@@ -100,6 +100,10 @@ class Encounter(Base):
         ForeignKey("staff_users.id", ondelete="RESTRICT")
     )
     payer_type: Mapped[str] = mapped_column(String(16))
+    # ADR-0033: NULL = berlaku semua cabang.
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("branches.id", ondelete="RESTRICT"), index=True
+    )
     started_at: Mapped[datetime] = _created_at()
     # ADR-0016: waktu pertama masuk in-progress, untuk statusHistory FHIR.
     in_progress_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

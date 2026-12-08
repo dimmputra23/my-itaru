@@ -12,7 +12,7 @@ from fastapi import APIRouter, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Connection, RowMapping, text
 
-from core_api import audit
+from core_api import audit, branch_scope
 from core_api.clinical_notes import lock_drafts
 from core_api.dossiers import finalize_drafts
 from core_api.edge_auth import Staff, StaffContext
@@ -49,6 +49,7 @@ class EncounterCreate(BaseModel):
     payer_type: Literal["umum", "bpjs", "asuransi"]
     clinic_id: uuid.UUID | None = None
     practitioner_id: uuid.UUID | None = None
+    branch_id: uuid.UUID | None = None
 
 
 class StatusChange(BaseModel):
@@ -65,14 +66,17 @@ class EncounterView(BaseModel):
     clinic_id: uuid.UUID | None
     practitioner_id: uuid.UUID | None
     payer_type: str
+    branch_id: uuid.UUID | None
     started_at: datetime
     ended_at: datetime | None
 
 
 _COLUMNS = (
     "id, patient_id, encounter_class, status, clinic_id, practitioner_id, payer_type, "
-    "started_at, ended_at"
+    "branch_id, started_at, ended_at"
 )
+
+_SCOPED = branch_scope.clause("branch_id")
 
 
 def _view(row: RowMapping) -> EncounterView:
@@ -100,10 +104,18 @@ def create_encounter(body: EncounterCreate, staff: Staff, conn: Conn) -> Encount
         raise ApiError(422, "CLINIC_REQUIRED", "Kunjungan rawat jalan wajib memilih poli.")
     if not _exists(conn, "SELECT 1 FROM patients WHERE id = :v AND is_active", body.patient_id):
         raise ApiError(422, "UNKNOWN_PATIENT", "Pasien tidak ditemukan atau nonaktif.")
-    if body.clinic_id and not _exists(
-        conn, "SELECT 1 FROM clinics WHERE id = :v AND is_active", body.clinic_id
-    ):
-        raise ApiError(422, "UNKNOWN_CLINIC", "Poli tidak ditemukan atau nonaktif.")
+    branch = branch_scope.assign(conn, branch_scope.staff_branch(conn, staff), body.branch_id)
+    if body.clinic_id:
+        clinic = conn.execute(
+            text("SELECT branch_id FROM clinics WHERE id = :v AND is_active"), {"v": body.clinic_id}
+        ).one_or_none()
+        if clinic is None:
+            raise ApiError(422, "UNKNOWN_CLINIC", "Poli tidak ditemukan atau nonaktif.")
+        if clinic.branch_id is not None:
+            if branch is None:
+                branch = clinic.branch_id
+            elif clinic.branch_id != branch:
+                raise ApiError(422, "CLINIC_BRANCH_MISMATCH", "Poli bukan milik cabang ini.")
     if body.practitioner_id and not _exists(
         conn, "SELECT 1 FROM staff_users WHERE id = :v AND is_active", body.practitioner_id
     ):
@@ -113,8 +125,8 @@ def create_encounter(body: EncounterCreate, staff: Staff, conn: Conn) -> Encount
         conn.execute(
             text(
                 "INSERT INTO encounters (patient_id, encounter_class, status, clinic_id, "  # noqa: S608 - konstan
-                "practitioner_id, payer_type, created_by) VALUES (:p, :c, 'arrived', :clinic, "
-                f":pr, :payer, :by) RETURNING {_COLUMNS}"
+                "practitioner_id, payer_type, branch_id, created_by) VALUES (:p, :c, 'arrived', "
+                f":clinic, :pr, :payer, :br, :by) RETURNING {_COLUMNS}"
             ),
             {
                 "p": body.patient_id,
@@ -122,6 +134,7 @@ def create_encounter(body: EncounterCreate, staff: Staff, conn: Conn) -> Encount
                 "clinic": body.clinic_id,
                 "pr": body.practitioner_id,
                 "payer": body.payer_type,
+                "br": branch,
                 "by": staff.user_id,
             },
         )
@@ -143,8 +156,8 @@ def get_encounter(encounter_id: uuid.UUID, staff: Staff, conn: Conn) -> Encounte
     staff.require_any(READ, REGISTER)
     row = (
         conn.execute(
-            text(f"SELECT {_COLUMNS} FROM encounters WHERE id = :id"),  # noqa: S608 - konstan
-            {"id": encounter_id},
+            text(f"SELECT {_COLUMNS} FROM encounters WHERE id = :id AND {_SCOPED}"),  # noqa: S608 - konstan
+            {"id": encounter_id, "scope_branch": branch_scope.staff_branch(conn, staff)},
         )
         .mappings()
         .one_or_none()
@@ -161,7 +174,8 @@ def change_status(
 ) -> EncounterView:
     staff.require_any(*STATUS_PERMISSIONS.get(body.status, ()))
     current = conn.execute(
-        text("SELECT status FROM encounters WHERE id = :id FOR UPDATE"), {"id": encounter_id}
+        text(f"SELECT status FROM encounters WHERE id = :id AND {_SCOPED} FOR UPDATE"),  # noqa: S608 - konstan
+        {"id": encounter_id, "scope_branch": branch_scope.staff_branch(conn, staff)},
     ).scalar_one_or_none()
     if current is None:
         raise _not_found()
@@ -215,10 +229,14 @@ def list_patient_encounters(
     rows = (
         conn.execute(
             text(
-                f"SELECT {_COLUMNS} FROM encounters WHERE patient_id = :p "  # noqa: S608 - konstan
+                f"SELECT {_COLUMNS} FROM encounters WHERE patient_id = :p AND {_SCOPED} "  # noqa: S608 - konstan
                 "ORDER BY started_at DESC LIMIT :n"
             ),
-            {"p": patient_id, "n": LIST_LIMIT},
+            {
+                "p": patient_id,
+                "n": LIST_LIMIT,
+                "scope_branch": branch_scope.staff_branch(conn, staff),
+            },
         )
         .mappings()
         .all()

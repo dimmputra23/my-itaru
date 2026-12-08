@@ -87,6 +87,10 @@ class Clinic(Base):
     bpjs_poli_code: Mapped[str | None] = mapped_column(String(16))
     # ADR-0016: id Location SATUSEHAT, diisi admin dari portal SATUSEHAT.
     satusehat_location_id: Mapped[str | None] = mapped_column(String(64))
+    # ADR-0033: NULL = berlaku semua cabang.
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("branches.id", ondelete="RESTRICT"), index=True
+    )
     is_active: Mapped[bool] = _active()
 
     __table_args__ = (

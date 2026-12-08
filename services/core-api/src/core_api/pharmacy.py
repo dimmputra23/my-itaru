@@ -13,7 +13,7 @@ from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Connection, RowMapping, text
 
-from core_api import audit
+from core_api import audit, branch_scope
 from core_api.config import Settings
 from core_api.edge_auth import Staff, StaffContext
 from core_api.errors import ApiError
@@ -255,7 +255,7 @@ def move_stock(
     return balance
 
 
-BATCH_COLS = "id, item_id, location, batch_no, expires_on, qty_on_hand"
+BATCH_COLS = "id, item_id, branch_id, location, batch_no, expires_on, qty_on_hand"
 
 
 def lock_batch(conn: Connection, batch_id: uuid.UUID) -> RowMapping:
@@ -272,25 +272,40 @@ def lock_batch(conn: Connection, batch_id: uuid.UUID) -> RowMapping:
     return row
 
 
+def lock_scoped_batch(conn: Connection, staff: StaffContext, batch_id: uuid.UUID) -> RowMapping:
+    """Seperti `lock_batch`, tetapi batch cabang lain dianggap tidak ada (ADR-0033)."""
+    batch = lock_batch(conn, batch_id)
+    if not branch_scope.visible(branch_scope.staff_branch(conn, staff), batch["branch_id"]):
+        raise ApiError(404, "BATCH_NOT_FOUND", "Batch tidak ditemukan.")
+    return batch
+
+
 def upsert_batch(
-    conn: Connection, item_id: uuid.UUID, location: str, batch_no: str, expires_on: date
+    conn: Connection,
+    item_id: uuid.UUID,
+    location: str,
+    batch_no: str,
+    expires_on: date,
+    branch_id: uuid.UUID | None,
 ) -> RowMapping:
     """Batch tujuan (dibuat bila belum ada), terkunci untuk mutasi."""
+    params = {"i": item_id, "br": branch_id, "l": location, "b": batch_no, "e": expires_on}
     conn.execute(
         text(
-            "INSERT INTO item_batches (item_id, location, batch_no, expires_on) "
-            "VALUES (:i, :l, :b, :e) ON CONFLICT (item_id, location, batch_no, expires_on) "
-            "DO NOTHING"
+            "INSERT INTO item_batches (item_id, branch_id, location, batch_no, expires_on) "
+            "VALUES (:i, :br, :l, :b, :e) "
+            "ON CONFLICT (item_id, branch_id, location, batch_no, expires_on) DO NOTHING"
         ),
-        {"i": item_id, "l": location, "b": batch_no, "e": expires_on},
+        params,
     )
     return (
         conn.execute(
             text(
                 f"SELECT {BATCH_COLS} FROM item_batches WHERE item_id = :i AND location = :l "  # noqa: S608 - konstan
-                "AND batch_no = :b AND expires_on = :e FOR UPDATE"
+                "AND batch_no = :b AND expires_on = :e "
+                "AND branch_id IS NOT DISTINCT FROM CAST(:br AS uuid) FOR UPDATE"
             ),
-            {"i": item_id, "l": location, "b": batch_no, "e": expires_on},
+            params,
         )
         .mappings()
         .one()
@@ -303,6 +318,7 @@ class BatchView(BaseModel):
     item_code: str
     item_name: str
     uom: str
+    branch_id: uuid.UUID | None
     location: str
     batch_no: str
     expires_on: date
@@ -319,6 +335,7 @@ class Receive(BaseModel):
     expires_on: date
     quantity: int = Field(gt=0, le=10_000_000)
     defecta_order_id: uuid.UUID | None = None
+    branch_id: uuid.UUID | None = None
 
 
 class Transfer(BaseModel):
@@ -379,7 +396,8 @@ def receive_stock(body: Receive, staff: Staff, conn: Conn, settings: SettingsDep
             ),
             {"id": body.defecta_order_id},
         )
-    batch = upsert_batch(conn, body.item_id, body.location, body.batch_no, body.expires_on)
+    branch = branch_scope.assign(conn, branch_scope.staff_branch(conn, staff), body.branch_id)
+    batch = upsert_batch(conn, body.item_id, body.location, body.batch_no, body.expires_on, branch)
     balance = move_stock(
         conn, batch, body.quantity, "receive", staff, defecta_order_id=body.defecta_order_id
     )
@@ -400,7 +418,7 @@ def receive_stock(body: Receive, staff: Staff, conn: Conn, settings: SettingsDep
 def transfer_stock(body: Transfer, staff: Staff, conn: Conn) -> MoveResult:
     """Mutasi antar gudang/depo: batch sumber berkurang, batch sama di tujuan bertambah."""
     staff.require_any(STOCK)
-    source = lock_batch(conn, body.batch_id)
+    source = lock_scoped_batch(conn, staff, body.batch_id)
     if source["location"] == body.to_location:
         raise ApiError(409, "SAME_LOCATION", "Lokasi tujuan sama dengan asal.")
     item = load_item(conn, source["item_id"])
@@ -408,7 +426,12 @@ def transfer_stock(body: Transfer, staff: Staff, conn: Conn) -> MoveResult:
         staff.require_any(NARCOTIC)
     move_stock(conn, source, -body.quantity, "transfer_out", staff)
     target = upsert_batch(
-        conn, source["item_id"], body.to_location, source["batch_no"], source["expires_on"]
+        conn,
+        source["item_id"],
+        body.to_location,
+        source["batch_no"],
+        source["expires_on"],
+        source["branch_id"],
     )
     balance = move_stock(conn, target, body.quantity, "transfer_in", staff)
     audit.record(
@@ -425,7 +448,7 @@ def transfer_stock(body: Transfer, staff: Staff, conn: Conn) -> MoveResult:
 def adjust_stock(body: Adjust, staff: Staff, conn: Conn) -> MoveResult:
     """Koreksi stok opname/rusak; obat terkendali butuh izin narkotika."""
     staff.require_any(STOCK)
-    batch = lock_batch(conn, body.batch_id)
+    batch = lock_scoped_batch(conn, staff, body.batch_id)
     if is_controlled(load_item(conn, batch["item_id"])):
         staff.require_any(NARCOTIC)
     balance = move_stock(conn, batch, body.quantity_delta, "adjust", staff, note=body.reason)
@@ -440,7 +463,8 @@ def adjust_stock(body: Adjust, staff: Staff, conn: Conn) -> MoveResult:
 
 
 _BATCH_SELECT = (
-    "SELECT b.id, b.item_id, i.code AS item_code, i.name AS item_name, i.uom, b.location, "
+    "SELECT b.id, b.item_id, i.code AS item_code, i.name AS item_name, i.uom, b.branch_id, "
+    "b.location, "
     "b.batch_no, b.expires_on, b.qty_on_hand, b.expires_on <= :today AS expired "
     "FROM item_batches b JOIN items_catalog i ON i.id = b.item_id"
 )
@@ -457,8 +481,9 @@ def list_stock(
     include_empty: bool = False,
 ) -> dict[str, list[BatchView]]:
     staff.require_any(*PHARMACY_ANY)
-    clauses = ["(:empty OR b.qty_on_hand > 0)"]
+    clauses = ["(:empty OR b.qty_on_hand > 0)", branch_scope.clause("b.branch_id")]
     params: dict[str, object] = {
+        "scope_branch": branch_scope.staff_branch(conn, staff),
         "today": facility_today(settings),
         "empty": include_empty,
         "n": LIST_LIMIT,
@@ -495,9 +520,14 @@ def expiring_stock(
     rows = conn.execute(
         text(
             f"{_BATCH_SELECT} WHERE b.qty_on_hand > 0 AND b.expires_on <= :limit "
-            "ORDER BY b.expires_on, i.name LIMIT :n"
+            f"AND {branch_scope.clause('b.branch_id')} ORDER BY b.expires_on, i.name LIMIT :n"
         ),
-        {"today": today, "limit": today + timedelta(days=days), "n": LIST_LIMIT},
+        {
+            "today": today,
+            "limit": today + timedelta(days=days),
+            "n": LIST_LIMIT,
+            "scope_branch": branch_scope.staff_branch(conn, staff),
+        },
     ).mappings()
     return {"items": [BatchView(**dict(r)) for r in rows]}
 
@@ -530,8 +560,12 @@ def stock_cards(
 ) -> dict[str, list[StockCardView]]:
     staff.require_any(*PHARMACY_ANY)
     load_item(conn, item_id)
-    clauses = ["c.item_id = :item"]
-    params: dict[str, object] = {"item": item_id, "n": 500}
+    clauses = ["c.item_id = :item", branch_scope.clause("b.branch_id")]
+    params: dict[str, object] = {
+        "item": item_id,
+        "n": 500,
+        "scope_branch": branch_scope.staff_branch(conn, staff),
+    }
     if location:
         clauses.append("c.location = :loc")
         params["loc"] = location
