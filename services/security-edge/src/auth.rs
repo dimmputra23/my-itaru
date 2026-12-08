@@ -124,7 +124,6 @@ pub struct StaffProfile {
     pub role: String,
 }
 
-#[derive(sqlx::FromRow)]
 struct LoginRow {
     id: Uuid,
     username: String,
@@ -142,13 +141,14 @@ async fn login(
     headers: HeaderMap,
     Json(req): Json<LoginRequest>,
 ) -> Result<Response, ApiError> {
-    let row: Option<LoginRow> = sqlx::query_as(
+    let row = sqlx::query_as!(
+        LoginRow,
         "SELECT u.id, u.username, u.full_name, r.code AS role, u.password_hash, \
                 u.is_active, u.locked_until \
          FROM staff_users u JOIN roles r ON r.id = u.role_id \
          WHERE lower(u.username) = lower($1)",
+        &req.username
     )
-    .bind(&req.username)
     .fetch_optional(&state.pool)
     .await?;
 
@@ -184,21 +184,21 @@ async fn login(
         .map(|s| s.chars().take(MAX_USER_AGENT).collect::<String>());
 
     let mut tx = state.pool.begin().await?;
-    sqlx::query(
+    sqlx::query!(
         "UPDATE staff_users SET failed_login_count = 0, locked_until = NULL, \
          last_login_at = now(), updated_at = now() WHERE id = $1",
+        user.id
     )
-    .bind(user.id)
     .execute(&mut *tx)
     .await?;
-    let session_id: Uuid = sqlx::query_scalar(
+    let session_id = sqlx::query_scalar!(
         "INSERT INTO active_sessions (user_id, token_hash, expires_at, user_agent) \
          VALUES ($1, $2, now() + make_interval(hours => $3), $4) RETURNING id",
+        user.id,
+        &token.hash[..],
+        i32::try_from(state.session_ttl_hours).map_err(|_| ApiError::internal())?,
+        user_agent
     )
-    .bind(user.id)
-    .bind(&token.hash[..])
-    .bind(i32::try_from(state.session_ttl_hours).map_err(|_| ApiError::internal())?)
-    .bind(user_agent)
     .fetch_one(&mut *tx)
     .await?;
     audit::record(
@@ -252,7 +252,7 @@ async fn audit_login_denied(
 
 /// Gagal ke-5 mengunci akun 15 menit. Kunci yang sudah lewat mereset hitungan.
 async fn record_failure(state: &AppState, user_id: Uuid) -> Result<(), ApiError> {
-    sqlx::query(
+    sqlx::query!(
         "UPDATE staff_users SET \
            failed_login_count = CASE WHEN locked_until IS NOT NULL AND locked_until <= now() \
                                      THEN 1 ELSE failed_login_count + 1 END, \
@@ -262,10 +262,10 @@ async fn record_failure(state: &AppState, user_id: Uuid) -> Result<(), ApiError>
              ELSE locked_until END, \
            updated_at = now() \
          WHERE id = $1",
+        user_id,
+        MAX_FAILED_LOGINS,
+        LOCK_MINUTES
     )
-    .bind(user_id)
-    .bind(MAX_FAILED_LOGINS)
-    .bind(LOCK_MINUTES)
     .execute(&state.pool)
     .await?;
     Ok(())
@@ -281,14 +281,15 @@ pub(crate) async fn authenticate(
     headers: &HeaderMap,
 ) -> Result<StaffProfile, ApiError> {
     let hash = session_hash(state, headers).ok_or_else(ApiError::unauthenticated)?;
-    let profile: Option<StaffProfile> = sqlx::query_as(
+    let profile = sqlx::query_as!(
+        StaffProfile,
         "UPDATE active_sessions s SET last_seen_at = now() \
          FROM staff_users u JOIN roles r ON r.id = u.role_id \
          WHERE s.user_id = u.id AND s.token_hash = $1 AND s.revoked_at IS NULL \
            AND s.expires_at > now() AND u.is_active \
          RETURNING s.id AS session_id, u.id, u.username, u.full_name, r.code AS role",
+        &hash[..]
     )
-    .bind(&hash[..])
     .fetch_optional(&state.pool)
     .await?;
     profile.ok_or_else(ApiError::unauthenticated)
@@ -297,19 +298,19 @@ pub(crate) async fn authenticate(
 async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Result<Response, ApiError> {
     if let Some(hash) = session_hash(&state, &headers) {
         let mut tx = state.pool.begin().await?;
-        let revoked: Option<(Uuid, Uuid)> = sqlx::query_as(
+        let revoked = sqlx::query!(
             "UPDATE active_sessions SET revoked_at = now() \
              WHERE token_hash = $1 AND revoked_at IS NULL RETURNING id, user_id",
+            &hash[..]
         )
-        .bind(&hash[..])
         .fetch_optional(&mut *tx)
         .await?;
-        if let Some((session_id, user_id)) = revoked {
+        if let Some(revoked) = revoked {
             audit::record(
                 &mut *tx,
                 Entry {
-                    actor: Actor::Staff(Some(user_id)),
-                    session_id: Some(session_id),
+                    actor: Actor::Staff(Some(revoked.user_id)),
+                    session_id: Some(revoked.id),
                     action: "auth.logout",
                     resource: None,
                     outcome: Outcome::Success,

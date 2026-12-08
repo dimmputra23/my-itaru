@@ -64,28 +64,27 @@ pub async fn create_first_admin(
 
     let mut tx = pool.begin().await?;
     // Kunci tabel agar dua bootstrap bersamaan tidak sama-sama lolos cek "belum ada staf".
-    sqlx::query("LOCK TABLE staff_users IN EXCLUSIVE MODE")
+    sqlx::query!("LOCK TABLE staff_users IN EXCLUSIVE MODE")
         .execute(&mut *tx)
         .await?;
-    let existing: i64 = sqlx::query_scalar("SELECT count(*) FROM staff_users")
+    let existing = sqlx::query_scalar!("SELECT count(*) AS \"existing!\" FROM staff_users")
         .fetch_one(&mut *tx)
         .await?;
     if existing > 0 {
         return Err(BootstrapError::AlreadyInitialized);
     }
-    let role_id: Option<Uuid> =
-        sqlx::query_scalar("SELECT id FROM roles WHERE code = 'super_admin'")
-            .fetch_optional(&mut *tx)
-            .await?;
+    let role_id = sqlx::query_scalar!("SELECT id FROM roles WHERE code = 'super_admin'")
+        .fetch_optional(&mut *tx)
+        .await?;
     let role_id = role_id.ok_or(BootstrapError::MissingRole)?;
-    let id: Uuid = sqlx::query_scalar(
+    let id = sqlx::query_scalar!(
         "INSERT INTO staff_users (username, full_name, password_hash, role_id) \
          VALUES ($1, $2, $3, $4) RETURNING id",
+        username,
+        full_name,
+        hash,
+        role_id
     )
-    .bind(username)
-    .bind(full_name)
-    .bind(hash)
-    .bind(role_id)
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;

@@ -195,7 +195,6 @@ fn api_key_token(headers: &HeaderMap) -> Result<&str, ApiError> {
     Ok(token)
 }
 
-#[derive(sqlx::FromRow)]
 struct ApiKeyIdentity {
     session_id: uuid::Uuid,
     id: uuid::Uuid,
@@ -208,7 +207,8 @@ struct ApiKeyIdentity {
 async fn api_key_user(state: &AppState, token: &str) -> Result<CurrentUser, ApiError> {
     let key_hash = Sha256::digest(token.as_bytes());
     let prefix = &token[..12];
-    let row = sqlx::query_as::<_, ApiKeyIdentity>(
+    let row = sqlx::query_as!(
+        ApiKeyIdentity,
         "SELECT k.id AS session_id, u.id, u.username, u.full_name, r.code AS role, k.permissions \
          FROM api_keys k \
          JOIN staff_users u ON u.id = k.created_by \
@@ -223,9 +223,9 @@ async fn api_key_user(state: &AppState, token: &str) -> Result<CurrentUser, ApiE
                  SELECT 1 FROM role_permissions rp WHERE rp.permission = kp.permission \
                ) \
            )",
+        prefix,
+        &key_hash[..]
     )
-    .bind(prefix)
-    .bind(&key_hash[..])
     .fetch_optional(&state.pool)
     .await?
     .ok_or_else(ApiError::unauthenticated)?;

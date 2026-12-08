@@ -1,9 +1,8 @@
 # State (maks 2 KB, perbarui tiap subtugas selesai)
 
-- Tujuan: MYITARU PRD v4.1.0; zero-PHI audit/log. Sesi ini mengerjakan C2: role DB audit produksi.
-- Riwayat: PR #1–#37 merged; A1–A4 dan B2 selesai. B1 sedang dikerjakan sesi lain; B5 diklaim di main.
-- Klaim C2 `[~]` di main lewat commit `258ad0d66e4c0d2e852b3b7b680fdcb5dba1ce60`; branch `dimmputra23-audit-database-role-c2`.
-- Keputusan: `myitaru_audit_owner` NOLOGIN memiliki objek audit; `myitaru_audit_writer` NOLOGIN memberi runtime hanya SELECT/INSERT + sequence USAGE. DBA jalankan `infra/postgres/audit-role.sql` sesudah migrasi.
-- File: SQL provisioning, tes ACL audit, ADR-0010-a, CLAUDE/CODEMAP core-api dan security-edge.
-- Verifikasi: PostgreSQL 16 terisolasi; provisioning dijalankan dua kali; runtime INSERT/SELECT lulus, UPDATE/DELETE/TRUNCATE ditolak; 8 tes audit lulus; Ruff lulus.
-- Berikut: PR #39 terbuka; C2 tetap `[~]` sampai merge. Jangan terapkan script ke DB produksi.
+- Tujuan: C1—SQLx compile-time query validation di security-edge; zero-PHI tetap wajib.
+- Riwayat: PR #1–#39 merged; A1–A4, B2, C2 selesai. B1 dan B5 masih dikerjakan sesi lain.
+- C1: branch `dimmputra23-sqlx-compile-time-queries-c1`, PR #42; SQLx macros + metadata `.sqlx`; Alembic tetap pemilik skema (ADR-0002).
+- C2: production audit runtime memakai `myitaru_audit_writer` (PR #39, ADR-0010-a).
+- Verifikasi C1: PostgreSQL 16 terisolasi + Alembic head; 43 tes lulus; fmt, Clippy, dan `cargo sqlx prepare --check` lulus.
+- Berikut: PR #42 terbuka; task C1 tetap `[~]` di main sampai merge, lalu tandai `[x]` dan mulai sesi baru.

@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT doc_type, doc_number, content_sha256, key_id, issued_at, revoked_at FROM document_registry WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "doc_type",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "document_registry",
+            "name": "doc_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "doc_number",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "document_registry",
+            "name": "doc_number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "content_sha256",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "document_registry",
+            "name": "content_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "key_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "document_registry",
+            "name": "key_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "issued_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "document_registry",
+            "name": "issued_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "revoked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "document_registry",
+            "name": "revoked_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "8ac497cc1f384d9a63381ba7636ac9bedb8e204d81b0fadf98d70b3be3ea9e7a"
+}
