@@ -729,14 +729,14 @@ def enqueue_medication_reminder(
         raise ApiError(409, "PORTAL_ENCOUNTER_NOT_FINISHED", "Kunjungan belum selesai.")
     if not encounter.is_active:
         raise ApiError(409, "PORTAL_PATIENT_INACTIVE", "Pasien tidak aktif.")
-    if not encounter.phone:
-        raise ApiError(409, "PORTAL_PATIENT_PHONE_MISSING", "Pasien belum memiliki nomor WA.")
     if not encounter.has_dispensed_medicine:
         raise ApiError(
             409,
             "PORTAL_NO_DISPENSED_MEDICATION",
             "Tidak ada obat yang telah diserahkan pada kunjungan ini.",
         )
+    if not encounter.phone:
+        raise ApiError(409, "PORTAL_PATIENT_PHONE_MISSING", "Pasien belum memiliki nomor WA.")
 
     return queue_wa_message(
         conn,
