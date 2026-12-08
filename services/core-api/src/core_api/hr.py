@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Connection, RowMapping, text
 from sqlalchemy.exc import IntegrityError
 
-from core_api import audit
+from core_api import audit, branch_scope
 from core_api.config import Settings, get_settings
 from core_api.edge_auth import Staff, StaffContext
 from core_api.errors import ApiError
@@ -86,13 +86,14 @@ def checked(conn: Connection, sql: str, params: dict, code: str, message: str) -
 # ---------- pegawai ----------
 
 EMPLOYEE_COLS = (
-    "id, staff_user_id, employee_no, full_name, unit, position, profession, is_active, "
-    "hired_on, work_phone, work_email, str_number, str_expires_on, sip_number, sip_expires_on"
+    "id, staff_user_id, branch_id, employee_no, full_name, unit, position, profession, "
+    "is_active, hired_on, work_phone, work_email, str_number, str_expires_on, sip_number, "
+    "sip_expires_on"
 )
 EMPLOYEE_BY_ID = f"SELECT {EMPLOYEE_COLS} FROM employees WHERE id = :id"  # noqa: S608 - konstan
 DIRECTORY_COLS = (
     "id, employee_no, full_name, unit, position, profession, is_active, work_phone, work_email, "
-    "staff_user_id"
+    "staff_user_id, branch_id"
 )
 
 
@@ -114,6 +115,7 @@ class EmployeeBase(BaseModel):
     sip_number: DocNo | None = None
     sip_expires_on: date | None = None
     staff_user_id: uuid.UUID | None = None
+    branch_id: uuid.UUID | None = None
 
 
 class EmployeeCreate(EmployeeBase):
@@ -146,6 +148,7 @@ class DirectoryEntry(BaseModel):
     work_phone: str | None
     work_email: str | None
     staff_user_id: uuid.UUID | None
+    branch_id: uuid.UUID | None
 
 
 class EmployeeView(DirectoryEntry):
@@ -166,9 +169,11 @@ class CredentialAlert(BaseModel):
     expired: bool
 
 
-def _employee(conn: Connection, employee_id: uuid.UUID) -> EmployeeView:
+def _employee(
+    conn: Connection, employee_id: uuid.UUID, scope: uuid.UUID | None = None
+) -> EmployeeView:
     row = conn.execute(text(EMPLOYEE_BY_ID), {"id": employee_id}).mappings().one_or_none()
-    if row is None:
+    if row is None or not branch_scope.visible(scope, row["branch_id"]):
         raise ApiError(404, "EMPLOYEE_NOT_FOUND", "Pegawai tidak ditemukan.")
     return EmployeeView(**dict(row))
 
@@ -191,6 +196,9 @@ def create_employee(body: EmployeeCreate, staff: Staff, conn: Conn) -> EmployeeV
     staff.require_any(MANAGE)
     _check_staff(conn, body.staff_user_id)
     values = body.model_dump(exclude_none=True)
+    branch = branch_scope.assign(conn, branch_scope.staff_branch(conn, staff), body.branch_id)
+    if branch is not None:
+        values["branch_id"] = branch
     cols = ", ".join(values)
     row = checked(
         conn,
@@ -208,8 +216,13 @@ def update_employee(
     employee_id: uuid.UUID, body: EmployeeUpdate, staff: Staff, conn: Conn
 ) -> EmployeeView:
     staff.require_any(MANAGE)
-    _employee(conn, employee_id)
+    scope = branch_scope.staff_branch(conn, staff)
+    _employee(conn, employee_id, scope)
     values = body.model_dump(include=body.model_fields_set)
+    if "branch_id" in values:
+        if values["branch_id"] is None and scope is not None:
+            raise ApiError(403, "BRANCH_FORBIDDEN", "Anda hanya dapat mengelola data cabang Anda.")
+        values["branch_id"] = branch_scope.assign(conn, scope, values["branch_id"])
     if "staff_user_id" in values:
         _check_staff(conn, values["staff_user_id"])
     sets = ", ".join(f"{c} = :{c}" for c in values)
@@ -240,8 +253,12 @@ def employee_directory(
     """Direktori internal (EMP-04): semua staf terautentikasi, tanpa STR/SIP."""
     if include_inactive:
         staff.require_any(MANAGE)
-    clauses = ["(:all OR is_active)"]
-    params: dict[str, object] = {"all": include_inactive, "n": LIST_LIMIT}
+    clauses = ["(:all OR is_active)", branch_scope.clause("branch_id")]
+    params: dict[str, object] = {
+        "all": include_inactive,
+        "n": LIST_LIMIT,
+        "scope_branch": branch_scope.staff_branch(conn, staff),
+    }
     if q:
         clauses.append("(full_name ILIKE :q OR employee_no ILIKE :q OR position ILIKE :q)")
         params["q"] = "%" + q.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_") + "%"
@@ -261,7 +278,7 @@ def employee_directory(
 @router.get("/api/v1/hr/employees/{employee_id}")
 def read_employee(employee_id: uuid.UUID, staff: Staff, conn: Conn) -> EmployeeView:
     staff.require_any(MANAGE)
-    return _employee(conn, employee_id)
+    return _employee(conn, employee_id, branch_scope.staff_branch(conn, staff))
 
 
 @router.get("/api/v1/hr/me")

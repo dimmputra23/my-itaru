@@ -10,6 +10,7 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from sqlalchemy import text
 
+from core_api import branch_scope
 from core_api.clinical_notes import ICD_WRITE
 from core_api.edge_auth import Staff
 from core_api.patients import READ, REGISTER, Conn
@@ -23,6 +24,7 @@ class ClinicView(BaseModel):
     code: str
     name: str
     bpjs_poli_code: str | None
+    branch_id: uuid.UUID | None
 
 
 class CodeView(BaseModel):
@@ -38,7 +40,11 @@ def list_clinics(staff: Staff, conn: Conn) -> dict[str, list[ClinicView]]:
     # Kelola jadwal praktik dokter (ADR-0017) juga butuh daftar poli; nama poli bukan PHI.
     staff.require_any(REGISTER, READ, "queue.poli.manage", "hr.employee.manage")
     rows = conn.execute(
-        text("SELECT id, code, name, bpjs_poli_code FROM clinics WHERE is_active ORDER BY name")
+        text(
+            "SELECT id, code, name, bpjs_poli_code, branch_id FROM clinics "  # noqa: S608 - konstan
+            f"WHERE is_active AND {branch_scope.clause('branch_id')} ORDER BY name"
+        ),
+        {"scope_branch": branch_scope.staff_branch(conn, staff)},
     ).mappings()
     return {"clinics": [ClinicView(**dict(r)) for r in rows]}
 

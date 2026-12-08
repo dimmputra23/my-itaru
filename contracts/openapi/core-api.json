@@ -1104,6 +1104,18 @@
             "title": "Batch No",
             "type": "string"
           },
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
+          },
           "expired": {
             "title": "Expired",
             "type": "boolean"
@@ -1150,6 +1162,7 @@
           "item_code",
           "item_name",
           "uom",
+          "branch_id",
           "location",
           "batch_no",
           "expires_on",
@@ -1999,6 +2012,18 @@
             ],
             "title": "Bpjs Poli Code"
           },
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
+          },
           "code": {
             "title": "Code",
             "type": "string"
@@ -2017,7 +2042,8 @@
           "id",
           "code",
           "name",
-          "bpjs_poli_code"
+          "bpjs_poli_code",
+          "branch_id"
         ],
         "title": "ClinicView",
         "type": "object"
@@ -3550,6 +3576,18 @@
       },
       "DirectoryEntry": {
         "properties": {
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
+          },
           "employee_no": {
             "title": "Employee No",
             "type": "string"
@@ -3624,7 +3662,8 @@
           "is_active",
           "work_phone",
           "work_email",
-          "staff_user_id"
+          "staff_user_id",
+          "branch_id"
         ],
         "title": "DirectoryEntry",
         "type": "object"
@@ -3840,6 +3879,18 @@
       "EmployeeCreate": {
         "additionalProperties": false,
         "properties": {
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
+          },
           "employee_no": {
             "pattern": "^[A-Za-z0-9./-]{1,32}$",
             "title": "Employee No",
@@ -3998,6 +4049,18 @@
       "EmployeeUpdate": {
         "additionalProperties": false,
         "properties": {
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
+          },
           "full_name": {
             "anyOf": [
               {
@@ -4171,6 +4234,18 @@
       },
       "EmployeeView": {
         "properties": {
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
+          },
           "employee_no": {
             "title": "Employee No",
             "type": "string"
@@ -4304,6 +4379,7 @@
           "work_phone",
           "work_email",
           "staff_user_id",
+          "branch_id",
           "hired_on",
           "str_number",
           "str_expires_on",
@@ -4316,6 +4392,18 @@
       "EncounterCreate": {
         "additionalProperties": false,
         "properties": {
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
+          },
           "clinic_id": {
             "anyOf": [
               {
@@ -4434,6 +4522,18 @@
       },
       "EncounterView": {
         "properties": {
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
+          },
           "clinic_id": {
             "anyOf": [
               {
@@ -4506,6 +4606,7 @@
           "clinic_id",
           "practitioner_id",
           "payer_type",
+          "branch_id",
           "started_at",
           "ended_at"
         ],
@@ -8677,6 +8778,18 @@
             "minLength": 1,
             "title": "Batch No",
             "type": "string"
+          },
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
           },
           "defecta_order_id": {
             "anyOf": [
