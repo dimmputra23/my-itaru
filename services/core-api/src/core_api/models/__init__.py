@@ -8,7 +8,7 @@ from core_api.models.api_management import (
     WebhookDelivery,
     WebhookSubscription,
 )
-from core_api.models.audit import AuditEvent
+from core_api.models.audit import AuditEvent, AuditRetentionSeal
 from core_api.models.backup import BackupArchive, BackupSchedule, RestoreVerificationLog
 from core_api.models.branches import Branch, BranchConfig, CrossBranchTransfer
 from core_api.models.clinical import (
@@ -127,6 +127,7 @@ __all__ = [
     "AttendanceLog",
     "ActiveSession",
     "AuditEvent",
+    "AuditRetentionSeal",
     "Clinic",
     "ClinicalDossier",
     "CpptEntry",

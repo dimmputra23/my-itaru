@@ -7,7 +7,16 @@ Tanpa FK ke staff_users: jejak audit harus tetap ada walau akun dihapus.
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, Index, LargeBinary, String, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    Identity,
+    Index,
+    LargeBinary,
+    String,
+    func,
+)
 from sqlalchemy.dialects.postgresql import INET, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -46,4 +55,25 @@ class AuditEvent(Base):
         CheckConstraint("jsonb_typeof(details) = 'object'", name="details_object"),
         CheckConstraint("octet_length(prev_hash) = 32", name="prev_hash_sha256"),
         CheckConstraint("octet_length(hash) = 32", name="hash_sha256"),
+    )
+
+
+class AuditRetentionSeal(Base):
+    """Segel pangkas retensi (ADR-0034); append-only lewat trigger, diisi job retensi."""
+
+    __tablename__ = "audit_retention_seals"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    sealed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    cutoff: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    first_id: Mapped[int] = mapped_column(BigInteger)
+    through_id: Mapped[int] = mapped_column(BigInteger, unique=True)
+    row_count: Mapped[int] = mapped_column(BigInteger)
+    through_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    archive_sha256: Mapped[bytes] = mapped_column(LargeBinary)
+
+    __table_args__ = (
+        CheckConstraint("first_id <= through_id AND row_count > 0", name="range"),
+        CheckConstraint("octet_length(through_hash) = 32", name="through_hash_sha256"),
+        CheckConstraint("octet_length(archive_sha256) = 32", name="archive_sha256"),
     )
