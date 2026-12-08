@@ -6,4 +6,4 @@
 - Owner-only: Cloudflare Tunnel staging, rotasi Fonnte/Xendit/aksita. Utang: SQLx `query!`, izin DB audit, retensi audit.
 - Dev DB: container myitaru-dev-postgres-1. Toolchain: gh di "/c/Program Files/GitHub CLI". Ref UI: docs/legacy/app-inti-map.md.
 - Tugas aktif: B9 pengingat obat WA; klaim commit `6d68482` di main; branch `dimmputra23-feat/wa-medication-reminders`. ADR-0033: reminder satu kali dari staf, consent eksplisit, pesan generik via outbox; PRD tidak ada di checkout.
-- Validasi: Ruff, format, OpenAPI, API-client typecheck/lint lulus; pytest 2 passed/9 skipped (TEST_DATABASE_URL kosong). Berikut: commit + PR B9; backlog tetap `[~]` sampai merge.
+- PR B9: #41. Validasi: Ruff, format, OpenAPI, API-client typecheck/lint lulus; pytest 2 passed/9 skipped (`TEST_DATABASE_URL` kosong). Status backlog tetap `[~]` sampai merge.
