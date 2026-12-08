@@ -36,6 +36,20 @@ Ada ketegangan dengan Zero-PHI logging (gap analysis, inkonsistensi #19): audit 
 ### Akses
 Membaca audit butuh izin `audit.read`, bawaan hanya Super Admin / IT RS (PRD §5). Tidak ada izin untuk mengubah atau menghapus.
 
+### Role produksi
+`infra/postgres/audit-role.sql` menyiapkan `myitaru_audit_owner` (NOLOGIN) dan `myitaru_audit_writer` (NOLOGIN). Owner memegang tabel, sequence, dan fungsi; role `myitaru_audit_writer` hanya mendapat `SELECT`, `INSERT`, `USAGE` sequence yang diperlukan trigger, dan `EXECUTE` verifier read-only. DBA memberi role ini ke login runtime layanan yang tetap memiliki grant aplikasi non-audit. Script mencabut grant audit langsung runtime dan PUBLIC, lalu memeriksa tidak ada hak audit `UPDATE`, `DELETE`, atau `TRUNCATE`.
+
+Jalankan setelah `alembic upgrade head` sebagai DBA, dengan nama role migrasi dan runtime yang berbeda:
+
+```sh
+psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 \
+  -v migration_role="$ALEMBIC_DB_ROLE" \
+  -v runtime_role="$SECURITY_EDGE_DB_ROLE" \
+  -f infra/postgres/audit-role.sql
+```
+
+Login runtime harus terpisah dari role migrasi, pemilik objek, dan superuser. Jika login runtime mewarisi grant audit yang lebih luas dari role lain, script menolak konfigurasi. Kredensial admin hanya diberikan lewat environment; script tidak membuat password atau mengubah DB secara otomatis.
+
 ## Alternatif yang ditolak
 - **HMAC per baris dengan secret.** Bila secret bocor, seluruh riwayat bisa dipalsukan ulang.
 - **File log.** Bertentangan dengan Zero-PHI logging dan mudah diubah.

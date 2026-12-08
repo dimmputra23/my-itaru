@@ -20,6 +20,7 @@
 - `src/core_api/cppt.py` — `POST /api/v1/encounters/{id}/cppt` (kunjungan arrived/in-progress), `POST /api/v1/cppt/{id}/verify` (dokter, bukan penulis, DPJP bila tercatat), `POST /api/v1/cppt/{id}/addenda`, `GET /api/v1/encounters/{id}/cppt`.
 - `src/core_api/procedures.py` — `POST|GET /api/v1/encounters/{id}/procedures` (kode ICD-9-CM aktif, `performed_at` antara awal kunjungan dan sekarang), `DELETE /api/v1/procedures/{id}`.
 - `src/core_api/audit.py` — `record(conn, staff, action, resource, details)`.
+- `infra/postgres/audit-role.sql` — provisioning role produksi: owner NOLOGIN terpisah, runtime audit SELECT/INSERT-only, dan verifikasi hak efektif.
 - `src/core_api/errors.py` — `ApiError`, `unconfigured()`, handler `{"error":{code,message}}`; `main.py` juga mengganti 422 bawaan agar input tidak dipantulkan.
 - `src/core_api/models/masterdata.py` — `Icd10Code`, `Icd9cmCode`, `Region` (level/induk dari kode Kemendagri), `Clinic`; pola regex kode diekspor.
 - `migrations/versions/3fa43d79cac5_*` — tabel master ICD-10, ICD-9-CM, wilayah, poli (ADR-0010-c).

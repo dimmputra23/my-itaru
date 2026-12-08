@@ -1,8 +1,9 @@
 # State (maks 2 KB, perbarui tiap subtugas selesai)
 
-- Tujuan: MYITARU PRD v4.1.0 (§5 RBAC, §7 19 domain); satu domain/PR per sesi. Kredensial kosong → 503; zero-PHI audit/log.
-- Riwayat: PR #1–#36 merged (A1–A4). B2 alergi RME PR #37 (branch feat/rme-allergy-banner, UI saja).
-- Alembic: rantai ...→4a0ad58b1d39 (D18)→1f30a2be74c9 (D17 A2)→b425839357f4 (D19 A4). Satu head.
-- Owner-only: Cloudflare Tunnel staging, rotasi Fonnte/Xendit/aksita. Utang: SQLx `query!`, izin DB audit, retensi audit.
-- Dev DB: container myitaru-dev-postgres-1. Toolchain: gh di "/c/Program Files/GitHub CLI". Ref UI: docs/legacy/app-inti-map.md.
-- Berikut: merge PR #37 setelah CI hijau; tugas berikut di docs/BACKLOG.md (B1 dipegang agen lain; B3 tunggu B1), sesi baru dari main.
+- Tujuan: MYITARU PRD v4.1.0; zero-PHI audit/log. Sesi ini mengerjakan C2: role DB audit produksi.
+- Riwayat: PR #1–#37 merged; A1–A4 dan B2 selesai. B1 sedang dikerjakan sesi lain; B5 diklaim di main.
+- Klaim C2 `[~]` di main lewat commit `258ad0d66e4c0d2e852b3b7b680fdcb5dba1ce60`; branch `dimmputra23-audit-database-role-c2`.
+- Keputusan: `myitaru_audit_owner` NOLOGIN memiliki objek audit; `myitaru_audit_writer` NOLOGIN memberi runtime hanya SELECT/INSERT + sequence USAGE. DBA jalankan `infra/postgres/audit-role.sql` sesudah migrasi.
+- File: SQL provisioning, tes ACL audit, ADR-0010-a, CLAUDE/CODEMAP core-api dan security-edge.
+- Verifikasi: PostgreSQL 16 terisolasi; provisioning dijalankan dua kali; runtime INSERT/SELECT lulus, UPDATE/DELETE/TRUNCATE ditolak; 8 tes audit lulus; Ruff lulus.
+- Berikut: PR #39 terbuka; C2 tetap `[~]` sampai merge. Jangan terapkan script ke DB produksi.
