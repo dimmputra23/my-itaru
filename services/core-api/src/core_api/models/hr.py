@@ -71,6 +71,10 @@ class Employee(Base):
     staff_user_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("staff_users.id", ondelete="RESTRICT"), unique=True
     )
+    # ADR-0033: NULL = berlaku semua cabang.
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("branches.id", ondelete="RESTRICT"), index=True
+    )
     employee_no: Mapped[str] = mapped_column(String(32), unique=True)
     full_name: Mapped[str] = mapped_column(String(200))
     unit: Mapped[str] = mapped_column(String(64))

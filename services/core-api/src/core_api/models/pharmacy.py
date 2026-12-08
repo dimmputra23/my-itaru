@@ -108,13 +108,24 @@ class ItemBatch(Base):
         CheckConstraint("length(btrim(batch_no)) > 0", name="batch_no_required"),
         CheckConstraint("qty_on_hand >= 0", name="qty_not_negative"),
         Index(
-            "uq_item_batches_identity", "item_id", "location", "batch_no", "expires_on", unique=True
+            "uq_item_batches_identity",
+            "item_id",
+            "branch_id",
+            "location",
+            "batch_no",
+            "expires_on",
+            unique=True,
+            postgresql_nulls_not_distinct=True,
         ),
         Index("ix_item_batches_fefo", "location", "item_id", "expires_on"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     item_id: Mapped[uuid.UUID] = _item_fk()
+    # ADR-0033: NULL = berlaku semua cabang.
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("branches.id", ondelete="RESTRICT"), index=True
+    )
     location: Mapped[str] = mapped_column(String(64))
     batch_no: Mapped[str] = mapped_column(String(64))
     expires_on: Mapped[date] = mapped_column(Date)
