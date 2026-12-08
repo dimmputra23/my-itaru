@@ -49,7 +49,7 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 | `[ ]` | B3 | Patient Safety: penanda batas lapor insiden 2×24 jam + formulir RCA grading merah | `safety.py`, `models/safety.py` | B1 | | |
 | `[ ]` | B4 | Patient Safety: interaksi per zat aktif/KFA + cek dosis maksimum | `safety.py`, `pharmacy_rx.py` | B3 | | |
 | `[x]` | B5 | Multi-Branch: kolom `branch_id` di kunjungan/stok/staf/poli + pelingkupan akses per cabang | `encounters.py`, `pharmacy.py`, `hr.py`, `masterdata*.py` | – | claude · feat/multi-branch-scope · 2026-12-08 | #40 |
-| `[ ]` | B6 | Multi-Branch: `timezone` cabang gantikan `FACILITY_TIMEZONE`; kunjungan otomatis saat transfer `completed` | `branches.py`, `hr.py` (`facility_today`) | B5 | | |
+| `[~]` | B6 | Multi-Branch: `timezone` cabang gantikan `FACILITY_TIMEZONE`; kunjungan otomatis saat transfer `completed` | `branches.py`, `hr.py` (`facility_today`) | B5 | claude · claude/branch-timezone-b6-6a1fb0 · 2026-12-08 | |
 | `[ ]` | B7 | Portal: OTP & sesi pasien di security-edge (Rust) | `services/security-edge/` | – | | |
 | `[ ]` | B8 | Portal: endpoint sisi pasien (booking/intake/check-in mandiri, unduh hasil/resume/tagihan) | `portal.py` | B7 | | |
 | `[~]` | B9 | Portal: pengingat obat via WA | `portal.py`, WA gateway | A2 | copilot · feat/wa-medication-reminders · 2026-12-08 | |
