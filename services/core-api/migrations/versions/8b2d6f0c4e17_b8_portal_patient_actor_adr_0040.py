@@ -33,29 +33,33 @@ ACTORS = (
 def _fk(table: str, col: str) -> None:
     op.add_column(table, sa.Column(col, sa.UUID(), nullable=True))
     op.create_foreign_key(
-        f"fk_{table}_{col}_patient_accounts",
+        op.f(f"fk_{table}_{col}_patient_accounts"),
         table,
         "patient_accounts",
         [col],
         ["id"],
         ondelete="RESTRICT",
     )
-    op.create_index(f"ix_{table}_{col}", table, [col])
+    op.create_index(op.f(f"ix_{table}_{col}"), table, [col])
 
 
 def upgrade() -> None:
     for table, staff_col, account_col, ck in ACTORS:
         _fk(table, account_col)
         op.alter_column(table, staff_col, nullable=True)
-        op.create_check_constraint(ck, table, f"num_nonnulls({staff_col}, {account_col}) = 1")
+        op.create_check_constraint(op.f(ck), table, f"num_nonnulls({staff_col}, {account_col}) = 1")
     _fk("online_appointments", "closed_by_account")
-    op.drop_constraint("ck_online_appointments_lifecycle", "online_appointments", type_="check")
-    op.create_check_constraint(
-        "ck_online_appointments_lifecycle", "online_appointments", LIFECYCLE_NEW
+    op.drop_constraint(
+        op.f("ck_online_appointments_lifecycle"), "online_appointments", type_="check"
     )
-    op.drop_constraint("ck_online_appointments_channel_valid", "online_appointments", type_="check")
     op.create_check_constraint(
-        "ck_online_appointments_channel_valid",
+        op.f("ck_online_appointments_lifecycle"), "online_appointments", LIFECYCLE_NEW
+    )
+    op.drop_constraint(
+        op.f("ck_online_appointments_channel_valid"), "online_appointments", type_="check"
+    )
+    op.create_check_constraint(
+        op.f("ck_online_appointments_channel_valid"),
         "online_appointments",
         "channel IN ('loket', 'telepon', 'whatsapp', 'portal')",
     )
@@ -63,23 +67,29 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     # Gagal bila sudah ada baris milik pasien (NOT NULL); hapus/pindahkan dulu secara sadar.
-    op.drop_constraint("ck_online_appointments_channel_valid", "online_appointments", type_="check")
+    op.drop_constraint(
+        op.f("ck_online_appointments_channel_valid"), "online_appointments", type_="check"
+    )
     op.create_check_constraint(
-        "ck_online_appointments_channel_valid",
+        op.f("ck_online_appointments_channel_valid"),
         "online_appointments",
         "channel IN ('loket', 'telepon', 'whatsapp')",
     )
-    op.drop_constraint("ck_online_appointments_lifecycle", "online_appointments", type_="check")
+    op.drop_constraint(
+        op.f("ck_online_appointments_lifecycle"), "online_appointments", type_="check"
+    )
     op.create_check_constraint(
-        "ck_online_appointments_lifecycle", "online_appointments", LIFECYCLE_OLD
+        op.f("ck_online_appointments_lifecycle"), "online_appointments", LIFECYCLE_OLD
     )
     for table, staff_col, account_col, ck in (
         *ACTORS,
         ("online_appointments", None, "closed_by_account", None),
     ):
         if ck:
-            op.drop_constraint(ck, table, type_="check")
+            op.drop_constraint(op.f(ck), table, type_="check")
             op.alter_column(table, staff_col, nullable=False)
-        op.drop_index(f"ix_{table}_{account_col}", table_name=table)
-        op.drop_constraint(f"fk_{table}_{account_col}_patient_accounts", table, type_="foreignkey")
+        op.drop_index(op.f(f"ix_{table}_{account_col}"), table_name=table)
+        op.drop_constraint(
+            op.f(f"fk_{table}_{account_col}_patient_accounts"), table, type_="foreignkey"
+        )
         op.drop_column(table, account_col)
