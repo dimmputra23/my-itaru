@@ -70,12 +70,24 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 | Status | ID | Tugas | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|
 | `[x]` | D1 | E2E lintas layanan stack nyata (core-api, security-edge, WA gateway, web-core) — satu script PASS/FAIL per langkah | A1–A4, B1–B10, C1–C3 | claude · feat/e2e-stack-d1 · 2026-12-09 | #50 |
+| `[ ]` | D2 | E2E: langkah B4 (interaksi per zat aktif + dosis maksimum) di `scripts/e2e.mjs` | D1, B4 | | |
+| `[ ]` | D3 | Kelola akun staf (buat/nonaktif/reset password/ganti peran) di security-edge + UI admin — **tunggu persetujuan owner** (cakupan PRD §5) | – | | |
+| `[ ]` | D4 | Job CI opsional E2E stack penuh (`workflow_dispatch`) | D1, D3 | | |
+
+## F. Celah UI web-core (backend sudah ada, belum ada layar)
+
+| Status | ID | Tugas | Endpoint | Tergantung | Pemegang | PR |
+|---|---|---|---|---|---|---|
+| `[ ]` | F1 | Admin integrasi (ADR-0030): API key, webhook, external bridge, perangkat WA + outbox | `/api/v1/admin/*` | – | | |
+| `[ ]` | F2 | SATUSEHAT: status, antrean kirim + retry; status integrasi BPJS/AI | `/api/v1/satusehat/*`, `/api/v1/integrations/status` | – | | |
+| `[ ]` | F3 | Keamanan: verifikasi rantai audit + override izin per pengguna | `/admin/audit/verify`, `/admin/users/{id}/overrides` (security-edge) | – | | |
 
 ## E. Khusus owner (bukan untuk agen)
 
 - [ ] Staging via Cloudflare Tunnel
 - [ ] Rotasi token Fonnte / Xendit / aksita
 - [ ] Isi kredensial BPJS / SATUSEHAT di env
+- [ ] Nomor WA uji tim (`E2E_OTP_PHONE`) + gateway WA staging untuk uji OTP portal sampai sesi pasien
 
 ## Selesai (riwayat)
 
