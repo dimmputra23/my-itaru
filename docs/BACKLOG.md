@@ -82,6 +82,12 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 | `[ ]` | F2 | SATUSEHAT: status, antrean kirim + retry; status integrasi BPJS/AI | `/api/v1/satusehat/*`, `/api/v1/integrations/status` | – | | |
 | `[ ]` | F3 | Keamanan: verifikasi rantai audit + override izin per pengguna | `/admin/audit/verify`, `/admin/users/{id}/overrides` (security-edge) | – | | |
 
+## F. Celah UI web-core (backend sudah ada, belum ada layar)
+
+| Status | ID | Tugas | Endpoint | Tergantung | Pemegang | PR |
+|---|---|---|---|---|---|---|
+| `[x]` | F1 | Admin integrasi (ADR-0030): API key, webhook, external bridge, perangkat WA + outbox | `/api/v1/admin/*` | – | claude · feat/admin-integrations-f1 · 2026-12-09 | #53 |
+
 ## E. Khusus owner (bukan untuk agen)
 
 - [ ] Staging via Cloudflare Tunnel

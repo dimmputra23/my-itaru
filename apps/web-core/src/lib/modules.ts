@@ -1,4 +1,4 @@
-import { Activity, LayoutDashboard, ClipboardCheck, MonitorCog, HeartHandshake, ClipboardList, DatabaseBackup, HeartPulse, type LucideIcon, Network, Pill, RefreshCw, Route, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
+import { Activity, LayoutDashboard, ClipboardCheck, MonitorCog, HeartHandshake, ClipboardList, DatabaseBackup, HeartPulse, type LucideIcon, Network, Pill, Plug, RefreshCw, Route, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -155,5 +155,13 @@ export const MODULES: ModuleDef[] = [
     icon: DatabaseBackup,
     category: "Manajemen",
     permissions: ["admin.backup.manage"],
+  },
+  {
+    id: "integrasi",
+    label: "Integrasi & API",
+    path: "/integrasi",
+    icon: Plug,
+    category: "Manajemen",
+    permissions: ["admin.api_keys.manage", "admin.wa.pair"],
   },
 ];
