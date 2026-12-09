@@ -5,14 +5,17 @@ Master interaksi & LASA/high-alert = `safety.rules.manage` (apoteker); baca juga
 dan penelaah. Insiden: semua staf terautentikasi boleh melapor dan melihat laporannya sendiri;
 `safety.incident.manage` (kepala unit/Tim KPRS) melihat semua, memberi grading, dan menutup.
 Audit hanya id/status; nama alergen, reaksi, uraian insiden tidak diaudit.
+B4 (ADR-0041): master zat aktif (kode KFA) + batas dosis maksimum, kandungan zat per item, dan
+interaksi per zat; tanpa data → `unchecked` (belum ada data), bukan peringatan karangan.
 """
 
 import uuid
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, status
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Connection, Row, text
 from sqlalchemy.exc import IntegrityError
 
@@ -440,6 +443,406 @@ def update_rule(rule_id: uuid.UUID, body: RuleUpdate, staff: Staff, conn: Conn) 
             {"fields": sorted(changes)},
         )
     return _rule(conn, rule_id)
+
+
+# ---------- zat aktif (KFA), interaksi per zat, dosis maksimum (B4, ADR-0041) ----------
+
+KfaCode = Annotated[str, Field(pattern=r"^[0-9A-Za-z]{1,32}$")]
+DoseUnit = Annotated[str, Field(min_length=1, max_length=16)]
+Amount = Annotated[float, Field(gt=0, le=1_000_000)]
+
+
+class IngredientView(BaseModel):
+    code: str
+    name: str
+    max_per_dose: float | None
+    max_per_day: float | None
+    dose_unit: str | None
+    item_count: int
+
+
+class IngredientCreate(_SafetyIn):
+    code: KfaCode
+    name: str = Field(min_length=1, max_length=200)
+    max_per_dose: Amount | None = None
+    max_per_day: Amount | None = None
+    dose_unit: DoseUnit | None = None
+
+
+class IngredientUpdate(_SafetyIn):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    max_per_dose: Amount | None = None
+    max_per_day: Amount | None = None
+    dose_unit: DoseUnit | None = None
+
+
+def _check_limits(v: dict) -> None:
+    has_limit = v["max_per_dose"] is not None or v["max_per_day"] is not None
+    if has_limit != (v["dose_unit"] is not None):
+        raise ApiError(
+            422, "INGREDIENT_UNIT_REQUIRED", "Satuan dosis wajib diisi bersama batas dosis."
+        )
+    if None not in (v["max_per_dose"], v["max_per_day"]) and v["max_per_dose"] > v["max_per_day"]:
+        raise ApiError(
+            422, "INGREDIENT_LIMIT_ORDER", "Batas per kali tidak boleh melebihi batas per hari."
+        )
+
+
+_G_SELECT = (
+    "SELECT g.code, g.name, g.max_per_dose, g.max_per_day, g.dose_unit, "
+    "(SELECT count(*) FROM item_ingredients ii WHERE ii.ingredient_code = g.code) AS item_count "
+    "FROM active_ingredients g"
+)
+
+
+def _ingredient(conn: Connection, code: str) -> IngredientView:
+    row = conn.execute(text(f"{_G_SELECT} WHERE g.code = :c"), {"c": code}).mappings().first()
+    if row is None:
+        raise ApiError(404, "INGREDIENT_NOT_FOUND", "Zat aktif tidak ditemukan.")
+    return IngredientView(**dict(row))
+
+
+@router.get("/api/v1/safety/ingredients")
+def list_ingredients(staff: Staff, conn: Conn) -> list[IngredientView]:
+    staff.require_any(*RULES_READ)
+    rows = conn.execute(text(f"{_G_SELECT} ORDER BY g.name")).mappings()
+    return [IngredientView(**dict(r)) for r in rows]
+
+
+@router.post("/api/v1/safety/ingredients", status_code=status.HTTP_201_CREATED)
+def create_ingredient(body: IngredientCreate, staff: Staff, conn: Conn) -> IngredientView:
+    staff.require_any(RULES)
+    values = body.model_dump()
+    _check_limits(values)
+    created = conn.execute(
+        text(
+            "INSERT INTO active_ingredients (code, name, max_per_dose, max_per_day, dose_unit, "
+            "created_by) VALUES (:code, :name, :max_per_dose, :max_per_day, :dose_unit, :by) "
+            "ON CONFLICT (code) DO NOTHING RETURNING code"
+        ),
+        {**values, "by": staff.user_id},
+    ).scalar_one_or_none()
+    if created is None:
+        raise ApiError(409, "INGREDIENT_DUPLICATE", "Kode KFA zat aktif sudah terdaftar.")
+    audit.record(conn, staff, "active_ingredient.create", ("active_ingredient", body.code), {})
+    return _ingredient(conn, body.code)
+
+
+@router.patch("/api/v1/safety/ingredients/{code}")
+def update_ingredient(
+    code: str, body: IngredientUpdate, staff: Staff, conn: Conn
+) -> IngredientView:
+    staff.require_any(RULES)
+    current = _ingredient(conn, code)
+    changes = body.model_dump(exclude_unset=True)
+    if "name" in changes and changes["name"] is None:
+        raise ApiError(422, "SAFETY_FIELD_REQUIRED", "Nilai wajib diisi.")
+    _check_limits({**current.model_dump(), **changes})
+    if changes:
+        sets = ", ".join(f"{k} = :{k}" for k in changes)
+        conn.execute(
+            text(f"UPDATE active_ingredients SET {sets} WHERE code = :code"),  # noqa: S608 - kolom dari model tervalidasi
+            {**changes, "code": code},
+        )
+        audit.record(
+            conn,
+            staff,
+            "active_ingredient.update",
+            ("active_ingredient", code),
+            {"fields": sorted(changes)},
+        )
+    return _ingredient(conn, code)
+
+
+class ItemIngredientIn(_SafetyIn):
+    ingredient_code: KfaCode
+    amount: Amount | None = None
+    unit: DoseUnit | None = None
+
+    @model_validator(mode="after")
+    def strength_complete(self) -> "ItemIngredientIn":
+        if (self.amount is None) != (self.unit is None):
+            raise ValueError("kekuatan dan satuannya diisi bersama")
+        return self
+
+
+class ItemIngredientsPut(_SafetyIn):
+    ingredients: list[ItemIngredientIn] = Field(max_length=10)
+
+    @model_validator(mode="after")
+    def distinct(self) -> "ItemIngredientsPut":
+        codes = [i.ingredient_code for i in self.ingredients]
+        if len(codes) != len(set(codes)):
+            raise ValueError("zat aktif yang sama tidak boleh dua kali")
+        return self
+
+
+class ItemIngredientView(BaseModel):
+    ingredient_code: str
+    ingredient_name: str
+    amount: float | None
+    unit: str | None
+
+
+def _item_ingredients(conn: Connection, item_id: uuid.UUID) -> list[ItemIngredientView]:
+    rows = conn.execute(
+        text(
+            "SELECT ii.ingredient_code, g.name AS ingredient_name, ii.amount, ii.unit "
+            "FROM item_ingredients ii JOIN active_ingredients g ON g.code = ii.ingredient_code "
+            "WHERE ii.item_id = :i ORDER BY g.name"
+        ),
+        {"i": item_id},
+    ).mappings()
+    return [ItemIngredientView(**dict(r)) for r in rows]
+
+
+@router.get("/api/v1/safety/items/{item_id}/ingredients")
+def get_item_ingredients(item_id: uuid.UUID, staff: Staff, conn: Conn) -> list[ItemIngredientView]:
+    staff.require_any(*RULES_READ)
+    _drug(conn, item_id)
+    return _item_ingredients(conn, item_id)
+
+
+@router.put("/api/v1/safety/items/{item_id}/ingredients")
+def set_item_ingredients(
+    item_id: uuid.UUID, body: ItemIngredientsPut, staff: Staff, conn: Conn
+) -> list[ItemIngredientView]:
+    """Ganti seluruh daftar kandungan zat aktif item (daftar kosong = hapus pemetaan)."""
+    staff.require_any(RULES)
+    _drug(conn, item_id)
+    codes = [i.ingredient_code for i in body.ingredients]
+    known = set(
+        conn.execute(
+            text("SELECT code FROM active_ingredients WHERE code = ANY(:c)"), {"c": codes}
+        ).scalars()
+    )
+    if known != set(codes):
+        raise ApiError(422, "INGREDIENT_NOT_FOUND", "Ada zat aktif yang belum terdaftar.")
+    conn.execute(text("DELETE FROM item_ingredients WHERE item_id = :i"), {"i": item_id})
+    if body.ingredients:
+        conn.execute(
+            text(
+                "INSERT INTO item_ingredients (item_id, ingredient_code, amount, unit) "
+                "VALUES (:i, :c, :a, :u)"
+            ),
+            [
+                {"i": item_id, "c": g.ingredient_code, "a": g.amount, "u": g.unit}
+                for g in body.ingredients
+            ],
+        )
+    audit.record(conn, staff, "item_ingredients.set", ("item", str(item_id)), {"count": len(codes)})
+    return _item_ingredients(conn, item_id)
+
+
+class IngredientInteractionView(BaseModel):
+    id: uuid.UUID
+    ingredient_a: str
+    ingredient_a_name: str
+    ingredient_b: str
+    ingredient_b_name: str
+    severity: str
+    description: str
+    recommendation: str | None
+    is_active: bool
+    created_at: datetime
+
+
+class IngredientInteractionCreate(_SafetyIn):
+    ingredient_a: KfaCode
+    ingredient_b: KfaCode
+    severity: InteractionSeverity
+    description: str = Field(min_length=1, max_length=1000)
+    recommendation: str | None = Field(default=None, max_length=500)
+
+
+_GI_SELECT = (
+    "SELECT d.id, d.ingredient_a, a.name AS ingredient_a_name, d.ingredient_b, "
+    "b.name AS ingredient_b_name, d.severity, d.description, d.recommendation, d.is_active, "
+    "d.created_at FROM ingredient_interactions d "
+    "JOIN active_ingredients a ON a.code = d.ingredient_a "
+    "JOIN active_ingredients b ON b.code = d.ingredient_b"
+)
+
+
+def _ingredient_interaction(conn: Connection, row_id: uuid.UUID) -> IngredientInteractionView:
+    row = conn.execute(text(f"{_GI_SELECT} WHERE d.id = :id"), {"id": row_id}).mappings().first()
+    if row is None:
+        raise ApiError(404, "INTERACTION_NOT_FOUND", "Interaksi zat aktif tidak ditemukan.")
+    return IngredientInteractionView(**dict(row))
+
+
+@router.get("/api/v1/safety/ingredient-interactions")
+def list_ingredient_interactions(
+    staff: Staff,
+    conn: Conn,
+    ingredient_code: Annotated[str | None, Query(max_length=32)] = None,
+) -> list[IngredientInteractionView]:
+    staff.require_any(*RULES_READ)
+    where = "" if ingredient_code is None else " WHERE :c IN (d.ingredient_a, d.ingredient_b)"
+    rows = conn.execute(
+        text(f"{_GI_SELECT}{where} ORDER BY d.is_active DESC, a.name, b.name"),  # noqa: S608 - konstan
+        {"c": ingredient_code},
+    ).mappings()
+    return [IngredientInteractionView(**dict(r)) for r in rows]
+
+
+@router.post("/api/v1/safety/ingredient-interactions", status_code=status.HTTP_201_CREATED)
+def create_ingredient_interaction(
+    body: IngredientInteractionCreate, staff: Staff, conn: Conn
+) -> IngredientInteractionView:
+    """Pasangan zat disimpan berurutan; berlaku untuk semua item yang mengandung zat tersebut."""
+    staff.require_any(RULES)
+    if body.ingredient_a == body.ingredient_b:
+        raise ApiError(422, "INTERACTION_SAME_INGREDIENT", "Kedua zat aktif harus berbeda.")
+    a, b = sorted((body.ingredient_a, body.ingredient_b))
+    _ingredient(conn, a)
+    _ingredient(conn, b)
+    try:
+        with conn.begin_nested():
+            row_id = conn.execute(
+                text(
+                    "INSERT INTO ingredient_interactions (ingredient_a, ingredient_b, severity, "
+                    "description, recommendation, created_by) "
+                    "VALUES (:a, :b, :s, :d, :r, :by) RETURNING id"
+                ),
+                {
+                    "a": a,
+                    "b": b,
+                    "s": body.severity,
+                    "d": body.description,
+                    "r": body.recommendation,
+                    "by": staff.user_id,
+                },
+            ).scalar_one()
+    except IntegrityError as exc:
+        if _constraint(exc) != "uq_ingredient_interactions_pair":
+            raise
+        raise ApiError(409, "INTERACTION_DUPLICATE", "Pasangan interaksi sudah ada.") from exc
+    audit.record(
+        conn, staff, "ingredient_interaction.create", ("ingredient_interaction", str(row_id)), {}
+    )
+    return _ingredient_interaction(conn, row_id)
+
+
+@router.patch("/api/v1/safety/ingredient-interactions/{interaction_id}")
+def update_ingredient_interaction(
+    interaction_id: uuid.UUID, body: InteractionUpdate, staff: Staff, conn: Conn
+) -> IngredientInteractionView:
+    staff.require_any(RULES)
+    _ingredient_interaction(conn, interaction_id)
+    changes = body.model_dump(exclude_unset=True)
+    _patch(
+        conn,
+        "ingredient_interactions",
+        interaction_id,
+        changes,
+        ("severity", "description", "is_active"),
+    )
+    if changes:
+        audit.record(
+            conn,
+            staff,
+            "ingredient_interaction.update",
+            ("ingredient_interaction", str(interaction_id)),
+            {"fields": sorted(changes)},
+        )
+    return _ingredient_interaction(conn, interaction_id)
+
+
+def _num(value: Decimal) -> str:
+    return f"{value.normalize():f}"
+
+
+def ingredient_findings(
+    conn: Connection, item_ids: list[uuid.UUID], doses: dict[uuid.UUID, tuple[float, int]]
+) -> tuple[list[dict], list[dict]]:
+    """Interaksi per zat aktif + dosis maksimum (per kali, dan per hari dijumlah lintas item
+    berzat sama). Data tidak lengkap masuk `unchecked` ("belum ada data"), bukan peringatan.
+
+    `doses`: item → (satuan item per kali, kali per hari) dari resep terstruktur.
+    """
+    rows = conn.execute(
+        text(
+            "SELECT i.id, i.code, i.name, i.uom, ii.ingredient_code, g.name AS zat, ii.amount, "
+            "ii.unit, g.max_per_dose, g.max_per_day, g.dose_unit FROM items_catalog i "
+            "LEFT JOIN item_ingredients ii ON ii.item_id = i.id "
+            "LEFT JOIN active_ingredients g ON g.code = ii.ingredient_code "
+            "WHERE i.id = ANY(:ids) AND i.kind = 'obat' ORDER BY i.name, g.name"
+        ),
+        {"ids": item_ids},
+    ).mappings()
+    findings: list[dict] = []
+    unchecked: list[dict] = []
+
+    def ref(r: Row) -> dict:
+        return {"item_id": r["id"], "code": r["code"], "name": r["name"]}
+
+    daily: dict[str, list[tuple[Row, Decimal]]] = {}
+    for r in rows:
+        zat = r["zat"]
+        if r["ingredient_code"] is None:
+            detail = "Zat aktif belum dipetakan (belum ada data); interaksi per zat dan dosis "
+            unchecked.append({**ref(r), "detail": detail + "maksimum tidak diperiksa."})
+            continue
+        if r["dose_unit"] is None:
+            unchecked.append({**ref(r), "detail": f"Batas dosis maksimum {zat} belum ada data."})
+            continue
+        dose = doses.get(r["id"])
+        if dose is None:
+            detail = f"Dosis terstruktur tidak diisi; dosis maksimum {zat} tidak diperiksa."
+            unchecked.append({**ref(r), "detail": detail})
+            continue
+        unit = r["dose_unit"]
+        if r["amount"] is None or r["unit"].lower() != unit.lower():
+            detail = f"Kekuatan {zat} per {r['uom']} dalam {unit} belum ada data."
+            unchecked.append({**ref(r), "detail": detail})
+            continue
+        per_dose = r["amount"] * Decimal(str(dose[0]))
+        if r["max_per_dose"] is not None and per_dose > r["max_per_dose"]:
+            detail = (
+                f"Dosis {zat} {_num(per_dose)} {unit} per kali melebihi batas "
+                f"{_num(r['max_per_dose'])} {unit}."
+            )
+            findings.append({**ref(r), "kind": "max_dose", "detail": detail})
+        daily.setdefault(r["ingredient_code"], []).append((r, per_dose * dose[1]))
+    for parts in daily.values():
+        first = parts[0][0]
+        total = sum(v for _, v in parts)
+        if first["max_per_day"] is None or total <= first["max_per_day"]:
+            continue
+        unit = first["dose_unit"]
+        joint = " (gabungan item berzat sama)" if len(parts) > 1 else ""
+        detail = (
+            f"Dosis {first['zat']} {_num(total)} {unit}/hari{joint} melebihi batas "
+            f"{_num(first['max_per_day'])} {unit}/hari."
+        )
+        findings += [{**ref(r), "kind": "max_dose", "detail": detail} for r, _ in parts]
+    rows = conn.execute(
+        text(
+            "SELECT x.id, x.code, x.name, y.name AS other, gx.name AS zat, gy.name AS other_zat, "
+            "d.severity, d.description, d.recommendation FROM ingredient_interactions d "
+            "JOIN item_ingredients xi ON xi.ingredient_code IN (d.ingredient_a, d.ingredient_b) "
+            "JOIN item_ingredients yi ON yi.ingredient_code IN (d.ingredient_a, d.ingredient_b) "
+            "AND yi.ingredient_code <> xi.ingredient_code AND yi.item_id <> xi.item_id "
+            "JOIN items_catalog x ON x.id = xi.item_id JOIN items_catalog y ON y.id = yi.item_id "
+            "JOIN active_ingredients gx ON gx.code = xi.ingredient_code "
+            "JOIN active_ingredients gy ON gy.code = yi.ingredient_code "
+            "WHERE d.is_active AND xi.item_id = ANY(:ids) AND yi.item_id = ANY(:ids) "
+            "ORDER BY x.name, y.name"
+        ),
+        {"ids": item_ids},
+    ).mappings()
+    findings += [
+        {
+            **ref(r),
+            "kind": "interaction",
+            "detail": f"Interaksi zat {r['severity']}: {r['zat']} dengan {r['other_zat']} "
+            f"({r['other']}): {r['description']}"
+            + (f" Saran: {r['recommendation']}" if r["recommendation"] else ""),
+        }
+        for r in rows
+    ]
+    return findings, unchecked
 
 
 # ---------- Clinical Safety Check (dipakai e-resep) ----------

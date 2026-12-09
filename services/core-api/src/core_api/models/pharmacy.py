@@ -15,6 +15,8 @@ from sqlalchemy import (
     Identity,
     Index,
     Integer,
+    Numeric,
+    SmallInteger,
     String,
     Text,
     func,
@@ -183,6 +185,12 @@ class PrescriptionItem(Base):
         CheckConstraint("quantity > 0", name="quantity_positive"),
         CheckConstraint("length(btrim(signa)) > 0", name="signa_required"),
         CheckConstraint("dispensed_qty IS NULL OR dispensed_qty = quantity", name="dispensed_full"),
+        # Dosis terstruktur opsional (B4, ADR-0041): satuan item per kali × kali per hari.
+        CheckConstraint(
+            "(dose_units IS NULL) = (times_per_day IS NULL) AND (dose_units IS NULL "
+            "OR (dose_units > 0 AND times_per_day BETWEEN 1 AND 24))",
+            name="dose_complete",
+        ),
         Index("uq_prescription_items_item", "prescription_id", "item_id", unique=True),
     )
 
@@ -194,6 +202,8 @@ class PrescriptionItem(Base):
     quantity: Mapped[int] = mapped_column(Integer)
     signa: Mapped[str] = mapped_column(String(200))
     instructions: Mapped[str | None] = mapped_column(String(500))
+    dose_units: Mapped[float | None] = mapped_column(Numeric(10, 3))
+    times_per_day: Mapped[int | None] = mapped_column(SmallInteger)
     dispensed_qty: Mapped[int | None] = mapped_column(Integer)
 
 

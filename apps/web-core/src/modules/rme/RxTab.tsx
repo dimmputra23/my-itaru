@@ -9,8 +9,13 @@ import { attempt, useLoad } from "../../lib/useLoad";
 import { Table } from "../hr/shared";
 import { type Item, RiskFlags, RxBadge, SETTING, WARNING, itemLabel } from "../pharmacy/shared";
 
-type Line = { item: Item; quantity: string; signa: string; instructions: string };
+type Line = { item: Item; quantity: string; signa: string; instructions: string; doseUnits: string; timesPerDay: string };
 type Warning = Schemas["SafetyWarning"];
+type Unchecked = Schemas["UncheckedItem"];
+
+// Dosis terstruktur opsional (ADR-0041): dipakai cek dosis maksimum, signa tetap teks bebas.
+const dose = (l: Line) => (l.doseUnits && l.timesPerDay ? { dose_units: Number(l.doseUnits), times_per_day: Number(l.timesPerDay) } : null);
+const doseValid = (l: Line) => (!l.doseUnits && !l.timesPerDay) || (Number(l.doseUnits) > 0 && Number.isInteger(Number(l.timesPerDay)) && Number(l.timesPerDay) >= 1 && Number(l.timesPerDay) <= 24);
 
 /** E-resep per kunjungan; Clinical Safety Check wajib dikonfirmasi bila ada peringatan (ADR-0018). */
 export function RxTab({ encounterId, status }: { encounterId: string; status: string }) {
@@ -51,7 +56,7 @@ export function RxTab({ encounterId, status }: { encounterId: string; status: st
           }
         >
           <p className="mb-2 text-xs text-slate-500">Penulis: {rx.prescriber_name}</p>
-          <Table head={["Obat", "Jumlah", "Signa", "Keterangan"]} empty={false}>
+          <Table head={["Obat", "Jumlah", "Signa", "Dosis", "Keterangan"]} empty={false}>
             {rx.items.map((i) => (
               <tr key={i.id}>
                 <td className="px-2 py-2 font-semibold">
@@ -62,6 +67,7 @@ export function RxTab({ encounterId, status }: { encounterId: string; status: st
                   {i.quantity} {i.uom}
                 </td>
                 <td className="px-2 py-2">{i.signa}</td>
+                <td className="px-2 py-2 text-xs">{i.dose_units != null ? `${i.dose_units} ${i.uom} × ${i.times_per_day}/hari` : "—"}</td>
                 <td className="px-2 py-2 text-xs">{i.instructions ?? "—"}</td>
               </tr>
             ))}
@@ -78,6 +84,7 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
   const [results, setResults] = useState<Item[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
   const [warnings, setWarnings] = useState<Warning[] | null>(null);
+  const [unchecked, setUnchecked] = useState<Unchecked[]>([]);
   const [ack, setAck] = useState(false);
   const [error, setError] = useState<ApiFailure | null>(null);
 
@@ -92,9 +99,15 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
     setError(err);
   };
   const check = async () => {
-    const err = await attempt(async () =>
-      setWarnings((await unwrap(api.POST("/api/v1/pharmacy/safety-check", { body: { item_ids: lines.map((l) => l.item.id), encounter_id: encounterId } }))).warnings ?? []),
-    );
+    const err = await attempt(async () => {
+      const doses = lines.flatMap((l) => {
+        const d = dose(l);
+        return d ? [{ item_id: l.item.id, ...d }] : [];
+      });
+      const res = await unwrap(api.POST("/api/v1/pharmacy/safety-check", { body: { item_ids: lines.map((l) => l.item.id), encounter_id: encounterId, doses } }));
+      setWarnings(res.warnings ?? []);
+      setUnchecked(res.unchecked ?? []);
+    });
     setError(err);
   };
   const submit = async () => {
@@ -104,7 +117,7 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
           params: { path: { encounter_id: encounterId } },
           body: {
             safety_acknowledged: ack,
-            items: lines.map((l) => ({ item_id: l.item.id, quantity: Number(l.quantity), signa: l.signa.trim(), instructions: l.instructions.trim() || null })),
+            items: lines.map((l) => ({ item_id: l.item.id, quantity: Number(l.quantity), signa: l.signa.trim(), instructions: l.instructions.trim() || null, ...dose(l) })),
           },
         }),
       ),
@@ -117,7 +130,7 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
       await onSaved();
     }
   };
-  const valid = lines.length > 0 && lines.every((l) => Number(l.quantity) > 0 && l.signa.trim());
+  const valid = lines.length > 0 && lines.every((l) => Number(l.quantity) > 0 && l.signa.trim() && doseValid(l));
   const canSubmit = valid && warnings !== null && (warnings.length === 0 || ack);
 
   return (
@@ -147,7 +160,7 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
               <Button
                 variant="secondary"
                 disabled={lines.some((l) => l.item.id === it.id)}
-                onClick={() => update([...lines, { item: it, quantity: "", signa: "", instructions: "" }])}
+                onClick={() => update([...lines, { item: it, quantity: "", signa: "", instructions: "", doseUnits: "", timesPerDay: "" }])}
               >
                 Tambah
               </Button>
@@ -158,7 +171,7 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
       {lines.map((l, idx) => {
         const set = (patch: Partial<Line>) => update(lines.map((x, i) => (i === idx ? { ...x, ...patch } : x)));
         return (
-          <div key={l.item.id} className="mt-3 grid gap-2 rounded-xl border border-slate-200 p-3 md:grid-cols-[2fr_1fr_2fr_2fr_auto] md:items-end">
+          <div key={l.item.id} className="mt-3 grid gap-2 rounded-xl border border-slate-200 p-3 md:grid-cols-[2fr_1fr_2fr_1fr_1fr_2fr_auto] md:items-end">
             <p className="text-sm font-semibold">
               {itemLabel(l.item)}
               <RiskFlags item={l.item} />
@@ -168,6 +181,12 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
             </Field>
             <Field label="Signa">
               <Input value={l.signa} placeholder="mis. 3 x 1 tablet" onChange={(e) => set({ signa: e.target.value })} />
+            </Field>
+            <Field label={`Dosis/kali (${l.item.uom})`}>
+              <Input type="number" min={0} step="any" value={l.doseUnits} placeholder="opsional" onChange={(e) => set({ doseUnits: e.target.value })} />
+            </Field>
+            <Field label="Kali/hari">
+              <Input type="number" min={1} max={24} value={l.timesPerDay} placeholder="opsional" onChange={(e) => set({ timesPerDay: e.target.value })} />
             </Field>
             <Field label="Keterangan">
               <Input value={l.instructions} placeholder="mis. sesudah makan" onChange={(e) => set({ instructions: e.target.value })} />
@@ -199,6 +218,18 @@ function RxForm({ encounterId, onSaved }: { encounterId: string; onSaved: () => 
                 </label>
               </div>
             ))}
+          {warnings !== null && unchecked.length > 0 && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+              <p className="font-semibold">Belum diperiksa (belum ada data)</p>
+              <ul className="list-disc pl-5">
+                {unchecked.map((u) => (
+                  <li key={`${u.item_id}-${u.detail}`}>
+                    {u.name}: {u.detail}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="flex gap-2">
             <Button variant="secondary" disabled={!valid} onClick={() => void check()}>
               Cek keamanan

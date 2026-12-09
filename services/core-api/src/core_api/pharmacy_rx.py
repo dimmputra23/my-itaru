@@ -34,7 +34,14 @@ RX_READ = (REVIEW, LABEL, NARCOTIC)
 router = APIRouter(tags=["prescriptions"])
 
 WarningKind = Literal[
-    "inactive", "narkotika", "psikotropika", "lasa", "high_alert", "allergy", "interaction"
+    "inactive",
+    "narkotika",
+    "psikotropika",
+    "lasa",
+    "high_alert",
+    "allergy",
+    "interaction",
+    "max_dose",
 ]
 
 
@@ -46,10 +53,25 @@ class SafetyWarning(BaseModel):
     detail: str | None = None
 
 
+class UncheckedItem(BaseModel):
+    """Item obat yang belum bisa diperiksa per zat/dosis karena data master belum ada (B4)."""
+
+    item_id: uuid.UUID
+    code: str
+    name: str
+    detail: str
+
+
+Doses = dict[uuid.UUID, tuple[float, int]]
+
+
 def safety_warnings(
-    conn: Connection, item_ids: list[uuid.UUID], patient_id: uuid.UUID | None = None
-) -> list[SafetyWarning]:
-    """Status/golongan/LASA/high-alert katalog + alergi pasien & interaksi (domain 15)."""
+    conn: Connection,
+    item_ids: list[uuid.UUID],
+    patient_id: uuid.UUID | None = None,
+    doses: Doses | None = None,
+) -> tuple[list[SafetyWarning], list[UncheckedItem]]:
+    """Status/golongan/LASA/high-alert katalog + alergi, interaksi item & zat, dosis maksimum."""
     rows = conn.execute(
         text(
             "SELECT id, code, name, is_active, controlled_class, is_lasa, is_high_alert "
@@ -58,6 +80,7 @@ def safety_warnings(
         {"ids": item_ids},
     ).mappings()
     findings, rule_details = safety.clinical_findings(conn, item_ids, patient_id)
+    ingredient, unchecked = safety.ingredient_findings(conn, item_ids, doses or {})
     found: list[SafetyWarning] = []
     seen: set[uuid.UUID] = set()
     for r in rows:
@@ -83,7 +106,22 @@ def safety_warnings(
         ]
     if len(seen) != len(set(item_ids)):
         raise ApiError(404, "ITEM_NOT_FOUND", "Ada item resep yang tidak ditemukan di katalog.")
-    return found + [SafetyWarning(**f) for f in findings]
+    return (
+        found + [SafetyWarning(**f) for f in findings + ingredient],
+        [UncheckedItem(**u) for u in unchecked],
+    )
+
+
+DoseUnits = Annotated[float, Field(gt=0, le=10_000)]
+TimesPerDay = Annotated[int, Field(ge=1, le=24)]
+
+
+class DoseIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    item_id: uuid.UUID
+    dose_units: DoseUnits
+    times_per_day: TimesPerDay
 
 
 class SafetyCheck(BaseModel):
@@ -91,10 +129,16 @@ class SafetyCheck(BaseModel):
 
     item_ids: list[uuid.UUID] = Field(min_length=1, max_length=MAX_ITEMS)
     encounter_id: uuid.UUID | None = None
+    doses: list[DoseIn] = Field(default_factory=list, max_length=MAX_ITEMS)
+
+
+class SafetyCheckResult(BaseModel):
+    warnings: list[SafetyWarning]
+    unchecked: list[UncheckedItem]
 
 
 @router.post("/api/v1/pharmacy/safety-check")
-def safety_check(body: SafetyCheck, staff: Staff, conn: Conn) -> dict[str, list[SafetyWarning]]:
+def safety_check(body: SafetyCheck, staff: Staff, conn: Conn) -> SafetyCheckResult:
     """Clinical Safety Check sebelum resep disimpan (PRD §5); alergi pasien bila kunjungan diisi."""
     staff.require_any(RX_WRITE)
     patient_id = None
@@ -104,7 +148,9 @@ def safety_check(body: SafetyCheck, staff: Staff, conn: Conn) -> dict[str, list[
         ).scalar_one_or_none()
         if patient_id is None:
             raise ApiError(404, "ENCOUNTER_NOT_FOUND", "Kunjungan tidak ditemukan.")
-    return {"warnings": safety_warnings(conn, body.item_ids, patient_id)}
+    doses = {d.item_id: (d.dose_units, d.times_per_day) for d in body.doses}
+    warnings, unchecked = safety_warnings(conn, body.item_ids, patient_id, doses)
+    return SafetyCheckResult(warnings=warnings, unchecked=unchecked)
 
 
 class RxItemIn(BaseModel):
@@ -114,6 +160,14 @@ class RxItemIn(BaseModel):
     quantity: int = Field(gt=0, le=100_000)
     signa: str = Field(min_length=1, max_length=200)
     instructions: str | None = Field(default=None, max_length=500)
+    dose_units: DoseUnits | None = None
+    times_per_day: TimesPerDay | None = None
+
+    @model_validator(mode="after")
+    def dose_complete(self) -> "RxItemIn":
+        if (self.dose_units is None) != (self.times_per_day is None):
+            raise ValueError("dosis per kali dan frekuensi per hari diisi bersama")
+        return self
 
 
 class RxCreate(BaseModel):
@@ -144,6 +198,8 @@ class RxItemView(BaseModel):
     quantity: int
     signa: str
     instructions: str | None
+    dose_units: float | None
+    times_per_day: int | None
     dispensed_qty: int | None
 
 
@@ -175,7 +231,7 @@ _RX_SELECT = (
 _ITEMS_SELECT = (
     "SELECT pi.id, pi.prescription_id, pi.item_id, i.code, i.name, i.strength, i.dosage_form, "
     "i.uom, i.controlled_class, i.is_lasa, i.is_high_alert, pi.quantity, pi.signa, "
-    "pi.instructions, pi.dispensed_qty FROM prescription_items pi "
+    "pi.instructions, pi.dose_units, pi.times_per_day, pi.dispensed_qty FROM prescription_items pi "
     "JOIN items_catalog i ON i.id = pi.item_id WHERE pi.prescription_id = ANY(:ids) ORDER BY i.name"
 )
 
@@ -212,7 +268,8 @@ def create_prescription(
         text("SELECT patient_id, encounter_class FROM encounters WHERE id = :id"),
         {"id": encounter_id},
     ).one()
-    warnings = safety_warnings(conn, [i.item_id for i in body.items], enc.patient_id)
+    doses = {i.item_id: (i.dose_units, i.times_per_day) for i in body.items if i.dose_units}
+    warnings, _ = safety_warnings(conn, [i.item_id for i in body.items], enc.patient_id, doses)
     inactive = [w.name for w in warnings if w.kind == "inactive"]
     if inactive:
         raise ApiError(409, "ITEM_INACTIVE", f"Item nonaktif: {', '.join(inactive)}.")
@@ -239,10 +296,18 @@ def create_prescription(
     conn.execute(
         text(
             "INSERT INTO prescription_items (prescription_id, item_id, quantity, signa, "
-            "instructions) VALUES (:rx, :i, :q, :s, :ins)"
+            "instructions, dose_units, times_per_day) VALUES (:rx, :i, :q, :s, :ins, :du, :tpd)"
         ),
         [
-            {"rx": rx_id, "i": i.item_id, "q": i.quantity, "s": i.signa, "ins": i.instructions}
+            {
+                "rx": rx_id,
+                "i": i.item_id,
+                "q": i.quantity,
+                "s": i.signa,
+                "ins": i.instructions,
+                "du": i.dose_units,
+                "tpd": i.times_per_day,
+            }
             for i in body.items
         ],
     )

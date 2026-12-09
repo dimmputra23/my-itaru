@@ -3844,6 +3844,35 @@
         "title": "Dispense",
         "type": "object"
       },
+      "DoseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "dose_units": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Dose Units",
+            "type": "number"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "times_per_day": {
+            "maximum": 24.0,
+            "minimum": 1.0,
+            "title": "Times Per Day",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_id",
+          "dose_units",
+          "times_per_day"
+        ],
+        "title": "DoseIn",
+        "type": "object"
+      },
       "DossierCreate": {
         "additionalProperties": false,
         "properties": {
@@ -5826,6 +5855,303 @@
         "title": "IncidentView",
         "type": "object"
       },
+      "IngredientCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[0-9A-Za-z]{1,32}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "dose_unit": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Unit"
+          },
+          "max_per_day": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Per Day"
+          },
+          "max_per_dose": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Per Dose"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "IngredientCreate",
+        "type": "object"
+      },
+      "IngredientInteractionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "ingredient_a": {
+            "pattern": "^[0-9A-Za-z]{1,32}$",
+            "title": "Ingredient A",
+            "type": "string"
+          },
+          "ingredient_b": {
+            "pattern": "^[0-9A-Za-z]{1,32}$",
+            "title": "Ingredient B",
+            "type": "string"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          },
+          "severity": {
+            "enum": [
+              "minor",
+              "moderat",
+              "mayor",
+              "kontraindikasi"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ingredient_a",
+          "ingredient_b",
+          "severity",
+          "description"
+        ],
+        "title": "IngredientInteractionCreate",
+        "type": "object"
+      },
+      "IngredientInteractionView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ingredient_a": {
+            "title": "Ingredient A",
+            "type": "string"
+          },
+          "ingredient_a_name": {
+            "title": "Ingredient A Name",
+            "type": "string"
+          },
+          "ingredient_b": {
+            "title": "Ingredient B",
+            "type": "string"
+          },
+          "ingredient_b_name": {
+            "title": "Ingredient B Name",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ingredient_a",
+          "ingredient_a_name",
+          "ingredient_b",
+          "ingredient_b_name",
+          "severity",
+          "description",
+          "recommendation",
+          "is_active",
+          "created_at"
+        ],
+        "title": "IngredientInteractionView",
+        "type": "object"
+      },
+      "IngredientUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "dose_unit": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Unit"
+          },
+          "max_per_day": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Per Day"
+          },
+          "max_per_dose": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Per Dose"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "IngredientUpdate",
+        "type": "object"
+      },
+      "IngredientView": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "dose_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Unit"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "max_per_day": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Per Day"
+          },
+          "max_per_dose": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Per Dose"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "max_per_dose",
+          "max_per_day",
+          "dose_unit",
+          "item_count"
+        ],
+        "title": "IngredientView",
+        "type": "object"
+      },
       "InstrumentSetCreate": {
         "additionalProperties": false,
         "properties": {
@@ -6287,6 +6613,107 @@
           "code"
         ],
         "title": "ItemCreate",
+        "type": "object"
+      },
+      "ItemIngredientIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "ingredient_code": {
+            "pattern": "^[0-9A-Za-z]{1,32}$",
+            "title": "Ingredient Code",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "ingredient_code"
+        ],
+        "title": "ItemIngredientIn",
+        "type": "object"
+      },
+      "ItemIngredientView": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "ingredient_code": {
+            "title": "Ingredient Code",
+            "type": "string"
+          },
+          "ingredient_name": {
+            "title": "Ingredient Name",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "ingredient_code",
+          "ingredient_name",
+          "amount",
+          "unit"
+        ],
+        "title": "ItemIngredientView",
+        "type": "object"
+      },
+      "ItemIngredientsPut": {
+        "additionalProperties": false,
+        "properties": {
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/ItemIngredientIn"
+            },
+            "maxItems": 10,
+            "title": "Ingredients",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ingredients"
+        ],
+        "title": "ItemIngredientsPut",
         "type": "object"
       },
       "ItemUpdate": {
@@ -10251,6 +10678,19 @@
       "RxItemIn": {
         "additionalProperties": false,
         "properties": {
+          "dose_units": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Units"
+          },
           "instructions": {
             "anyOf": [
               {
@@ -10279,6 +10719,19 @@
             "minLength": 1,
             "title": "Signa",
             "type": "string"
+          },
+          "times_per_day": {
+            "anyOf": [
+              {
+                "maximum": 24.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Times Per Day"
           }
         },
         "required": [
@@ -10320,6 +10773,17 @@
               }
             ],
             "title": "Dosage Form"
+          },
+          "dose_units": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Units"
           },
           "id": {
             "format": "uuid",
@@ -10373,6 +10837,17 @@
             ],
             "title": "Strength"
           },
+          "times_per_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Times Per Day"
+          },
           "uom": {
             "title": "Uom",
             "type": "string"
@@ -10392,6 +10867,8 @@
           "quantity",
           "signa",
           "instructions",
+          "dose_units",
+          "times_per_day",
           "dispensed_qty"
         ],
         "title": "RxItemView",
@@ -10542,6 +11019,14 @@
       "SafetyCheck": {
         "additionalProperties": false,
         "properties": {
+          "doses": {
+            "items": {
+              "$ref": "#/components/schemas/DoseIn"
+            },
+            "maxItems": 30,
+            "title": "Doses",
+            "type": "array"
+          },
           "encounter_id": {
             "anyOf": [
               {
@@ -10569,6 +11054,30 @@
           "item_ids"
         ],
         "title": "SafetyCheck",
+        "type": "object"
+      },
+      "SafetyCheckResult": {
+        "properties": {
+          "unchecked": {
+            "items": {
+              "$ref": "#/components/schemas/UncheckedItem"
+            },
+            "title": "Unchecked",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/SafetyWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "warnings",
+          "unchecked"
+        ],
+        "title": "SafetyCheckResult",
         "type": "object"
       },
       "SafetyWarning": {
@@ -10601,7 +11110,8 @@
               "lasa",
               "high_alert",
               "allergy",
-              "interaction"
+              "interaction",
+              "max_dose"
             ],
             "title": "Kind",
             "type": "string"
@@ -12229,6 +12739,36 @@
           "destination_encounter_id"
         ],
         "title": "TransferView",
+        "type": "object"
+      },
+      "UncheckedItem": {
+        "description": "Item obat yang belum bisa diperiksa per zat/dosis karena data master belum ada (B4).",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "code",
+          "name",
+          "detail"
+        ],
+        "title": "UncheckedItem",
         "type": "object"
       },
       "VentilatorIn": {
@@ -22472,14 +23012,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "items": {
-                      "$ref": "#/components/schemas/SafetyWarning"
-                    },
-                    "type": "array"
-                  },
-                  "title": "Response Safety Check Api V1 Pharmacy Safety Check Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/SafetyCheckResult"
                 }
               }
             },
@@ -24439,6 +24972,382 @@
           }
         },
         "summary": "Record Rca",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/ingredient-interactions": {
+      "get": {
+        "operationId": "list_ingredient_interactions_api_v1_safety_ingredient_interactions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ingredient_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ingredient Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientInteractionView"
+                  },
+                  "title": "Response List Ingredient Interactions Api V1 Safety Ingredient Interactions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Ingredient Interactions",
+        "tags": [
+          "patient-safety"
+        ]
+      },
+      "post": {
+        "description": "Pasangan zat disimpan berurutan; berlaku untuk semua item yang mengandung zat tersebut.",
+        "operationId": "create_ingredient_interaction_api_v1_safety_ingredient_interactions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientInteractionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientInteractionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Ingredient Interaction",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/ingredient-interactions/{interaction_id}": {
+      "patch": {
+        "operationId": "update_ingredient_interaction_api_v1_safety_ingredient_interactions__interaction_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interaction_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Interaction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InteractionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientInteractionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update Ingredient Interaction",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/ingredients": {
+      "get": {
+        "operationId": "list_ingredients_api_v1_safety_ingredients_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientView"
+                  },
+                  "title": "Response List Ingredients Api V1 Safety Ingredients Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Ingredients",
+        "tags": [
+          "patient-safety"
+        ]
+      },
+      "post": {
+        "operationId": "create_ingredient_api_v1_safety_ingredients_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Create Ingredient",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/ingredients/{code}": {
+      "patch": {
+        "operationId": "update_ingredient_api_v1_safety_ingredients__code__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Update Ingredient",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/items/{item_id}/ingredients": {
+      "get": {
+        "operationId": "get_item_ingredients_api_v1_safety_items__item_id__ingredients_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemIngredientView"
+                  },
+                  "title": "Response Get Item Ingredients Api V1 Safety Items  Item Id  Ingredients Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Item Ingredients",
+        "tags": [
+          "patient-safety"
+        ]
+      },
+      "put": {
+        "description": "Ganti seluruh daftar kandungan zat aktif item (daftar kosong = hapus pemetaan).",
+        "operationId": "set_item_ingredients_api_v1_safety_items__item_id__ingredients_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIngredientsPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemIngredientView"
+                  },
+                  "title": "Response Set Item Ingredients Api V1 Safety Items  Item Id  Ingredients Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Set Item Ingredients",
         "tags": [
           "patient-safety"
         ]

@@ -67,7 +67,10 @@ from core_api.models.portal import (
 )
 from core_api.models.rehab import RehabProgram, RehabSession, TherapyEvaluation
 from core_api.models.safety import (
+    ActiveIngredient,
     DrugInteraction,
+    IngredientInteraction,
+    ItemIngredient,
     LasaHighAlertRule,
     PatientAllergy,
     SafetyIncident,
@@ -154,6 +157,9 @@ __all__ = [
     "PathwayTemplate",
     "PathwayVariance",
     "PatientAllergy",
+    "ActiveIngredient",
+    "IngredientInteraction",
+    "ItemIngredient",
     "ProcedureIcd9",
     "Region",
     "Role",

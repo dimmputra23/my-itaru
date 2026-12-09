@@ -1,6 +1,6 @@
 import type { Schemas } from "@myitaru/api-client";
 import { type FormEvent, useCallback, useState } from "react";
-import { AlertTriangle, ShieldAlert, ShieldPlus, Siren, Tags } from "lucide-react";
+import { AlertTriangle, FlaskConical, ShieldAlert, ShieldPlus, Siren, Tags } from "lucide-react";
 import { Badge, Button, Card, ErrorBanner, Field, Input, Select } from "../../components/ui";
 import { AppShell } from "../../layout/AppShell";
 import { ModuleLayout } from "../../layout/ModuleLayout";
@@ -12,6 +12,7 @@ import { Table } from "../hr/shared";
 import type { Item } from "../pharmacy/shared";
 import { ItemPicker } from "../pharmacy/Stock";
 import { ALLERGY_READ, ALLERGY_WRITE, KIND, SEVERITY } from "./AllergyBanner";
+import { Ingredients } from "./Ingredients";
 
 export const RULES = "safety.rules.manage";
 export const INCIDENT = "safety.incident.manage";
@@ -519,12 +520,12 @@ export function SafetyModule() {
   const tabs = [
     { label: "Insiden", icon: Siren },
     ...(can(...ALLERGY_READ) ? [{ label: "Alergi", icon: ShieldPlus }] : []),
-    ...(can(...RULES_READ) ? [{ label: "Interaksi Obat", icon: AlertTriangle }, { label: "LASA & High-Alert", icon: Tags }] : []),
+    ...(can(...RULES_READ) ? [{ label: "Interaksi Obat", icon: AlertTriangle }, { label: "Zat Aktif & Dosis", icon: FlaskConical }, { label: "LASA & High-Alert", icon: Tags }] : []),
   ];
   return (
     <AppShell crumbs={[{ label: TITLE }]}>
       <ModuleLayout title={TITLE} category="Klinis" icon={ShieldAlert} tabs={tabs}>
-        {(tab) => (tab === "Alergi" ? <Allergies /> : tab === "Interaksi Obat" ? <Interactions /> : tab === "LASA & High-Alert" ? <LasaRules /> : <Incidents />)}
+        {(tab) => (tab === "Alergi" ? <Allergies /> : tab === "Interaksi Obat" ? <Interactions /> : tab === "Zat Aktif & Dosis" ? <Ingredients /> : tab === "LASA & High-Alert" ? <LasaRules /> : <Incidents />)}
       </ModuleLayout>
     </AppShell>
   );
