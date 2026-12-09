@@ -3,8 +3,8 @@ import type { ApiFailure } from "../lib/api";
 
 type Variant = "primary" | "secondary" | "danger";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-navy text-white hover:bg-navy-700 disabled:bg-slate-400",
-  secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 disabled:text-slate-400",
+  primary: "bg-blue-600 text-white shadow-xs hover:bg-blue-700 active:scale-[0.98] disabled:bg-slate-400",
+  secondary: "bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-[0.98] disabled:text-slate-400",
   danger: "bg-rose-600 text-white hover:bg-rose-700 disabled:bg-rose-300",
 };
 
@@ -32,7 +32,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   );
 }
 
-const INPUT = "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-navy focus:outline-none focus:ring-2 focus:ring-gold/40";
+const INPUT = "rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-400 transition-all focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${INPUT} ${props.className ?? ""}`} />;
