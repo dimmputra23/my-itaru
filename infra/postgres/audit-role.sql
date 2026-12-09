@@ -81,7 +81,7 @@ REVOKE ADMIN OPTION FOR myitaru_audit_writer FROM :"runtime_role";
 
 GRANT USAGE ON SCHEMA public TO myitaru_audit_writer;
 GRANT SELECT, INSERT ON TABLE public.audit_events TO myitaru_audit_writer;
--- Trigger rantai & verifier membaca hash segel retensi (ADR-0034).
+-- Trigger rantai & verifier membaca hash segel retensi (ADR-0035).
 GRANT SELECT ON TABLE public.audit_retention_seals TO myitaru_audit_writer;
 GRANT USAGE ON SEQUENCE public.audit_events_id_seq TO myitaru_audit_writer;
 GRANT EXECUTE ON FUNCTION public.audit_event_hash(bytea, public.audit_events)

@@ -62,4 +62,4 @@ Login runtime harus terpisah dari role migrasi, pemilik objek, dan superuser. Ji
 
 ## Pertanyaan terbuka untuk owner
 1. ~~Tujuan jangkar~~ — diputuskan: backup off-site terenkripsi.
-2. Masa simpan audit — mekanisme di ADR-0034 (segel + arsip + pangkas prefiks); angka `AUDIT_RETENTION_DAYS` masih ditunda owner. Selama kosong, tidak ada baris yang dihapus.
+2. Masa simpan audit — mekanisme di ADR-0035 (segel + arsip + pangkas prefiks); angka `AUDIT_RETENTION_DAYS` masih ditunda owner. Selama kosong, tidak ada baris yang dihapus.

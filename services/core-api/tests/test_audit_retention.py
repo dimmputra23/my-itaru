@@ -1,4 +1,4 @@
-"""Retensi audit (ADR-0034) di Postgres nyata. Butuh TEST_DATABASE_URL; semua di-rollback."""
+"""Retensi audit (ADR-0035) di Postgres nyata. Butuh TEST_DATABASE_URL; semua di-rollback."""
 
 import gzip
 import hashlib

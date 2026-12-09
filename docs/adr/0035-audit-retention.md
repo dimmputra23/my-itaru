@@ -1,4 +1,4 @@
-# ADR-0034: Masa simpan (retensi) audit trail
+# ADR-0035: Masa simpan (retensi) audit trail
 
 - Status: Diterima (mekanisme) · 2026-12-08 · **angka masa simpan menunggu keputusan owner**
 - Induk: ADR-0010-a (audit hash-chain), pertanyaan terbuka #2

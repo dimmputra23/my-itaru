@@ -59,7 +59,7 @@ class AuditEvent(Base):
 
 
 class AuditRetentionSeal(Base):
-    """Segel pangkas retensi (ADR-0034); append-only lewat trigger, diisi job retensi."""
+    """Segel pangkas retensi (ADR-0035); append-only lewat trigger, diisi job retensi."""
 
     __tablename__ = "audit_retention_seals"
 

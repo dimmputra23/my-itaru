@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     database_url: str = ""
 
-    # ADR-0034: masa simpan audit (hari) diputuskan owner; kosong = job retensi menolak jalan.
+    # ADR-0035: masa simpan audit (hari) diputuskan owner; kosong = job retensi menolak jalan.
     audit_retention_days: int | None = Field(default=None, ge=1)
     # Login pemilik audit (bukan runtime) untuk job retensi.
     audit_retention_database_url: str = ""

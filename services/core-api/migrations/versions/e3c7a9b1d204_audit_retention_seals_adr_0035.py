@@ -1,4 +1,4 @@
-"""audit retention seals (ADR-0034)
+"""audit retention seals (ADR-0035)
 
 Revision ID: e3c7a9b1d204
 Revises: 4faf73eaf562

@@ -1,4 +1,4 @@
-"""Retensi audit trail (ADR-0034): arsip + segel, lalu pangkas awal rantai.
+"""Retensi audit trail (ADR-0035): arsip + segel, lalu pangkas awal rantai.
 
 Default dry-run. `--execute` wajib `--archive-dir`. Jalankan sebagai pemilik audit,
 bukan login runtime. Output hanya id/jumlah/waktu, tanpa isi baris.

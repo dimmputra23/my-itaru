@@ -12,7 +12,7 @@
 - PHI (ADR-0012): NIK hanya lewat `core_api.phi.NikCipher`; simpan `nik_ciphertext` + `nik_blind_index`, cari via blind index. NIK, nama, No. RM, diagnosis tidak boleh di log/exception/audit details.
 - Endpoint ber-auth pakai dependency `Staff` (ADR-0013) dan `staff.require_any(...)`; tulis `audit.record` di transaksi yang sama. Error lewat `ApiError`; jangan pakai `HTTPException(detail=...)` berisi input.
 - Role audit produksi disiapkan DBA setelah migrasi dengan `infra/postgres/audit-role.sql`; runtime hanya `SELECT`/`INSERT` pada `audit_events` dan `USAGE` sequence. Jangan jalankan sebagai kredensial runtime.
-- Retensi audit (ADR-0034): hapus audit hanya lewat `python -m core_api.audit_retention` (segel + arsip, prefiks rantai, login pemilik audit). `AUDIT_RETENTION_DAYS` tanpa default = keputusan owner; jangan beri default atau DELETE audit di tempat lain.
+- Retensi audit (ADR-0035): hapus audit hanya lewat `python -m core_api.audit_retention` (segel + arsip, prefiks rantai, login pemilik audit). `AUDIT_RETENTION_DAYS` tanpa default = keputusan owner; jangan beri default atau DELETE audit di tempat lain.
 - Catatan klinis (ADR-0014): SOAP terkunci dan CPPT tidak bisa diubah/dihapus (trigger DB); koreksi lewat addendum. Jangan tulis migrasi/endpoint yang mengubah baris terkunci. Isi catatan dan kode diagnosis tidak masuk audit details.
 - Dossier (ADR-0015): form baru/ubah = edit `dossier_forms.py` + naikkan `version` + test; jangan terima skor dari klien. Isi form dan skor tidak masuk audit details.
 - SATUSEHAT (ADR-0016): jangan simpan payload FHIR/isi respons upstream; antrean hanya referensi, payload dibangun saat kirim. Uji upstream lewat `httpx.MockTransport`, bukan mock sukses di kode produksi.
