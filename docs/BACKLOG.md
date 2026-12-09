@@ -62,14 +62,14 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 | Status | ID | Tugas | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|
 | `[x]` | C1 | security-edge: SQLx ke `query!` + `sqlx prepare` (ADR-0002) | – | Copilot · dimmputra23-sqlx-compile-time-queries-c1 · 2026-12-08 | #42 |
-| `[~]` | C2 | Role DB produksi INSERT/SELECT-only untuk tabel audit | – | claude · dimmputra23-audit-database-role-c2 · 2026-12-07 | #39 |
+| `[x]` | C2 | Role DB produksi INSERT/SELECT-only untuk tabel audit | – | claude · dimmputra23-audit-database-role-c2 · 2026-12-07 | #39 |
 | `[x]` | C3 | Kebijakan & job masa simpan audit | C2 | claude · claude/audit-retention-c3-e3f8aa · 2026-12-08 | #44 |
 
 ## D. Penutup
 
 | Status | ID | Tugas | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|
-| `[ ]` | D1 | E2E lintas layanan stack nyata (core-api, security-edge, WA gateway, web-core) — satu script PASS/FAIL per langkah | A1–A4, B1–B10, C1–C3 | | |
+| `[x]` | D1 | E2E lintas layanan stack nyata (core-api, security-edge, WA gateway, web-core) — satu script PASS/FAIL per langkah | A1–A4, B1–B10, C1–C3 | claude · feat/e2e-stack-d1 · 2026-12-09 | #50 |
 
 ## E. Khusus owner (bukan untuk agen)
 
