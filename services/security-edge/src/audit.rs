@@ -17,6 +17,8 @@ pub const READ_AUDIT: &str = "audit.read";
 #[derive(Clone, Copy)]
 pub enum Actor {
     Staff(Option<Uuid>),
+    /// ID `patient_accounts`; bukan No. RM.
+    Patient(Option<Uuid>),
     System,
 }
 
@@ -38,6 +40,7 @@ pub struct Entry<'a> {
 pub async fn record<'e>(exec: impl PgExecutor<'e>, entry: Entry<'_>) -> Result<(), sqlx::Error> {
     let (kind, user) = match entry.actor {
         Actor::Staff(id) => ("staff", id),
+        Actor::Patient(id) => ("patient", id),
         Actor::System => ("system", None),
     };
     let outcome = match entry.outcome {
