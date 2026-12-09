@@ -15,6 +15,7 @@ import { SafetyModule } from "./modules/safety/SafetyModule";
 import { BACKUP_PERMISSIONS, BackupModule } from "./modules/backup/BackupModule";
 import { PATHWAY_PERMISSIONS, PathwayModule } from "./modules/pathway/PathwayModule";
 import { MONITORING_PERMISSIONS, MonitoringModule } from "./modules/monitoring/MonitoringModule";
+import { COMMAND_CENTER_PERMISSIONS, CommandCenterModule } from "./modules/command-center/CommandCenterModule";
 import { CRM_PERMISSIONS, CrmModule } from "./modules/crm/CrmModule";
 import { GIZI_PERMISSIONS } from "./modules/gizi/shared";
 import { IcuModule } from "./modules/icu/IcuModule";
@@ -67,6 +68,7 @@ export function AppRoutes() {
       <Route path="/cabang" element={<RequireAuth permissions={BRANCH_PERMISSIONS}><BranchesModule /></RequireAuth>} />
       <Route path="/keselamatan" element={<RequireAuth><SafetyModule /></RequireAuth>} />
       <Route path="/monitoring" element={<RequireAuth permissions={MONITORING_PERMISSIONS}><MonitoringModule /></RequireAuth>} />
+      <Route path="/command-center" element={<RequireAuth permissions={COMMAND_CENTER_PERMISSIONS}><CommandCenterModule /></RequireAuth>} />
       <Route path="/pathway" element={<RequireAuth permissions={PATHWAY_PERMISSIONS}><PathwayModule /></RequireAuth>} />
       <Route path="/pemulihan" element={<RequireAuth permissions={BACKUP_PERMISSIONS}><BackupModule /></RequireAuth>} />
       <Route path="/crm" element={<RequireAuth permissions={CRM_PERMISSIONS}><CrmModule /></RequireAuth>} />

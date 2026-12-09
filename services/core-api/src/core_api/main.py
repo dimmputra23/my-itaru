@@ -9,6 +9,7 @@ from core_api import (
     backup,
     branches,
     clinical_notes,
+    command_center,
     cppt,
     crm,
     cssd,
@@ -64,6 +65,7 @@ app.include_router(portal.router)
 app.include_router(branches.router)
 app.include_router(safety.router)
 app.include_router(monitoring.router)
+app.include_router(command_center.router)
 app.include_router(backup.router)
 app.include_router(pathway.router)
 
