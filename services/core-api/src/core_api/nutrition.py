@@ -19,7 +19,7 @@ from core_api import audit
 from core_api.clinical_notes import encounter_status
 from core_api.edge_auth import Staff
 from core_api.errors import ApiError
-from core_api.hr import SettingsDep, facility_today
+from core_api.hr import SettingsDep, staff_today
 from core_api.patients import READ, Conn
 
 SCREEN = "nutrition.screening.write"
@@ -375,7 +375,7 @@ def meal_plan(
 ) -> MealPlan:
     """Menu diet harian rawat inap per waktu makan + rekap porsi dapur (tanpa diet puasa)."""
     staff.require_any(*NUTRITION_READ)
-    d = service_date or facility_today(settings)
+    d = service_date or staff_today(conn, staff, settings)
     rows = conn.execute(
         text(
             f"WITH plan AS ({_PLAN_ORDERS}) "  # noqa: S608 - konstan
@@ -447,7 +447,7 @@ def distribute_meal(
 ) -> MealDistributionView:
     """Catat distribusi satu waktu makan; hanya hari ini atau terlambat 1 hari."""
     staff.require_any(MEAL)
-    today = facility_today(settings)
+    today = staff_today(conn, staff, settings)
     if body.service_date > today:
         raise ApiError(422, "DATE_IN_FUTURE", "Tanggal distribusi tidak boleh di masa depan.")
     if body.service_date < today - timedelta(days=LATE_ENTRY_DAYS):

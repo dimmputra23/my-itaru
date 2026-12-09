@@ -73,6 +73,7 @@ def test_audit_writer_role_can_only_insert_and_select(conn: Connection) -> None:
     conn.execute(text("GRANT USAGE ON SCHEMA public TO myitaru_audit_writer_test"))
     conn.execute(text("GRANT SELECT, INSERT ON audit_events TO myitaru_audit_writer_test"))
     conn.execute(text("GRANT USAGE ON SEQUENCE audit_events_id_seq TO myitaru_audit_writer_test"))
+    conn.execute(text("GRANT SELECT ON audit_retention_seals TO myitaru_audit_writer_test"))
     for sql in (
         "GRANT EXECUTE ON FUNCTION audit_event_hash(bytea, audit_events) "
         "TO myitaru_audit_writer_test",

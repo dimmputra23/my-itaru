@@ -20,6 +20,7 @@
 - `src/core_api/cppt.py` — `POST /api/v1/encounters/{id}/cppt` (kunjungan arrived/in-progress), `POST /api/v1/cppt/{id}/verify` (dokter, bukan penulis, DPJP bila tercatat), `POST /api/v1/cppt/{id}/addenda`, `GET /api/v1/encounters/{id}/cppt`.
 - `src/core_api/procedures.py` — `POST|GET /api/v1/encounters/{id}/procedures` (kode ICD-9-CM aktif, `performed_at` antara awal kunjungan dan sekarang), `DELETE /api/v1/procedures/{id}`.
 - `src/core_api/audit.py` — `record(conn, staff, action, resource, details)`.
+- `src/core_api/audit_retention.py` — CLI `python -m core_api.audit_retention [--execute --archive-dir D]` (ADR-0035); `plan`, `seal_and_purge`. Migrasi `e3c7a9b1d204` = `audit_retention_seals`, verifier/trigger sadar segel.
 - `infra/postgres/audit-role.sql` — provisioning role produksi: owner NOLOGIN terpisah, runtime audit SELECT/INSERT-only, dan verifikasi hak efektif.
 - `src/core_api/errors.py` — `ApiError`, `unconfigured()`, handler `{"error":{code,message}}`; `main.py` juga mengganti 422 bawaan agar input tidak dipantulkan.
 - `src/core_api/models/masterdata.py` — `Icd10Code`, `Icd9cmCode`, `Region` (level/induk dari kode Kemendagri), `Clinic`; pola regex kode diekspor.
@@ -30,6 +31,7 @@
 - `migrations/env.py` — Alembic, URL dari `DATABASE_URL`, fail-closed bila kosong.
 - `tests/test_identity_schema.py` — constraint domain 01 di Postgres nyata (skip tanpa `TEST_DATABASE_URL`).
 - `tests/test_audit_chain.py` — trigger mengisi rantai, mutasi diblokir, manipulasi oleh pemilik tabel terdeteksi.
+- `tests/test_audit_retention.py` — pangkas tersegel tetap terverifikasi, arsip cocok SHA-256, idempoten, rantai rusak ditolak, DELETE di luar segel ditolak.
 - `tests/test_document_registry.py` — unik per jenis, check constraint, pencabutan lengkap, seed izin.
 - `tests/test_phi.py` — roundtrip, tamper/kunci salah, kunci gagal tertutup, rahasia tidak muncul di repr.
 - `tests/test_clinical_schema.py` — No. RM berurutan, pasangan/unik NIK, check pasien & kunjungan, pasien berkunjungan tak bisa dihapus.
@@ -81,7 +83,7 @@
 - `src/core_api/portal.py` — `/api/v1/portal/accounts` (POST, `/by-patient/{id}`, `/{id}/suspend|activate|reissue-card`), `/api/v1/portal/appointments` (GET `?on&clinic_id&status`, POST, `/{id}/reschedule|cancel|no-show|check-in|intake`), `/api/v1/portal/check-in` (pindai kartu), `/api/v1/encounters/{id}/intake`, `/api/v1/portal/recovery-checkins` (GET `?days&condition&encounter_id`, POST), `/api/v1/portal/encounters/{id}/medication-reminders` (outbox WA generik satu kali, persetujuan eksplisit); `tests/test_portal.py`.
 - `src/core_api/models/branches.py` — domain 14 (ADR-0027): `Branch` (kode unik, satu induk via unik parsial), `BranchConfig` (kunci tertutup, non-rahasia), `CrossBranchTransfer` (siklus requested→accepted→completed / rejected / cancelled via CHECK); `migrations/versions/16562f3c7493_*`.
 - `src/core_api/branches.py` — `/api/v1/branches` (GET `?include_inactive`, POST, PATCH `/{id}`, `/{id}/configs` GET, `/{id}/configs/{key}` PUT|DELETE), `/api/v1/branch-transfers` (GET `?status&branch_id`, POST, `/{id}/accept|reject|cancel|complete`); `tests/test_branches.py`.
-- `src/core_api/branch_scope.py` — ADR-0033: cabang staf, klausa SQL `:scope_branch`, `visible`, `assign`; kolom `branch_id` di encounters/item_batches/employees/clinics (`migrations/versions/7c1e5b9d2a40_*`); `tests/test_branch_scope.py`.
+- `src/core_api/branch_scope.py` — ADR-0033: cabang staf, klausa SQL `:scope_branch`, `visible`, `assign`; kolom `branch_id` di encounters/item_batches/employees/clinics (`migrations/versions/7c1e5b9d2a40_*`); `tests/test_branch_scope.py`. ADR-0034: `zone`/`staff_zone` (timezone cabang) + `hr.staff_today`; transfer `complete` → kunjungan cabang tujuan (`branches._arrival`, kolom `destination_encounter_id`, `migrations/versions/01035a2b8356_*`).
 - `src/core_api/models/safety.py` — domain 15 (ADR-0028): `PatientAllergy` (unik parsial item aktif), `DrugInteraction` (pasangan berurutan), `LasaHighAlertRule` (LASA wajib pasangan), `SafetyIncident` (reported→investigating→closed, sentinel merah via CHECK); `migrations/versions/ea67c04d4498_*`.
 - `src/core_api/safety.py` — `/api/v1/patients/{id}/allergies` (GET `?include_inactive`, POST), `/api/v1/patient-allergies/{id}/inactivate`, `/api/v1/safety/drug-interactions` (GET `?item_id`, POST, PATCH `/{id}`), `/api/v1/safety/lasa-rules` (GET `?rule_kind`, POST, PATCH `/{id}`), `/api/v1/safety/incidents` (GET `?status`, POST, `/{id}/investigate|close`), `clinical_findings()` untuk safety-check; `tests/test_safety.py`.
 - `src/core_api/models/api_management.py` — domain 17 (ADR-0030): `ApiKey` (hash SHA-256 + scope), `ExternalBridgeConfig` (metadata + nama env kredensial), `WebhookSubscription`/`WebhookDelivery` (env secret + retry outbox), `WaDeviceSession` (QR tidak disimpan), `WaMessageOutbox` (idempotent); `migrations/versions/1f30a2be74c9_*`.

@@ -10,6 +10,9 @@ from test_masterdata import _parse
 from test_patients_api import DB_URL, NEW, call
 from test_pharmacy import NARC, STOCK, item, receive
 
+from core_api import branch_scope
+from core_api.config import get_settings
+from core_api.edge_auth import StaffContext
 from core_api.masterdata import ImportFailed, import_rows
 
 pytestmark = pytest.mark.skipif(not DB_URL, reason="TEST_DATABASE_URL tidak diisi")
@@ -167,3 +170,23 @@ def test_clinic_import_branch_code(conn: Connection, branches: tuple[str, str]) 
             _parse("clinics", "code,name,bpjs_poli_code,branch_code\nUJB3,C,,NOPE\n"),
             None,
         )
+
+
+def test_branch_timezone(conn: Connection, staff_id: str, branches: tuple[str, str]) -> None:
+    a, b = branches
+    conn.execute(
+        text(
+            "INSERT INTO branch_configs (branch_id, key, value, updated_by) "
+            "VALUES (:b, 'timezone', 'Asia/Jayapura', :u)"
+        ),
+        {"b": a, "u": staff_id},
+    )
+    settings = get_settings().model_copy(update={"facility_timezone": "Asia/Makassar"})
+    assert branch_scope.zone(conn, settings, uuid.UUID(a)).key == "Asia/Jayapura"
+    assert branch_scope.zone(conn, settings, uuid.UUID(b)).key == "Asia/Makassar"
+    assert branch_scope.zone(conn, settings, None).key == "Asia/Makassar"
+    staff = StaffContext(uuid.UUID(staff_id), uuid.uuid4(), frozenset())
+    _place(conn, staff_id, a)
+    assert branch_scope.staff_zone(conn, staff, settings).key == "Asia/Jayapura"
+    _place(conn, staff_id, None)
+    assert branch_scope.staff_zone(conn, staff, settings).key == "Asia/Makassar"

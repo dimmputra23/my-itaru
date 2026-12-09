@@ -105,6 +105,7 @@ class CrossBranchTransfer(Base):
         ),
         Index("ix_cross_branch_transfers_status", "status", "requested_at"),
         Index("ix_cross_branch_transfers_patient", "patient_id"),
+        Index("ix_cross_branch_transfers_destination_encounter_id", "destination_encounter_id"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -120,3 +121,5 @@ class CrossBranchTransfer(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     decision_note: Mapped[str | None] = mapped_column(String(500))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # ADR-0034: kunjungan yang dibuat otomatis di cabang tujuan saat transfer selesai.
+    destination_encounter_id: Mapped[uuid.UUID | None] = _fk("encounters.id", nullable=True)

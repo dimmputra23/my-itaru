@@ -42,6 +42,11 @@ def facility_today(settings: Settings) -> date:
     return datetime.now(ZoneInfo(settings.facility_timezone)).date()
 
 
+def staff_today(conn: Connection, staff: StaffContext, settings: Settings) -> date:
+    """Tanggal kalender di zona cabang staf (ADR-0034); faskes tunggal = FACILITY_TIMEZONE."""
+    return datetime.now(branch_scope.staff_zone(conn, staff, settings)).date()
+
+
 def my_employee(conn: Connection, staff: StaffContext) -> RowMapping:
     """Pegawai aktif milik akun staf ini; 403 bila akun belum ditautkan."""
     row = (
@@ -307,7 +312,7 @@ def expiring_credentials(
             "ORDER BY expires_on LIMIT :n"
         ),
         {
-            "today": (t := facility_today(settings)),
+            "today": (t := staff_today(conn, staff, settings)),
             "until": t + timedelta(days=days),
             "n": LIST_LIMIT,
         },
@@ -423,9 +428,11 @@ def list_schedules(
     on: Annotated[date | None, Query(description="Tanggal acuan; default hari ini")] = None,
 ) -> dict[str, list[ScheduleView]]:
     """Jadwal yang berlaku pada tanggal `on`; semua staf terautentikasi."""
-    del staff  # cukup terautentikasi
     clauses = ["s.valid_from <= :on", "(s.valid_until IS NULL OR s.valid_until >= :on)"]
-    params: dict[str, object] = {"on": on or facility_today(settings), "n": LIST_LIMIT * 5}
+    params: dict[str, object] = {
+        "on": on or staff_today(conn, staff, settings),
+        "n": LIST_LIMIT * 5,
+    }
     if clinic_id:
         clauses.append("s.clinic_id = :c")
         params["c"] = clinic_id

@@ -20,10 +20,10 @@ from core_api.hr import (
     SettingsDep,
     approver_unit,
     checked,
-    facility_today,
     month_range,
     my_employee,
     require_unit_scope,
+    staff_today,
 )
 from core_api.models.hr import UNIT_PATTERN
 from core_api.patients import Conn
@@ -53,7 +53,7 @@ def clock_in(staff: Staff, conn: Conn, settings: SettingsDep) -> AttendanceView:
         conn,
         "INSERT INTO attendance_logs (employee_id, work_date, clock_in_at) "  # noqa: S608 - konstan
         f"VALUES (:e, :d, now()) RETURNING {ATT_COLS}",
-        {"e": me["id"], "d": facility_today(settings)},
+        {"e": me["id"], "d": staff_today(conn, staff, settings)},
         "ALREADY_CLOCKED_IN",
         "Presensi masuk hari ini sudah tercatat.",
     )

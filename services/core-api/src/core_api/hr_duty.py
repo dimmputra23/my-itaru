@@ -20,9 +20,9 @@ from core_api.hr import (
     SWAP_APPROVE,
     SettingsDep,
     checked,
-    facility_today,
     my_employee,
     require_unit_scope,
+    staff_today,
 )
 from core_api.models.hr import UNIT_PATTERN
 from core_api.patients import Conn
@@ -280,7 +280,7 @@ def create_swap(body: SwapCreate, staff: Staff, conn: Conn, settings: SettingsDe
         raise ApiError(422, "DIFFERENT_UNIT", "Tukar shift hanya dalam satu unit.")
     if (mine.duty_date, mine.shift) == (theirs.duty_date, theirs.shift):
         raise ApiError(422, "SAME_SHIFT", "Kedua jadwal sudah di tanggal dan shift yang sama.")
-    if min(mine.duty_date, theirs.duty_date) < facility_today(settings):
+    if min(mine.duty_date, theirs.duty_date) < staff_today(conn, staff, settings):
         raise ApiError(422, "PAST_SHIFT", "Shift yang sudah lewat tidak bisa ditukar.")
     row = checked(
         conn,
