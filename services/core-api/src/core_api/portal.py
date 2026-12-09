@@ -16,10 +16,11 @@ from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
 from core_api import audit
+from core_api.api_management import WaMessageView, queue_wa_message
 from core_api.config import Settings, get_settings
 from core_api.edge_auth import Staff, StaffContext
 from core_api.encounters import EncounterCreate, create_encounter
-from core_api.errors import ApiError
+from core_api.errors import ApiError, unconfigured
 from core_api.hr import staff_today
 from core_api.patients import READ, REGISTER, Conn
 
@@ -619,6 +620,11 @@ class RecoveryCheckinView(BaseModel):
     recorded_at: datetime
 
 
+class MedicationReminderRequest(_PortalIn):
+    consent_confirmed: Literal[True]
+    idempotency_key: uuid.UUID
+
+
 _R_SELECT = (
     "SELECT r.id, r.encounter_id, r.patient_id, pt.full_name AS patient_name, pt.mrn, "
     "r.condition, r.pain_score, r.medication_adherence, r.note, r.channel, "
@@ -688,3 +694,59 @@ def list_recovery_checkins(
         params,
     ).mappings()
     return [RecoveryCheckinView(**dict(r)) for r in rows]
+
+
+@router.post(
+    "/api/v1/portal/encounters/{encounter_id}/medication-reminders",
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def enqueue_medication_reminder(
+    encounter_id: uuid.UUID,
+    body: MedicationReminderRequest,
+    staff: Staff,
+    conn: Conn,
+    settings: SettingsDep,
+) -> WaMessageView:
+    """Antrekan satu pengingat generik untuk resep yang telah diserahkan."""
+    staff.require_any(*RECOVERY_WRITE)
+    if not settings.wa_gateway_configured:
+        raise unconfigured("WA Gateway")
+
+    encounter = conn.execute(
+        text(
+            "SELECT e.patient_id, e.status, p.phone, p.is_active, "
+            "EXISTS (SELECT 1 FROM prescriptions rx "
+            "JOIN prescription_items ri ON ri.prescription_id = rx.id "
+            "WHERE rx.encounter_id = e.id AND rx.patient_id = e.patient_id "
+            "AND rx.status = 'dispensed') AS has_dispensed_medicine "
+            "FROM encounters e JOIN patients p ON p.id = e.patient_id WHERE e.id = :id"
+        ),
+        {"id": encounter_id},
+    ).one_or_none()
+    if encounter is None:
+        raise ApiError(404, "ENCOUNTER_NOT_FOUND", "Kunjungan tidak ditemukan.")
+    if encounter.status != "finished":
+        raise ApiError(409, "PORTAL_ENCOUNTER_NOT_FINISHED", "Kunjungan belum selesai.")
+    if not encounter.is_active:
+        raise ApiError(409, "PORTAL_PATIENT_INACTIVE", "Pasien tidak aktif.")
+    if not encounter.has_dispensed_medicine:
+        raise ApiError(
+            409,
+            "PORTAL_NO_DISPENSED_MEDICATION",
+            "Tidak ada obat yang telah diserahkan pada kunjungan ini.",
+        )
+    if not encounter.phone:
+        raise ApiError(409, "PORTAL_PATIENT_PHONE_MISSING", "Pasien belum memiliki nomor WA.")
+
+    return queue_wa_message(
+        conn,
+        staff,
+        recipient=encounter.phone,
+        message_text=(
+            "Pengingat dari fasilitas kesehatan: silakan minum obat sesuai petunjuk pada resep. "
+            "Jika Anda memiliki pertanyaan, hubungi fasilitas kesehatan."
+        ),
+        idempotency_key=body.idempotency_key,
+        audit_action="portal.medication_reminder.enqueue",
+        audit_details={"encounter_id": str(encounter_id), "consent_confirmed": True},
+    )

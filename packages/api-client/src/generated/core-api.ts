@@ -2942,6 +2942,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/portal/encounters/{encounter_id}/medication-reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enqueue Medication Reminder
+         * @description Antrekan satu pengingat generik untuk resep yang telah diserahkan.
+         */
+        post: operations["enqueue_medication_reminder_api_v1_portal_encounters__encounter_id__medication_reminders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/portal/recovery-checkins": {
         parameters: {
             query?: never;
@@ -5865,6 +5885,19 @@ export interface components {
             portions: number;
             /** Texture */
             texture: string;
+        };
+        /** MedicationReminderRequest */
+        MedicationReminderRequest: {
+            /**
+             * Consent Confirmed
+             * @constant
+             */
+            consent_confirmed: true;
+            /**
+             * Idempotency Key
+             * Format: uuid
+             */
+            idempotency_key: string;
         };
         /** MonitoringOverview */
         MonitoringOverview: {
@@ -14644,6 +14677,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalAppointmentView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    enqueue_medication_reminder_api_v1_portal_encounters__encounter_id__medication_reminders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MedicationReminderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaMessageView"];
                 };
             };
             /** @description Error */

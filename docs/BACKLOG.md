@@ -52,7 +52,7 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 | `[x]` | B6 | Multi-Branch: `timezone` cabang gantikan `FACILITY_TIMEZONE`; kunjungan otomatis saat transfer `completed` | `branches.py`, `hr.py` (`facility_today`) | B5 | claude · claude/branch-timezone-b6-6a1fb0 · 2026-12-08 | #43 |
 | `[x]` | B7 | Portal: OTP & sesi pasien di security-edge (Rust) | `services/security-edge/` | – | claude · claude/portal-otp-b7-bfb042 · 2026-12-08 | #45 |
 | `[ ]` | B8 | Portal: endpoint sisi pasien (booking/intake/check-in mandiri, unduh hasil/resume/tagihan) | `portal.py` | B7 | | |
-| `[~]` | B9 | Portal: pengingat obat via WA | `portal.py`, WA gateway | A2 | copilot · feat/wa-medication-reminders · 2026-12-08 | |
+| `[~]` | B9 | Portal: pengingat obat via WA | `portal.py`, WA gateway | A2 | copilot · feat/wa-medication-reminders · 2026-12-08 | #41 |
 | `[ ]` | B10 | Dashboard lintas cabang / Command Center | web-core dashboard | A1, B5 | | |
 
 Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6 menyentuh `encounters` — jangan paralel dengan tugas lain yang mengubah kunjungan.

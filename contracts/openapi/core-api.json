@@ -7053,6 +7053,27 @@
         "title": "MealPortion",
         "type": "object"
       },
+      "MedicationReminderRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "consent_confirmed": {
+            "const": true,
+            "title": "Consent Confirmed",
+            "type": "boolean"
+          },
+          "idempotency_key": {
+            "format": "uuid",
+            "title": "Idempotency Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consent_confirmed",
+          "idempotency_key"
+        ],
+        "title": "MedicationReminderRequest",
+        "type": "object"
+      },
       "MonitoringOverview": {
         "properties": {
           "bridges": {
@@ -23165,6 +23186,60 @@
           }
         },
         "summary": "Check In By Card",
+        "tags": [
+          "portal"
+        ]
+      }
+    },
+    "/api/v1/portal/encounters/{encounter_id}/medication-reminders": {
+      "post": {
+        "description": "Antrekan satu pengingat generik untuk resep yang telah diserahkan.",
+        "operationId": "enqueue_medication_reminder_api_v1_portal_encounters__encounter_id__medication_reminders_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicationReminderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaMessageView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Enqueue Medication Reminder",
         "tags": [
           "portal"
         ]
