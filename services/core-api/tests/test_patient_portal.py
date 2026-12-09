@@ -99,7 +99,17 @@ def test_patient_books_intakes_checks_in_and_reads_resume(
     assert dup.json()["error"]["code"] == "PORTAL_DUPLICATE_BOOKING"
 
     # Pasien lain tidak melihat/mengubah booking ini.
-    other = patient(client, conn)
+    # new_encounter memakai satu pasien per test; pasien kedua dibuat langsung.
+    other = str(
+        conn.execute(
+            text(
+                "INSERT INTO patients (full_name, birth_date, sex, created_by) "
+                "VALUES ('Pasien Lain', '1990-01-01', 'female', :u) RETURNING id"
+            ),
+            {"u": staff_id},
+        ).scalar_one()
+    )
+    assert other != pid
     url = f"{P}/appointments/{appt['id']}"
     assert pcall(client, "POST", f"{url}/check-in", acc, other).status_code == 404
     assert pcall(client, "GET", f"{P}/appointments", acc, other).json() == []
@@ -109,10 +119,9 @@ def test_patient_books_intakes_checks_in_and_reads_resume(
     assert i.status_code == 201, i.text
     assert i.json()["recorded_by_name"] == "Pasien (portal)"
 
-    later = schedule(conn, staff_id, day=TODAY + timedelta(days=7))
     book2 = {
         **book,
-        "doctor_schedule_id": later,
+        "doctor_schedule_id": sid,  # employees.staff_user_id unik: jadwal sama, minggu depan
         "appointment_date": (TODAY + timedelta(days=7)).isoformat(),
     }
     future = pcall(client, "POST", f"{P}/appointments", acc, pid, book2).json()
