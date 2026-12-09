@@ -70,7 +70,7 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 | Status | ID | Tugas | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|
 | `[x]` | D1 | E2E lintas layanan stack nyata (core-api, security-edge, WA gateway, web-core) — satu script PASS/FAIL per langkah | A1–A4, B1–B10, C1–C3 | claude · feat/e2e-stack-d1 · 2026-12-09 | #50 |
-| `[ ]` | D2 | E2E: langkah B4 (interaksi per zat aktif + dosis maksimum) di `scripts/e2e.mjs` | D1, B4 | | |
+| `[x]` | D2 | E2E: langkah B4 (interaksi per zat aktif + dosis maksimum) di `scripts/e2e.mjs` | D1, B4 | claude · feat/e2e-b4-d2 · 2026-12-09 | #56 |
 | `[ ]` | D3 | Kelola akun staf (buat/nonaktif/reset password/ganti peran) di security-edge + UI admin — **tunggu persetujuan owner** (cakupan PRD §5) | – | | |
 | `[ ]` | D4 | Job CI opsional E2E stack penuh (`workflow_dispatch`) | D1, D3 | | |
 
