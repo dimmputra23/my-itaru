@@ -60,6 +60,8 @@ from core_api.models.pharmacy import (
 from core_api.models.portal import (
     OnlineAppointment,
     PatientAccount,
+    PatientOtpChallenge,
+    PatientSession,
     PrevisitIntake,
     RecoveryCheckin,
 )
@@ -88,6 +90,8 @@ __all__ = [
     "CrossBranchTransfer",
     "OnlineAppointment",
     "PatientAccount",
+    "PatientOtpChallenge",
+    "PatientSession",
     "PrevisitIntake",
     "RecoveryCheckin",
     "CrmFollowup",

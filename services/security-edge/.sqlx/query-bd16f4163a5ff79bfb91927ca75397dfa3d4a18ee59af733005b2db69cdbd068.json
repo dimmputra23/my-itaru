@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id, p.phone AS \"phone!\" FROM patient_accounts a JOIN patients p ON p.id = a.patient_id WHERE p.mrn = $1 AND p.birth_date = $2 AND a.status = 'active' AND p.is_active AND p.phone IS NOT NULL FOR UPDATE OF a",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "patient_accounts",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "phone!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "patients",
+            "name": "phone"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "bd16f4163a5ff79bfb91927ca75397dfa3d4a18ee59af733005b2db69cdbd068"
+}

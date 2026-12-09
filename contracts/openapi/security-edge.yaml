@@ -13,6 +13,11 @@ components:
       type: apiKey
       in: cookie
       name: myitaru_session
+    patientSession:
+      type: apiKey
+      in: cookie
+      name: myitaru_patient_session
+      description: Sesi portal pasien (ADR-0036); terpisah dari sesi staf dan tidak berlaku di rute staf.
     apiKey:
       type: http
       scheme: bearer
@@ -37,6 +42,12 @@ components:
         username: { type: string }
         full_name: { type: string }
         role: { type: string }
+    PatientIdentity:
+      type: object
+      required: [account_id, patient_id]
+      properties:
+        account_id: { type: string, format: uuid }
+        patient_id: { type: string, format: uuid }
     Override:
       type: object
       required: [permission, effect, reason, granted_by, expires_at, created_at]
@@ -262,3 +273,85 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DocumentVerification" }
+  /portal/auth/otp:
+    post:
+      operationId: portal_request_otp
+      summary: Minta OTP WhatsApp ke nomor HP terdaftar (ADR-0036)
+      description: >-
+        Jawaban 202 berbentuk sama baik data cocok maupun tidak, dan saat batas permintaan
+        per akun tercapai (tanpa pengiriman). Tanpa WA_GATEWAY_URL/WA_GATEWAY_TOKEN → 503.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [medical_record_no, birth_date]
+              properties:
+                medical_record_no: { type: string, pattern: "^[0-9]{8}$" }
+                birth_date: { type: string, format: date }
+      responses:
+        "202":
+          description: Diterima; bila data cocok, kode dikirim lewat WhatsApp
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [challenge_id, expires_in_seconds]
+                properties:
+                  challenge_id: { type: string, format: uuid }
+                  expires_in_seconds: { type: integer }
+        "502": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /portal/auth/verify:
+    post:
+      operationId: portal_verify_otp
+      summary: Tukar OTP dengan sesi pasien
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, code]
+              properties:
+                challenge_id: { type: string, format: uuid }
+                code: { type: string, pattern: "^[0-9]{6}$" }
+      responses:
+        "200":
+          description: Berhasil; cookie sesi pasien HttpOnly di-set
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [patient]
+                properties:
+                  patient: { $ref: "#/components/schemas/PatientIdentity" }
+        "401": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /portal/auth/me:
+    get:
+      operationId: portal_me
+      security:
+        - patientSession: []
+      responses:
+        "200":
+          description: Identitas pasien sesi aktif
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [patient]
+                properties:
+                  patient: { $ref: "#/components/schemas/PatientIdentity" }
+        default: { $ref: "#/components/responses/Error" }
+  /portal/auth/logout:
+    post:
+      operationId: portal_logout
+      security:
+        - patientSession: []
+      responses:
+        "204": { description: Sesi pasien dicabut; cookie dikosongkan }

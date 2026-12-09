@@ -18,6 +18,20 @@ pub struct Config {
     /// Gateway ke core-api (ADR-0013).
     pub core_api_url: String,
     internal_auth_secret: Vec<u8>,
+    /// WA Gateway Laravel untuk OTP portal (ADR-0030/0036); `None` → endpoint OTP 503.
+    pub wa_gateway: Option<WaGatewayConfig>,
+}
+
+#[derive(Clone)]
+pub struct WaGatewayConfig {
+    pub url: String,
+    token: String,
+}
+
+impl WaGatewayConfig {
+    pub fn token(&self) -> &str {
+        &self.token
+    }
 }
 
 pub struct QrConfig {
@@ -62,6 +76,7 @@ pub enum ConfigError {
     MissingInternalSecret,
     InternalSecretTooShort(usize),
     InvalidCoreApiUrl,
+    InvalidWaGatewayUrl,
 }
 
 impl fmt::Display for ConfigError {
@@ -90,6 +105,9 @@ impl fmt::Display for ConfigError {
             Self::InvalidCoreApiUrl => {
                 write!(f, "CORE_API_URL harus http://host:port tanpa path")
             }
+            Self::InvalidWaGatewayUrl => {
+                write!(f, "WA_GATEWAY_URL harus http://host:port tanpa path")
+            }
             Self::InvalidQrPreviousKeys => write!(
                 f,
                 "QR_PREVIOUS_PUBLIC_KEYS harus berbentuk id:base64[,id:base64]"
@@ -111,6 +129,7 @@ impl fmt::Debug for Config {
             .field("qr_signing_key", &"[REDACTED]")
             .field("core_api_url", &self.core_api_url)
             .field("internal_auth_secret", &"[REDACTED]")
+            .field("wa_gateway_configured", &self.wa_gateway.is_some())
             .finish()
     }
 }
@@ -161,17 +180,18 @@ impl Config {
         if internal.len() < MIN_SECRET_BYTES {
             return Err(ConfigError::InternalSecretTooShort(internal.len()));
         }
-        let core_api_url = non_empty("CORE_API_URL")
-            .unwrap_or_else(|| DEFAULT_CORE_API_URL.to_owned())
-            .trim_end_matches('/')
-            .to_owned();
-        // Hanya http polos ke host internal; path diatur gateway.
-        let host = core_api_url
-            .strip_prefix("http://")
-            .ok_or(ConfigError::InvalidCoreApiUrl)?;
-        if host.is_empty() || host.contains(['/', '?', '#', '@']) {
-            return Err(ConfigError::InvalidCoreApiUrl);
-        }
+        let core_api_url = internal_http_url(
+            &non_empty("CORE_API_URL").unwrap_or_else(|| DEFAULT_CORE_API_URL.to_owned()),
+        )
+        .ok_or(ConfigError::InvalidCoreApiUrl)?;
+        // Opsional: tanpa URL dan token keduanya, OTP portal menjawab 503 (bukan mock).
+        let wa_gateway = match (non_empty("WA_GATEWAY_URL"), non_empty("WA_GATEWAY_TOKEN")) {
+            (Some(url), Some(token)) => Some(WaGatewayConfig {
+                url: internal_http_url(&url).ok_or(ConfigError::InvalidWaGatewayUrl)?,
+                token,
+            }),
+            _ => None,
+        };
 
         Ok(Self {
             bind_addr: non_empty("BIND_ADDR").unwrap_or_else(|| DEFAULT_BIND_ADDR.to_owned()),
@@ -186,6 +206,7 @@ impl Config {
             },
             core_api_url,
             internal_auth_secret: internal.into_bytes(),
+            wa_gateway,
         })
     }
 
@@ -204,6 +225,13 @@ impl Config {
     pub fn internal_auth_secret(&self) -> &[u8] {
         &self.internal_auth_secret
     }
+}
+
+/// Hanya http polos ke host internal (reqwest dibangun tanpa TLS); path diatur pemanggil.
+fn internal_http_url(url: &str) -> Option<String> {
+    let url = url.trim_end_matches('/');
+    let host = url.strip_prefix("http://")?;
+    (!host.is_empty() && !host.contains(['/', '?', '#', '@'])).then(|| url.to_owned())
 }
 
 fn decode_key(b64: &str) -> Option<[u8; 32]> {
@@ -339,6 +367,38 @@ mod tests {
                 "{bad}"
             );
         }
+    }
+
+    #[test]
+    fn wa_gateway_optional_but_validated() {
+        let s = secret();
+        let base = with_qr(&[("SESSION_SECRET", &s), DB]);
+        assert!(
+            Config::from_lookup(lookup(&base))
+                .unwrap()
+                .wa_gateway
+                .is_none()
+        );
+        let mut half = base.clone();
+        half.push(("WA_GATEWAY_URL", "http://wa:8080"));
+        assert!(
+            Config::from_lookup(lookup(&half))
+                .unwrap()
+                .wa_gateway
+                .is_none()
+        );
+        let mut full = half.clone();
+        full.push(("WA_GATEWAY_TOKEN", "token-rahasia-wa"));
+        let cfg = Config::from_lookup(lookup(&full)).unwrap();
+        assert_eq!(cfg.wa_gateway.as_ref().unwrap().url, "http://wa:8080");
+        assert!(!format!("{cfg:?}").contains("token-rahasia-wa"));
+        assert_eq!(
+            qr_err(
+                &[("WA_GATEWAY_URL", "https://wa"), ("WA_GATEWAY_TOKEN", "t")],
+                ""
+            ),
+            ConfigError::InvalidWaGatewayUrl
+        );
     }
 
     #[test]

@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO patients (full_name, birth_date, sex, phone, created_by) VALUES ('Pasien Uji', $1::text::date, 'female', $2, $3) RETURNING id, mrn",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "patients",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "mrn",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "patients",
+            "name": "mrn"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "8eb6cf035f415b51299bfcc3dc4c8520afa5baee3f8bd693258432b0295b3828"
+}
