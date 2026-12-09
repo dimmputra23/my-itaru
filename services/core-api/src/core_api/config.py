@@ -5,7 +5,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = ""
+
+    # ADR-0035: masa simpan audit (hari) diputuskan owner; kosong = job retensi menolak jalan.
+    audit_retention_days: int | None = Field(default=None, ge=1)
+    # Login pemilik audit (bukan runtime) untuk job retensi.
+    audit_retention_database_url: str = ""
 
     satusehat_env: Literal["staging", "production"] = "staging"
     satusehat_client_id: str = ""
@@ -42,6 +47,11 @@ class Settings(BaseSettings):
 
     # ADR-0017: zona tanggal kerja presensi, nama IANA (WIB/WITA/WIT).
     facility_timezone: str = "Asia/Jakarta"
+
+    @field_validator("audit_retention_days", mode="before")
+    @classmethod
+    def _blank_is_undecided(cls, value: object) -> object:
+        return None if value == "" else value
 
     @field_validator("facility_timezone")
     @classmethod

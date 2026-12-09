@@ -20,6 +20,7 @@
 - `src/core_api/cppt.py` — `POST /api/v1/encounters/{id}/cppt` (kunjungan arrived/in-progress), `POST /api/v1/cppt/{id}/verify` (dokter, bukan penulis, DPJP bila tercatat), `POST /api/v1/cppt/{id}/addenda`, `GET /api/v1/encounters/{id}/cppt`.
 - `src/core_api/procedures.py` — `POST|GET /api/v1/encounters/{id}/procedures` (kode ICD-9-CM aktif, `performed_at` antara awal kunjungan dan sekarang), `DELETE /api/v1/procedures/{id}`.
 - `src/core_api/audit.py` — `record(conn, staff, action, resource, details)`.
+- `src/core_api/audit_retention.py` — CLI `python -m core_api.audit_retention [--execute --archive-dir D]` (ADR-0035); `plan`, `seal_and_purge`. Migrasi `e3c7a9b1d204` = `audit_retention_seals`, verifier/trigger sadar segel.
 - `infra/postgres/audit-role.sql` — provisioning role produksi: owner NOLOGIN terpisah, runtime audit SELECT/INSERT-only, dan verifikasi hak efektif.
 - `src/core_api/errors.py` — `ApiError`, `unconfigured()`, handler `{"error":{code,message}}`; `main.py` juga mengganti 422 bawaan agar input tidak dipantulkan.
 - `src/core_api/models/masterdata.py` — `Icd10Code`, `Icd9cmCode`, `Region` (level/induk dari kode Kemendagri), `Clinic`; pola regex kode diekspor.
@@ -30,6 +31,7 @@
 - `migrations/env.py` — Alembic, URL dari `DATABASE_URL`, fail-closed bila kosong.
 - `tests/test_identity_schema.py` — constraint domain 01 di Postgres nyata (skip tanpa `TEST_DATABASE_URL`).
 - `tests/test_audit_chain.py` — trigger mengisi rantai, mutasi diblokir, manipulasi oleh pemilik tabel terdeteksi.
+- `tests/test_audit_retention.py` — pangkas tersegel tetap terverifikasi, arsip cocok SHA-256, idempoten, rantai rusak ditolak, DELETE di luar segel ditolak.
 - `tests/test_document_registry.py` — unik per jenis, check constraint, pencabutan lengkap, seed izin.
 - `tests/test_phi.py` — roundtrip, tamper/kunci salah, kunci gagal tertutup, rahasia tidak muncul di repr.
 - `tests/test_clinical_schema.py` — No. RM berurutan, pasangan/unik NIK, check pasien & kunjungan, pasien berkunjungan tak bisa dihapus.
