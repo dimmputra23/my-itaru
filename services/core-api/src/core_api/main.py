@@ -23,6 +23,7 @@ from core_api import (
     monitoring,
     nutrition,
     pathway,
+    patient_portal,
     patients,
     pharmacy,
     pharmacy_rx,
@@ -68,6 +69,7 @@ app.include_router(monitoring.router)
 app.include_router(command_center.router)
 app.include_router(backup.router)
 app.include_router(pathway.router)
+app.include_router(patient_portal.router)
 
 
 @app.exception_handler(RequestValidationError)

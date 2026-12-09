@@ -2,7 +2,7 @@
 check-in (manual / pindai kartu), pre-visit intake, recovery check-in.
 
 Tanpa izin baru. Audit hanya id; card_token, keluhan, alergi, obat, catatan, kondisi, nyeri
-tidak diaudit. Endpoint sisi pasien menunggu aktor pasien di security-edge.
+tidak diaudit. Sisi pasien di `patient_portal.py` (ADR-0040) memakai helper di sini.
 """
 
 import secrets
@@ -15,11 +15,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
-from core_api import audit
+from core_api import audit, branch_scope
 from core_api.api_management import WaMessageView, queue_wa_message
 from core_api.config import Settings, get_settings
-from core_api.edge_auth import Staff, StaffContext
-from core_api.encounters import EncounterCreate, create_encounter
+from core_api.edge_auth import PatientContext, Staff, StaffContext
+from core_api.encounters import EncounterCreate, open_encounter
 from core_api.errors import ApiError, unconfigured
 from core_api.hr import staff_today
 from core_api.patients import READ, REGISTER, Conn
@@ -48,6 +48,16 @@ class _PortalIn(BaseModel):
 
 def _invalid_status() -> ApiError:
     return ApiError(409, "PORTAL_INVALID_STATUS", "Status tidak mengizinkan aksi ini.")
+
+
+Actor = StaffContext | PatientContext
+
+
+def actor_ids(actor: Actor) -> tuple[uuid.UUID | None, uuid.UUID | None]:
+    """(staff_users.id, patient_accounts.id) untuk kolom pelaku berpasangan (ADR-0040)."""
+    if isinstance(actor, PatientContext):
+        return None, actor.account_id
+    return actor.user_id, None
 
 
 # ---------- akun & kartu digital ----------
@@ -432,8 +442,18 @@ def no_show_appointment(
 def _check_in(
     conn: Connection, staff: StaffContext, appointment_id: uuid.UUID, today: date
 ) -> PortalAppointmentView:
-    """Buat kunjungan AMB lewat create_encounter (poli & dokter dari jadwal)."""
     staff.require_any(REGISTER)
+    return check_in(conn, staff, appointment_id, today, branch_scope.staff_branch(conn, staff))
+
+
+def check_in(
+    conn: Connection,
+    actor: Actor,
+    appointment_id: uuid.UUID,
+    today: date,
+    scope_branch: uuid.UUID | None,
+) -> PortalAppointmentView:
+    """Buat kunjungan AMB lewat open_encounter (poli & dokter dari jadwal)."""
     current = _lock_appointment(conn, appointment_id)
     if current.status != "booked":  # type: ignore[attr-defined]
         raise _invalid_status()
@@ -446,7 +466,8 @@ def _check_in(
         ),
         {"id": current.doctor_schedule_id},  # type: ignore[attr-defined]
     ).one()
-    encounter = create_encounter(
+    encounter = open_encounter(
+        conn,
         EncounterCreate(
             patient_id=current.patient_id,  # type: ignore[attr-defined]
             encounter_class="AMB",
@@ -454,18 +475,19 @@ def _check_in(
             clinic_id=sched.clinic_id,
             practitioner_id=sched.staff_user_id,
         ),
-        staff,
-        conn,
+        actor,
+        scope_branch,
     )
+    by, acc = actor_ids(actor)
     conn.execute(
         text(
             "UPDATE online_appointments SET status = 'checked_in', encounter_id = :e, "
-            "closed_by = :by, closed_at = now() WHERE id = :id"
+            "closed_by = :by, closed_by_account = :acc, closed_at = now() WHERE id = :id"
         ),
-        {"id": appointment_id, "e": encounter.id, "by": staff.user_id},
+        {"id": appointment_id, "e": encounter.id, "by": by, "acc": acc},
     )
     audit.record(
-        conn, staff, "portal.appointment.check_in", ("online_appointment", str(appointment_id)), {}
+        conn, actor, "portal.appointment.check_in", ("online_appointment", str(appointment_id)), {}
     )
     return _appointment(conn, appointment_id)
 
@@ -532,8 +554,9 @@ class PortalIntakeView(BaseModel):
 
 _I_SELECT = (
     "SELECT i.id, i.appointment_id, i.patient_id, i.chief_complaint, i.symptom_days, "
-    "i.allergies, i.current_medications, u.full_name AS recorded_by_name, i.recorded_at "
-    "FROM previsit_intakes i JOIN staff_users u ON u.id = i.recorded_by"
+    "i.allergies, i.current_medications, "
+    "COALESCE(u.full_name, 'Pasien (portal)') AS recorded_by_name, i.recorded_at "
+    "FROM previsit_intakes i LEFT JOIN staff_users u ON u.id = i.recorded_by"
 )
 
 
@@ -545,30 +568,39 @@ def create_intake(
 ) -> PortalIntakeView:
     """Satu intake per booking (append-only), sebelum/saat check-in."""
     staff.require_any(*INTAKE_WRITE)
-    current = _lock_appointment(conn, appointment_id)
+    return add_intake(conn, staff, _lock_appointment(conn, appointment_id), body)
+
+
+def add_intake(
+    conn: Connection, actor: Actor, current: object, body: PortalIntakeCreate
+) -> PortalIntakeView:
+    """`current` = baris `_lock_appointment` (sudah terkunci, kepemilikan dicek pemanggil)."""
     if current.status not in ("booked", "checked_in"):  # type: ignore[attr-defined]
         raise _invalid_status()
+    by, acc = actor_ids(actor)
     try:
         with conn.begin_nested():
             intake_id = conn.execute(
                 text(
                     "INSERT INTO previsit_intakes (appointment_id, patient_id, chief_complaint, "
-                    "symptom_days, allergies, current_medications, recorded_by) "
-                    "VALUES (:a, :p, :cc, :sd, :al, :med, :by) RETURNING id"
+                    "symptom_days, allergies, current_medications, recorded_by, "
+                    "recorded_by_account) VALUES (:a, :p, :cc, :sd, :al, :med, :by, :acc) "
+                    "RETURNING id"
                 ),
                 {
-                    "a": appointment_id,
+                    "a": current.id,  # type: ignore[attr-defined]
                     "p": current.patient_id,  # type: ignore[attr-defined]
                     "cc": body.chief_complaint,
                     "sd": body.symptom_days,
                     "al": body.allergies,
                     "med": body.current_medications,
-                    "by": staff.user_id,
+                    "by": by,
+                    "acc": acc,
                 },
             ).scalar_one()
     except IntegrityError as exc:
         raise ApiError(409, "PORTAL_INTAKE_EXISTS", "Booking ini sudah punya intake.") from exc
-    audit.record(conn, staff, "portal.intake.create", ("previsit_intake", str(intake_id)), {})
+    audit.record(conn, actor, "portal.intake.create", ("previsit_intake", str(intake_id)), {})
     row = conn.execute(text(f"{_I_SELECT} WHERE i.id = :id"), {"id": intake_id}).mappings()
     return PortalIntakeView(**dict(row.one()))
 

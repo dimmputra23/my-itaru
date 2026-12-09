@@ -5,7 +5,7 @@ import uuid
 
 from sqlalchemy import Connection, text
 
-from core_api.edge_auth import StaffContext
+from core_api.edge_auth import PatientContext, StaffContext
 
 WEBHOOK_ACTIONS = {
     "patient.create": ("patient.created", "patient"),
@@ -16,7 +16,7 @@ WEBHOOK_ACTIONS = {
 
 def record(
     conn: Connection,
-    staff: StaffContext,
+    staff: StaffContext | PatientContext,
     action: str,
     resource: tuple[str, str] | None,
     details: dict[str, object] | None = None,
@@ -25,10 +25,12 @@ def record(
         text(
             "INSERT INTO audit_events (actor_kind, actor_user_id, session_id, action, "
             "resource_type, resource_id, outcome, details) "
-            "VALUES ('staff', :u, :s, :a, :rt, :rid, 'success', CAST(:d AS jsonb))"
+            "VALUES (:k, :u, :s, :a, :rt, :rid, 'success', CAST(:d AS jsonb))"
         ),
         {
-            "u": staff.user_id,
+            # Pasien: actor_user_id = patient_accounts.id (ADR-0036).
+            "k": "patient" if isinstance(staff, PatientContext) else "staff",
+            "u": staff.account_id if isinstance(staff, PatientContext) else staff.user_id,
             "s": staff.session_id,
             "a": action,
             "rt": resource[0] if resource else None,

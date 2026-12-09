@@ -1,5 +1,6 @@
 # Kontrak endpoint milik security-edge (ditulis tangan; Rust belum punya generator).
 # Path /api/* diteruskan ke core-api: lihat core-api.json (hasil generate).
+# /api/v1/patient/* hanya sesi pasien (cookie myitaru_patient_session, ADR-0040).
 # tests/contract.rs di security-edge gagal bila ada rute yang tidak tercantum di sini.
 openapi: 3.1.0
 info:

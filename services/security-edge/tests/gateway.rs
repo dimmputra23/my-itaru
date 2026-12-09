@@ -151,6 +151,7 @@ async fn forwards_with_signed_identity_and_strips_client_headers() {
     let expected = sign(
         SECRET.as_bytes(),
         &canonical(
+            "v1",
             "POST",
             &pq,
             get("x-myitaru-timestamp").parse().unwrap(),

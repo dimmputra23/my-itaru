@@ -25,7 +25,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from core_api.db import Base
 
-BOOKING_CHANNELS = ("loket", "telepon", "whatsapp")
+BOOKING_CHANNELS = ("loket", "telepon", "whatsapp", "portal")
 CONDITIONS = ("membaik", "sama", "memburuk")
 ADHERENCE = ("teratur", "terlewat", "berhenti", "tidak_ada_obat")
 CHECKIN_CHANNELS = ("telepon", "whatsapp", "kunjungan")
@@ -83,13 +83,15 @@ class OnlineAppointment(Base):
         CheckConstraint(
             "(status = 'booked' AND encounter_id IS NULL AND closed_at IS NULL) "
             "OR (status = 'checked_in' AND encounter_id IS NOT NULL AND closed_at IS NOT NULL "
-            "AND closed_by IS NOT NULL) "
+            "AND num_nonnulls(closed_by, closed_by_account) = 1) "
             "OR (status = 'cancelled' AND encounter_id IS NULL AND cancel_reason IS NOT NULL "
-            "AND closed_at IS NOT NULL AND closed_by IS NOT NULL) "
+            "AND closed_at IS NOT NULL AND num_nonnulls(closed_by, closed_by_account) = 1) "
             "OR (status = 'no_show' AND encounter_id IS NULL AND closed_at IS NOT NULL "
-            "AND closed_by IS NOT NULL)",
+            "AND num_nonnulls(closed_by, closed_by_account) = 1)",
             name="lifecycle",
         ),
+        # ADR-0040: pembuat booking staf atau akun pasien (kanal portal), tepat satu.
+        CheckConstraint("num_nonnulls(booked_by, booked_by_account) = 1", name="booker_one"),
         Index(
             "uq_online_appointments_slot_queue",
             "doctor_schedule_id",
@@ -120,9 +122,15 @@ class OnlineAppointment(Base):
         ForeignKey("encounters.id", ondelete="RESTRICT"), unique=True
     )
     cancel_reason: Mapped[str | None] = mapped_column(String(500))
-    booked_by: Mapped[uuid.UUID] = _fk("staff_users.id")
+    booked_by: Mapped[uuid.UUID | None] = _fk("staff_users.id", nullable=True)
+    booked_by_account: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("patient_accounts.id", ondelete="RESTRICT"), index=True
+    )
     booked_at: Mapped[datetime] = _now()
     closed_by: Mapped[uuid.UUID | None] = _fk("staff_users.id", nullable=True)
+    closed_by_account: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("patient_accounts.id", ondelete="RESTRICT"), index=True
+    )
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
@@ -132,6 +140,7 @@ class PrevisitIntake(Base):
     __tablename__ = "previsit_intakes"
     __table_args__ = (
         CheckConstraint("symptom_days IS NULL OR symptom_days >= 0", name="symptom_days_valid"),
+        CheckConstraint("num_nonnulls(recorded_by, recorded_by_account) = 1", name="recorder_one"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -143,7 +152,10 @@ class PrevisitIntake(Base):
     symptom_days: Mapped[int | None] = mapped_column(SmallInteger)
     allergies: Mapped[str | None] = mapped_column(String(500))
     current_medications: Mapped[str | None] = mapped_column(String(1000))
-    recorded_by: Mapped[uuid.UUID] = _fk("staff_users.id")
+    recorded_by: Mapped[uuid.UUID | None] = _fk("staff_users.id", nullable=True)
+    recorded_by_account: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("patient_accounts.id", ondelete="RESTRICT"), index=True
+    )
     recorded_at: Mapped[datetime] = _now()
 
 
