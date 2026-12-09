@@ -79,3 +79,49 @@ describe("Keamanan Akses", () => {
     await waitFor(() => expect(deleted).toBe(true));
   });
 });
+
+describe("Akun Staf", () => {
+  const ME = { id: "u1", username: "u", full_name: "Admin", role: "super_admin", is_active: true, locked_until: null, last_login_at: null, created_at: "2026-12-01T00:00:00Z" };
+  const OTHER = { ...ME, id: USER, username: "budi", full_name: "Budi", role: "dokter", locked_until: "2999-01-01T00:00:00Z" };
+  const ROLES = { roles: [{ code: "apoteker", name: "Apoteker" }, { code: "dokter", name: "Dokter" }, { code: "super_admin", name: "Super Admin" }] };
+
+  it("membuat akun, ganti peran, nonaktifkan, reset sandi; akun sendiri tanpa aksi", async () => {
+    const sent: Record<string, unknown> = {};
+    const record = (key: string, status = 200, reply: unknown = OTHER) => async (req: Request) => {
+      sent[key] = await req.json();
+      return status === 204 ? new Response(null, { status }) : json(status, reply);
+    };
+    server(["admin.users.manage"], {
+      "GET /admin/users": () => json(200, { users: [ME, OTHER] }),
+      "GET /admin/roles": () => json(200, ROLES),
+      "POST /admin/users": record("create", 201),
+      [`PATCH /admin/users/${USER}`]: async (req) => {
+        sent[`patch${Object.keys(sent).length}`] = await req.json();
+        return json(200, OTHER);
+      },
+      [`POST /admin/users/${USER}/reset-password`]: record("reset", 204),
+    });
+    renderAt("/keamanan-akses");
+    expect(await screen.findByText("Terkunci")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Nonaktifkan" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Override" })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Peran budi"), { target: { value: "apoteker" } });
+    await waitFor(() => expect(Object.values(sent)).toContainEqual({ role: "apoteker" }));
+    fireEvent.click(screen.getByRole("button", { name: "Nonaktifkan" }));
+    await waitFor(() => expect(Object.values(sent)).toContainEqual({ is_active: false }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset sandi" }));
+    fireEvent.change(screen.getByLabelText("Kata sandi baru"), { target: { value: "sandi-baru-panjang" } });
+    fireEvent.click(screen.getByRole("button", { name: "Setel ulang" }));
+    await waitFor(() => expect(sent.reset).toEqual({ password: "sandi-baru-panjang" }));
+
+    fireEvent.change(screen.getByLabelText("Username baru"), { target: { value: "Siti.A" } });
+    fireEvent.change(screen.getByLabelText("Nama lengkap staf"), { target: { value: "Siti A" } });
+    fireEvent.change(screen.getByLabelText("Peran staf baru"), { target: { value: "dokter" } });
+    fireEvent.change(screen.getByLabelText("Kata sandi awal"), { target: { value: "sandi-awal-panjang" } });
+    fireEvent.click(screen.getByRole("button", { name: "Buat akun" }));
+    await waitFor(() => expect(sent.create).toEqual({ username: "siti.a", full_name: "Siti A", role: "dokter", password: "sandi-awal-panjang" }));
+    await waitFor(() => expect((screen.getByLabelText("Kata sandi awal") as HTMLInputElement).value).toBe(""));
+  });
+});

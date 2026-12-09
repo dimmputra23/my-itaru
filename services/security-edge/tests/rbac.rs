@@ -345,3 +345,177 @@ async fn bootstrap_refuses_weak_password_and_existing_staff() {
     assert!(matches!(again, Err(BootstrapError::AlreadyInitialized)));
     ctx.cleanup().await;
 }
+
+impl Ctx {
+    async fn login_status(&self, username: &str, password: &str) -> (StatusCode, Option<String>) {
+        let req = Request::post("/auth/login")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(
+                json!({ "username": username, "password": password }).to_string(),
+            ))
+            .unwrap();
+        let res = self.app.clone().oneshot(req).await.unwrap();
+        let cookie = res
+            .headers()
+            .get(header::SET_COOKIE)
+            .map(|v| v.to_str().unwrap().split(';').next().unwrap().to_owned());
+        (res.status(), cookie)
+    }
+}
+
+#[tokio::test]
+async fn staff_accounts_lifecycle() {
+    let Some(ctx) = setup().await else { return };
+    let admin = ctx.staff("super_admin").await;
+    let dokter = ctx.staff("dokter").await;
+    let username = format!("d3.{}", &Uuid::new_v4().simple().to_string()[..10]);
+    let new = json!({ "username": username.to_uppercase(), "full_name": "Staf D3", "role": "dokter", "password": "kata-sandi-awal-12" });
+
+    let (status, _) = ctx
+        .call("POST", "/admin/users", &dokter, Some(new.clone()))
+        .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "tanpa admin.users.manage");
+    let (status, _) = ctx.call("POST", "/admin/users", &admin, Some(json!({ "username": "x y", "full_name": "A", "role": "dokter", "password": "kata-sandi-awal-12" }))).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _) = ctx.call("POST", "/admin/users", &admin, Some(json!({ "username": "d3.lemah", "full_name": "A", "role": "dokter", "password": "pendek" }))).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _) = ctx.call("POST", "/admin/users", &admin, Some(json!({ "username": "d3.peran", "full_name": "A", "role": "tidak_ada", "password": "kata-sandi-awal-12" }))).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    let (status, body) = ctx
+        .call("POST", "/admin/users", &admin, Some(new.clone()))
+        .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let id: Uuid = body["id"].as_str().unwrap().parse().unwrap();
+    ctx.users.lock().unwrap().push(id);
+    assert_eq!(
+        body["username"], username,
+        "username dinormalisasi huruf kecil"
+    );
+    assert_eq!(body["role"], "dokter");
+    let (status, _) = ctx.call("POST", "/admin/users", &admin, Some(new)).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+
+    let (status, body) = ctx.call("GET", "/admin/users", &admin, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        body["users"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|u| u["id"] == id.to_string())
+    );
+    assert!(body["users"][0].get("password_hash").is_none());
+    let (status, body) = ctx.call("GET", "/admin/roles", &admin, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        body["roles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["code"] == "apoteker")
+    );
+
+    let (status, cookie) = ctx.login_status(&username, "kata-sandi-awal-12").await;
+    assert_eq!(status, StatusCode::OK);
+    let staff = Staff {
+        id,
+        cookie: cookie.unwrap(),
+    };
+
+    // Akun sendiri ditolak.
+    let (status, _) = ctx
+        .call(
+            "PATCH",
+            &format!("/admin/users/{}", admin.id),
+            &admin,
+            Some(json!({ "is_active": false })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, _) = ctx
+        .call(
+            "POST",
+            &format!("/admin/users/{}/reset-password", admin.id),
+            &admin,
+            Some(json!({ "password": "kata-sandi-baru-12" })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+
+    // Ganti peran → izin efektif ikut berubah.
+    let (status, body) = ctx
+        .call(
+            "PATCH",
+            &format!("/admin/users/{id}"),
+            &admin,
+            Some(json!({ "role": "apoteker" })),
+        )
+        .await;
+    assert_eq!(
+        (status, body["role"].as_str()),
+        (StatusCode::OK, Some("apoteker"))
+    );
+    assert!(ctx.permissions(&staff).await.contains("pharmacy.rx.review"));
+
+    // Reset kata sandi → sesi lama mati, sandi lama ditolak, sandi baru bisa.
+    let (status, _) = ctx
+        .call(
+            "POST",
+            &format!("/admin/users/{id}/reset-password"),
+            &admin,
+            Some(json!({ "password": "kata-sandi-baru-12" })),
+        )
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (status, _) = ctx.call("GET", "/auth/me", &staff, None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        ctx.login_status(&username, "kata-sandi-awal-12").await.0,
+        StatusCode::UNAUTHORIZED
+    );
+    let (status, cookie) = ctx.login_status(&username, "kata-sandi-baru-12").await;
+    assert_eq!(status, StatusCode::OK);
+    let staff = Staff {
+        id,
+        cookie: cookie.unwrap(),
+    };
+
+    // Nonaktif → sesi dicabut dan login ditolak.
+    let (status, body) = ctx
+        .call(
+            "PATCH",
+            &format!("/admin/users/{id}"),
+            &admin,
+            Some(json!({ "is_active": false })),
+        )
+        .await;
+    assert_eq!(
+        (status, body["is_active"].as_bool()),
+        (StatusCode::OK, Some(false))
+    );
+    let (status, _) = ctx.call("GET", "/auth/me", &staff, None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        ctx.login_status(&username, "kata-sandi-baru-12").await.0,
+        StatusCode::UNAUTHORIZED
+    );
+
+    let actions: Vec<String> = sqlx::query_scalar!(
+        "SELECT action FROM audit_events WHERE resource_type = 'staff_user' AND resource_id = $1 ORDER BY id",
+        id.to_string()
+    )
+    .fetch_all(&ctx.pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        actions,
+        [
+            "staff.create",
+            "staff.update",
+            "staff.password_reset",
+            "staff.update"
+        ]
+    );
+    ctx.cleanup().await;
+}

@@ -10,6 +10,7 @@ const SOURCES: &[&str] = &[
     include_str!("../src/documents.rs"),
     include_str!("../src/gateway.rs"),
     include_str!("../src/portal.rs"),
+    include_str!("../src/users.rs"),
 ];
 const CONTRACT: &str = include_str!("../../../contracts/openapi/security-edge.yaml");
 /// Diteruskan ke core-api; kontraknya core-api.json.
