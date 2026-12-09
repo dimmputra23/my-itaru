@@ -5453,6 +5453,29 @@
         "title": "IncidentInvestigate",
         "type": "object"
       },
+      "IncidentRca": {
+        "additionalProperties": false,
+        "properties": {
+          "action_plan": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Action Plan",
+            "type": "string"
+          },
+          "root_cause": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Root Cause",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root_cause",
+          "action_plan"
+        ],
+        "title": "IncidentRca",
+        "type": "object"
+      },
       "IncidentView": {
         "properties": {
           "closed_at": {
@@ -5568,6 +5591,56 @@
             ],
             "title": "Patient Name"
           },
+          "rca_action_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rca Action Plan"
+          },
+          "rca_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rca At"
+          },
+          "rca_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rca By Name"
+          },
+          "rca_root_cause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rca Root Cause"
+          },
+          "report_deadline": {
+            "format": "date-time",
+            "title": "Report Deadline",
+            "type": "string"
+          },
           "reported_at": {
             "format": "date-time",
             "title": "Reported At",
@@ -5576,6 +5649,10 @@
           "reported_by_name": {
             "title": "Reported By Name",
             "type": "string"
+          },
+          "reported_late": {
+            "title": "Reported Late",
+            "type": "boolean"
           },
           "resolution": {
             "anyOf": [
@@ -5610,7 +5687,13 @@
           "reported_at",
           "handled_by_name",
           "resolution",
-          "closed_at"
+          "closed_at",
+          "report_deadline",
+          "reported_late",
+          "rca_root_cause",
+          "rca_action_plan",
+          "rca_by_name",
+          "rca_at"
         ],
         "title": "IncidentView",
         "type": "object"
@@ -24142,6 +24225,60 @@
           }
         },
         "summary": "Investigate Incident",
+        "tags": [
+          "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/safety/incidents/{incident_id}/rca": {
+      "put": {
+        "description": "Formulir RCA (akar masalah + rencana tindak lanjut) untuk grading merah selama\ninvestigasi; boleh diperbarui sampai insiden ditutup.",
+        "operationId": "record_rca_api_v1_safety_incidents__incident_id__rca_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentRca"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Record Rca",
         "tags": [
           "patient-safety"
         ]

@@ -33,9 +33,9 @@ function renderAt(path: string) {
   );
 }
 
-const posted = async (calls: Request[], suffix: string) => {
-  await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.url.endsWith(suffix))).toBe(true));
-  return calls.find((c) => c.method === "POST" && c.url.endsWith(suffix))?.json();
+const posted = async (calls: Request[], suffix: string, method = "POST") => {
+  await waitFor(() => expect(calls.some((c) => c.method === method && c.url.endsWith(suffix))).toBe(true));
+  return calls.find((c) => c.method === method && c.url.endsWith(suffix))?.json();
 };
 
 afterEach(() => {
@@ -60,6 +60,12 @@ const INC = {
   handled_by_name: null,
   resolution: null,
   closed_at: null,
+  report_deadline: "2026-12-09T02:00:00Z",
+  reported_late: false,
+  rca_root_cause: null,
+  rca_action_plan: null,
+  rca_by_name: null,
+  rca_at: null,
 };
 
 describe("Keselamatan Pasien", () => {
@@ -88,6 +94,22 @@ describe("Keselamatan Pasien", () => {
     fireEvent.change(await screen.findByLabelText("Grading risiko"), { target: { value: "kuning" } });
     fireEvent.click(screen.getByText("Investigasi"));
     expect(await posted(calls, "/i1/investigate")).toEqual({ grading: "kuning" });
+  });
+
+  it("grading merah wajib RCA sebelum tutup; laporan terlambat ditandai", async () => {
+    const red = { ...INC, status: "investigating", grading: "merah", reported_late: true, handled_by_name: "Ka. Unit" };
+    const calls = server(["safety.incident.manage"], {
+      "GET /api/v1/safety/incidents": () => json(200, [red]),
+      "PUT /api/v1/safety/incidents/i1/rca": () => json(200, { ...red, rca_root_cause: "a", rca_action_plan: "b", rca_at: "2026-12-07T03:00:00Z" }),
+    });
+    renderAt("/keselamatan");
+    expect(await screen.findByText(/Terlambat lapor/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Hasil investigasi"), { target: { value: "Selesai" } });
+    expect((screen.getByText("Tutup") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Akar masalah"), { target: { value: "Prosedur tidak jelas" } });
+    fireEvent.change(screen.getByLabelText("Rencana tindak lanjut"), { target: { value: "Revisi SPO" } });
+    fireEvent.click(screen.getByText("Simpan RCA"));
+    expect(await posted(calls, "/i1/rca", "PUT")).toEqual({ root_cause: "Prosedur tidak jelas", action_plan: "Revisi SPO" });
   });
 
   it("perawat mencatat alergi lewat No. RM", async () => {

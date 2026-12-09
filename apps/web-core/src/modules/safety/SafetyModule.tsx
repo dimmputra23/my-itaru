@@ -33,6 +33,8 @@ const GRADING: Record<Grading, string> = { biru: "Biru", hijau: "Hijau", kuning:
 const INCIDENT_STATUS: Record<string, string> = { reported: "Dilaporkan", investigating: "Investigasi", closed: "Ditutup" };
 const INTERACTION: Record<string, string> = { minor: "Minor", moderat: "Moderat", mayor: "Mayor", kontraindikasi: "Kontraindikasi" };
 
+// PMK 11/2017: batas lapor insiden 2×24 jam sejak kejadian (server menandai `reported_late`).
+const LATE_MS = 48 * 3600 * 1000;
 const gradingTone = (g: string | null) => (g === "merah" ? "rose" : g === "kuning" ? "amber" : g === "hijau" ? "green" : g === "biru" ? "blue" : "slate");
 const findPatient = async (mrn: string): Promise<Patient> => {
   const p = (await unwrap(api.POST("/api/v1/patients/search", { body: { mrn: mrn.replace(/\D/g, "") } }))).patients?.[0];
@@ -43,7 +45,9 @@ const findPatient = async (mrn: string): Promise<Patient> => {
 function IncidentActions({ i, onDone }: { i: Incident; onDone: (e: ApiFailure | null) => void }) {
   const [grading, setGrading] = useState<Grading>(i.incident_type === "sentinel" ? "merah" : ((i.grading as Grading) ?? "hijau"));
   const [resolution, setResolution] = useState("");
+  const [rca, setRca] = useState({ root_cause: i.rca_root_cause ?? "", action_plan: i.rca_action_plan ?? "" });
   const path = { params: { path: { incident_id: i.id } } };
+  const needsRca = i.grading === "merah" && !i.rca_at;
   if (i.status === "closed") return <p className="text-xs text-slate-500">{i.resolution}</p>;
   return (
     <div className="flex flex-col gap-1">
@@ -59,10 +63,20 @@ function IncidentActions({ i, onDone }: { i: Incident; onDone: (e: ApiFailure | 
           {i.status === "reported" ? "Investigasi" : "Ubah grading"}
         </Button>
       </div>
+      {i.status === "investigating" && i.grading === "merah" && (
+        <div className="flex flex-col gap-1 rounded border border-rose-200 p-1">
+          <span className="text-xs font-medium text-rose-700">RCA (wajib grading merah){i.rca_at && ` · ${i.rca_by_name}, ${formatDateTime(i.rca_at)}`}</span>
+          <Input aria-label="Akar masalah" placeholder="Akar masalah" maxLength={2000} value={rca.root_cause} onChange={(e) => setRca({ ...rca, root_cause: e.target.value })} />
+          <Input aria-label="Rencana tindak lanjut" placeholder="Rencana tindak lanjut" maxLength={2000} value={rca.action_plan} onChange={(e) => setRca({ ...rca, action_plan: e.target.value })} />
+          <Button variant="secondary" disabled={!rca.root_cause.trim() || !rca.action_plan.trim()} onClick={async () => onDone(await attempt(() => unwrap(api.PUT("/api/v1/safety/incidents/{incident_id}/rca", { ...path, body: rca }))))}>
+            Simpan RCA
+          </Button>
+        </div>
+      )}
       {i.status === "investigating" && (
         <div className="flex gap-1">
           <Input aria-label="Hasil investigasi" placeholder="Hasil & tindak lanjut" maxLength={2000} value={resolution} onChange={(e) => setResolution(e.target.value)} />
-          <Button disabled={!resolution.trim()} onClick={async () => onDone(await attempt(() => unwrap(api.POST("/api/v1/safety/incidents/{incident_id}/close", { ...path, body: { resolution } }))))}>
+          <Button disabled={!resolution.trim() || needsRca} title={needsRca ? "Isi RCA dulu" : undefined} onClick={async () => onDone(await attempt(() => unwrap(api.POST("/api/v1/safety/incidents/{incident_id}/close", { ...path, body: { resolution } }))))}>
             Tutup
           </Button>
         </div>
@@ -134,6 +148,9 @@ function Incidents() {
           <Field label="Tindakan segera">
             <Input aria-label="Tindakan segera" maxLength={1000} value={form.immediate_action} onChange={(e) => setForm({ ...form, immediate_action: e.target.value })} />
           </Field>
+          {form.occurred_at && Date.now() - new Date(form.occurred_at).getTime() > LATE_MS && (
+            <p className="text-xs text-amber-700 md:col-span-3">Melewati batas lapor 2×24 jam sejak kejadian; laporan tetap dikirim dan ditandai terlambat.</p>
+          )}
           <div>
             <Button type="submit" disabled={!form.occurred_at || !form.location.trim() || !form.description.trim() || (form.mrn.trim() !== "" && form.mrn.replace(/\D/g, "").length !== 8)}>
               Kirim laporan
@@ -149,6 +166,11 @@ function Incidents() {
               <td className="px-2 py-2">{INCIDENT_TYPE[i.incident_type as IncidentType]?.split(" ")[0] ?? i.incident_type}</td>
               <td className="px-2 py-2 text-xs">
                 {formatDateTime(i.occurred_at)} · {i.location}
+                {i.reported_late && (
+                  <div>
+                    <Badge tone="amber">Terlambat lapor (&gt;2×24 jam)</Badge>
+                  </div>
+                )}
                 <div className="text-slate-500">Pelapor: {i.reported_by_name}</div>
               </td>
               <td className="px-2 py-2">
