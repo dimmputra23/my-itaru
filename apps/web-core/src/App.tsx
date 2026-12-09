@@ -26,6 +26,7 @@ import { RegistrationModule } from "./modules/registration/RegistrationModule";
 import { PatientDetailPage } from "./modules/registration/PatientDetail";
 import { RmeHome } from "./modules/rme/RmeHome";
 import { RmePage } from "./modules/rme/RmeModule";
+import { PatientPortalPage } from "./modules/patient-portal/PatientPortal";
 import { DashboardPage } from "./pages/Dashboard";
 import { LoginPage } from "./pages/Login";
 
@@ -48,6 +49,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      {/* Portal pasien: sesi pasien sendiri (ADR-0036/0040), bukan RequireAuth staf. */}
+      <Route path="/portal-pasien" element={<PatientPortalPage />} />
       <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
       <Route
         path="/pendaftaran"

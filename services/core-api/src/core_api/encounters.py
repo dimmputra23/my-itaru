@@ -15,7 +15,7 @@ from sqlalchemy import Connection, RowMapping, text
 from core_api import audit, branch_scope
 from core_api.clinical_notes import lock_drafts
 from core_api.dossiers import finalize_drafts
-from core_api.edge_auth import Staff, StaffContext
+from core_api.edge_auth import PatientContext, Staff, StaffContext
 from core_api.errors import ApiError
 from core_api.patients import READ, REGISTER, Conn
 from core_api.satusehat import enqueue_encounter
@@ -100,11 +100,21 @@ def _can_create(staff: StaffContext, encounter_class: str) -> None:
 @router.post("/api/v1/encounters", status_code=status.HTTP_201_CREATED)
 def create_encounter(body: EncounterCreate, staff: Staff, conn: Conn) -> EncounterView:
     _can_create(staff, body.encounter_class)
+    return open_encounter(conn, body, staff, branch_scope.staff_branch(conn, staff))
+
+
+def open_encounter(
+    conn: Connection,
+    body: EncounterCreate,
+    actor: StaffContext | PatientContext,
+    scope_branch: uuid.UUID | None,
+) -> EncounterView:
+    """Satu jalur buat kunjungan; izin/kepemilikan dicek pemanggil (staf / pasien ADR-0040)."""
     if body.encounter_class == "AMB" and body.clinic_id is None:
         raise ApiError(422, "CLINIC_REQUIRED", "Kunjungan rawat jalan wajib memilih poli.")
     if not _exists(conn, "SELECT 1 FROM patients WHERE id = :v AND is_active", body.patient_id):
         raise ApiError(422, "UNKNOWN_PATIENT", "Pasien tidak ditemukan atau nonaktif.")
-    branch = branch_scope.assign(conn, branch_scope.staff_branch(conn, staff), body.branch_id)
+    branch = branch_scope.assign(conn, scope_branch, body.branch_id)
     if body.clinic_id:
         clinic = conn.execute(
             text("SELECT branch_id FROM clinics WHERE id = :v AND is_active"), {"v": body.clinic_id}
@@ -125,8 +135,9 @@ def create_encounter(body: EncounterCreate, staff: Staff, conn: Conn) -> Encount
         conn.execute(
             text(
                 "INSERT INTO encounters (patient_id, encounter_class, status, clinic_id, "  # noqa: S608 - konstan
-                "practitioner_id, payer_type, branch_id, created_by) VALUES (:p, :c, 'arrived', "
-                f":clinic, :pr, :payer, :br, :by) RETURNING {_COLUMNS}"
+                "practitioner_id, payer_type, branch_id, created_by, created_by_account) "
+                "VALUES (:p, :c, 'arrived', :clinic, :pr, :payer, :br, :by, :acc) "
+                f"RETURNING {_COLUMNS}"
             ),
             {
                 "p": body.patient_id,
@@ -135,7 +146,8 @@ def create_encounter(body: EncounterCreate, staff: Staff, conn: Conn) -> Encount
                 "pr": body.practitioner_id,
                 "payer": body.payer_type,
                 "br": branch,
-                "by": staff.user_id,
+                "by": None if isinstance(actor, PatientContext) else actor.user_id,
+                "acc": actor.account_id if isinstance(actor, PatientContext) else None,
             },
         )
         .mappings()
@@ -143,7 +155,7 @@ def create_encounter(body: EncounterCreate, staff: Staff, conn: Conn) -> Encount
     )
     audit.record(
         conn,
-        staff,
+        actor,
         "encounter.create",
         ("encounter", str(row["id"])),
         {"patient_id": str(body.patient_id), "class": body.encounter_class},

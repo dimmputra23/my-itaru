@@ -1,4 +1,5 @@
 //! Gateway `/api/*` → core-api dengan identitas bertanda tangan (ADR-0013).
+//! `/api/v1/patient/*` hanya untuk sesi pasien portal, domain tanda tangan `patient-v1` (ADR-0040).
 
 use axum::body::{Body, to_bytes};
 use axum::extract::{Request, State};
@@ -12,9 +13,12 @@ use sha2::{Digest, Sha256};
 
 use crate::AppState;
 use crate::auth::{self, ApiError, StaffProfile};
+use crate::portal;
 use crate::rbac::{self, CurrentUser};
 
 pub const MAX_BODY_BYTES: usize = 10 * 1024 * 1024;
+/// Prefiks rute pasien; rute lain tidak pernah menerima cookie pasien, dan sebaliknya.
+pub const PATIENT_PREFIX: &str = "/api/v1/patient/";
 
 /// Header klien yang boleh diteruskan. Selain ini (cookie, x-myitaru-*, hop-by-hop) dibuang.
 const FORWARD_REQUEST: [HeaderName; 5] = [
@@ -37,7 +41,10 @@ pub fn routes() -> Router<AppState> {
 }
 
 /// String kanonik yang ditandatangani; core-api harus menyusun ulang persis sama.
+/// `scheme` memisahkan domain: staf `v1`, pasien `patient-v1`.
+#[allow(clippy::too_many_arguments)]
 pub fn canonical(
+    scheme: &str,
     method: &str,
     path_and_query: &str,
     timestamp: i64,
@@ -51,7 +58,7 @@ pub fn canonical(
         .map(|b| format!("{b:02x}"))
         .collect();
     format!(
-        "v1\n{method}\n{path_and_query}\n{timestamp}\n{user}\n{session}\n{permissions}\n{body_hash}"
+        "{scheme}\n{method}\n{path_and_query}\n{timestamp}\n{user}\n{session}\n{permissions}\n{body_hash}"
     )
 }
 
@@ -73,7 +80,34 @@ fn copy_allowed(from: &HeaderMap, allowed: &[HeaderName]) -> HeaderMap {
 
 async fn proxy(State(state): State<AppState>, req: Request) -> Result<Response, ApiError> {
     let (parts, body) = req.into_parts();
-    let user = gateway_user(&state, &parts.headers).await?;
+    // Identitas yang ditandatangani: (scheme, [(header, nilai); 3]).
+    let (scheme, ident) = if parts.uri.path().starts_with(PATIENT_PREFIX) {
+        let p = portal::authenticate_patient(&state, &parts.headers).await?;
+        (
+            "patient-v1",
+            [
+                ("x-myitaru-patient-account", p.account_id.to_string()),
+                ("x-myitaru-session", p.session_id.to_string()),
+                ("x-myitaru-patient", p.patient_id.to_string()),
+            ],
+        )
+    } else {
+        let user = gateway_user(&state, &parts.headers).await?;
+        let permissions = user
+            .permissions
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>()
+            .join(",");
+        (
+            "v1",
+            [
+                ("x-myitaru-user", user.profile.id.to_string()),
+                ("x-myitaru-session", user.profile.session_id.to_string()),
+                ("x-myitaru-permissions", permissions),
+            ],
+        )
+    };
     let body = to_bytes(body, MAX_BODY_BYTES).await.map_err(|_| {
         ApiError::new(
             StatusCode::PAYLOAD_TOO_LARGE,
@@ -85,38 +119,32 @@ async fn proxy(State(state): State<AppState>, req: Request) -> Result<Response, 
         .uri
         .path_and_query()
         .map_or_else(|| parts.uri.path().to_owned(), |pq| pq.as_str().to_owned());
-    let user_id = user.profile.id.to_string();
-    let session_id = user.profile.session_id.to_string();
-    let permissions = user
-        .permissions
-        .iter()
-        .map(String::as_str)
-        .collect::<Vec<_>>()
-        .join(",");
     let timestamp = chrono::Utc::now().timestamp();
     let signature = sign(
         state.internal_auth_secret(),
         &canonical(
+            scheme,
             parts.method.as_str(),
             &path_and_query,
             timestamp,
-            &user_id,
-            &session_id,
-            &permissions,
+            &ident[0].1,
+            &ident[1].1,
+            &ident[2].1,
             &body,
         ),
     );
 
-    let upstream = state
+    let mut upstream = state
         .http
         .request(
             parts.method.clone(),
             format!("{}{path_and_query}", state.core_api_url),
         )
-        .headers(copy_allowed(&parts.headers, &FORWARD_REQUEST))
-        .header("x-myitaru-user", &user_id)
-        .header("x-myitaru-session", &session_id)
-        .header("x-myitaru-permissions", &permissions)
+        .headers(copy_allowed(&parts.headers, &FORWARD_REQUEST));
+    for (name, value) in &ident {
+        upstream = upstream.header(*name, value);
+    }
+    let upstream = upstream
         .header("x-myitaru-timestamp", timestamp.to_string())
         .header("x-myitaru-signature", signature)
         .body(body)
@@ -248,7 +276,7 @@ mod tests {
 
     #[test]
     fn canonical_format_is_stable() {
-        let c = canonical("POST", "/api/v1/x?a=1", 10, "u", "s", "a.b,c.d", b"");
+        let c = canonical("v1", "POST", "/api/v1/x?a=1", 10, "u", "s", "a.b,c.d", b"");
         assert_eq!(
             c,
             "v1\nPOST\n/api/v1/x?a=1\n10\nu\ns\na.b,c.d\n\
@@ -261,6 +289,36 @@ mod tests {
         );
         assert_ne!(sign(b"k1", &c), sign(b"k2", &c));
         assert_eq!(sign(b"k1", &c).len(), 43);
+    }
+
+    #[test]
+    fn patient_scheme_is_separate_domain() {
+        let staff = canonical(
+            "v1",
+            "GET",
+            "/api/v1/patient/profile",
+            10,
+            "a",
+            "s",
+            "p",
+            b"",
+        );
+        let patient = canonical(
+            "patient-v1",
+            "GET",
+            "/api/v1/patient/profile",
+            10,
+            "a",
+            "s",
+            "p",
+            b"",
+        );
+        assert_ne!(sign(b"k1", &staff), sign(b"k1", &patient));
+        // Vektor sama dengan test_patient_portal.py.
+        assert_eq!(
+            sign(b"k1", &patient),
+            "1ASTMCunDpJ58_BDAyFtJ4u9nLB_tOl7Q3UYekd_2e8"
+        );
     }
 
     #[test]
