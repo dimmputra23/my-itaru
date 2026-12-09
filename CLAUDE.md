@@ -72,3 +72,5 @@ Berlaku otomatis di SETIAP sesi baru sejak turn pertama, tanpa perlu diingatkan 
 - Fixture `test_icu.new_encounter` satu pasien per test; rawat jalan (AMB) wajib poli → pakai `EMER`/`IMP`.
 - FastAPI `Query` default lewat `Annotated[...]` (ruff B008); f-string SQL konstan beri `# noqa: S608 - konstan`.
 - Sesi Desktop tidak lewat proxy Headroom; untuk hemat via proxy jalankan CLI `headroom wrap claude`.
+- super_admin tidak punya `patient.register`; E2E/uji alur pasien pakai akun `pendaftaran_rm` terpisah (override ke diri sendiri ditolak).
+- web-core: `npx vite` dari `apps/web-core` salah resolve; pakai `node node_modules/vite/bin/vite.js preview`.
