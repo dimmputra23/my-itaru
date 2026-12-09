@@ -51,7 +51,7 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 | `[x]` | B5 | Multi-Branch: kolom `branch_id` di kunjungan/stok/staf/poli + pelingkupan akses per cabang | `encounters.py`, `pharmacy.py`, `hr.py`, `masterdata*.py` | – | claude · feat/multi-branch-scope · 2026-12-08 | #40 |
 | `[x]` | B6 | Multi-Branch: `timezone` cabang gantikan `FACILITY_TIMEZONE`; kunjungan otomatis saat transfer `completed` | `branches.py`, `hr.py` (`facility_today`) | B5 | claude · claude/branch-timezone-b6-6a1fb0 · 2026-12-08 | #43 |
 | `[x]` | B7 | Portal: OTP & sesi pasien di security-edge (Rust) | `services/security-edge/` | – | claude · claude/portal-otp-b7-bfb042 · 2026-12-08 | #45 |
-| `[ ]` | B8 | Portal: endpoint sisi pasien (booking/intake/check-in mandiri, unduh hasil/resume/tagihan) | `portal.py` | B7 | | |
+| `[~]` | B8 | Portal: endpoint sisi pasien (booking/intake/check-in mandiri, unduh hasil/resume/tagihan) | `portal.py` | B7 | copilot · dimmputra23-patient-portal-apis-b8 · 2026-12-09 | |
 | `[x]` | B9 | Portal: pengingat obat via WA | `portal.py`, WA gateway | A2 | copilot · feat/wa-medication-reminders · 2026-12-08 | #41 |
 | `[~]` | B10 | Dashboard lintas cabang / Command Center | web-core dashboard | A1, B5 | Copilot · dimmputra23-b10-command-center · 2026-12-09 | |
 
