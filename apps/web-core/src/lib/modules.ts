@@ -1,4 +1,4 @@
-import { Activity, LayoutDashboard, ClipboardCheck, MonitorCog, HeartHandshake, ClipboardList, DatabaseBackup, HeartPulse, type LucideIcon, Network, Pill, Plug, RefreshCw, Route, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
+import { Activity, CloudUpload, LayoutDashboard, ClipboardCheck, MonitorCog, HeartHandshake, ClipboardList, DatabaseBackup, HeartPulse, type LucideIcon, Network, Pill, Plug, RefreshCw, Route, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -163,5 +163,13 @@ export const MODULES: ModuleDef[] = [
     icon: Plug,
     category: "Manajemen",
     permissions: ["admin.api_keys.manage", "admin.wa.pair"],
+  },
+  {
+    id: "satusehat",
+    label: "SATUSEHAT & Integrasi",
+    path: "/satusehat",
+    icon: CloudUpload,
+    category: "Manajemen",
+    permissions: ["integration.satusehat.manage"],
   },
 ];

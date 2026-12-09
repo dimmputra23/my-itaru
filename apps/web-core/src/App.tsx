@@ -14,6 +14,7 @@ import { BRANCH_PERMISSIONS, BranchesModule } from "./modules/branches/BranchesM
 import { SafetyModule } from "./modules/safety/SafetyModule";
 import { BACKUP_PERMISSIONS, BackupModule } from "./modules/backup/BackupModule";
 import { INTEGRATIONS_PERMISSIONS, IntegrationsModule } from "./modules/integrations/IntegrationsModule";
+import { SATUSEHAT_PERMISSIONS, SatusehatModule } from "./modules/satusehat/SatusehatModule";
 import { PATHWAY_PERMISSIONS, PathwayModule } from "./modules/pathway/PathwayModule";
 import { MONITORING_PERMISSIONS, MonitoringModule } from "./modules/monitoring/MonitoringModule";
 import { COMMAND_CENTER_PERMISSIONS, CommandCenterModule } from "./modules/command-center/CommandCenterModule";
@@ -76,6 +77,7 @@ export function AppRoutes() {
       <Route path="/pathway" element={<RequireAuth permissions={PATHWAY_PERMISSIONS}><PathwayModule /></RequireAuth>} />
       <Route path="/pemulihan" element={<RequireAuth permissions={BACKUP_PERMISSIONS}><BackupModule /></RequireAuth>} />
       <Route path="/integrasi" element={<RequireAuth permissions={INTEGRATIONS_PERMISSIONS}><IntegrationsModule /></RequireAuth>} />
+      <Route path="/satusehat" element={<RequireAuth permissions={SATUSEHAT_PERMISSIONS}><SatusehatModule /></RequireAuth>} />
       <Route path="/crm" element={<RequireAuth permissions={CRM_PERMISSIONS}><CrmModule /></RequireAuth>} />
       <Route path="/rehab" element={<RequireAuth permissions={REHAB_PERMISSIONS}><RehabModule /></RequireAuth>} />
       <Route path="/cssd" element={<RequireAuth permissions={CSSD_PERMISSIONS}><CssdModule /></RequireAuth>} />
