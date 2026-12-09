@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE patient_otp_challenges SET consumed_at = now() WHERE account_id = $1 AND consumed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "29e4b5d57a644931c5018fcaffab5aab0a1245136a80644181a7a1a8bdcb8b23"
+}
