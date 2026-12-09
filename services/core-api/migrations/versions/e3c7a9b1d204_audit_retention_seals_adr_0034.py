@@ -1,7 +1,7 @@
 """audit retention seals (ADR-0034)
 
 Revision ID: e3c7a9b1d204
-Revises: 7c1e5b9d2a40
+Revises: 4faf73eaf562
 Create Date: 2026-12-08 09:00:00.000000
 
 """
@@ -135,7 +135,7 @@ DROP TABLE audit_retention_seals;
 
 # revision identifiers, used by Alembic.
 revision: str = "e3c7a9b1d204"
-down_revision: str | Sequence[str] | None = "7c1e5b9d2a40"
+down_revision: str | Sequence[str] | None = "4faf73eaf562"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

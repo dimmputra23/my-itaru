@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE patient_otp_challenges SET attempts = attempts + 1, consumed_at = CASE WHEN attempts + 1 >= $2 THEN now() END WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "06d1c28982200a507b2d7f7ad04fae2635f9e3fe702a59f1043782f91112f3e1"
+}

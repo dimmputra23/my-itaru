@@ -222,7 +222,11 @@ async fn login(
         full_name: user.full_name,
         role: user.role,
     };
-    let cookie = session_cookie(&token.cookie_value, state.session_ttl_hours * 3600);
+    let cookie = session_cookie(
+        COOKIE_NAME,
+        &token.cookie_value,
+        state.session_ttl_hours * 3600,
+    );
     Ok((
         [(header::SET_COOKIE, cookie)],
         Json(json!({ "user": profile })),
@@ -323,16 +327,16 @@ async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Result<Res
     }
     Ok((
         StatusCode::NO_CONTENT,
-        [(header::SET_COOKIE, session_cookie("", 0))],
+        [(header::SET_COOKIE, session_cookie(COOKIE_NAME, "", 0))],
     )
         .into_response())
 }
 
 // ---------- cookie ----------
 
-fn session_cookie(value: &str, max_age_secs: i64) -> HeaderValue {
+pub(crate) fn session_cookie(name: &str, value: &str, max_age_secs: i64) -> HeaderValue {
     let cookie = format!(
-        "{COOKIE_NAME}={value}; Max-Age={max_age_secs}; Path=/; HttpOnly; Secure; SameSite=Strict"
+        "{name}={value}; Max-Age={max_age_secs}; Path=/; HttpOnly; Secure; SameSite=Strict"
     );
     HeaderValue::from_str(&cookie).expect("cookie ASCII")
 }
@@ -370,7 +374,7 @@ mod tests {
 
     #[test]
     fn session_cookie_is_hardened() {
-        let c = session_cookie("tok", 60);
+        let c = session_cookie(COOKIE_NAME, "tok", 60);
         let s = c.to_str().unwrap();
         for flag in [
             "HttpOnly",

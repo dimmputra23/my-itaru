@@ -11,6 +11,7 @@
 - Produksi: `DATABASE_URL` memakai login runtime layanan; DBA memberi `myitaru_audit_writer` hak audit saja, tanpa mengganti grant aplikasi non-audit. Provisioning ada di `infra/postgres/audit-role.sql`. Jangan gunakan login migrasi, pemilik objek, atau superuser sebagai runtime.
 - QR dokumen: `QR_SIGNING_KEY`, `QR_SIGNING_KEY_ID`, `FACILITY_NAME` wajib saat start. `GET /v/{token}` publik: satu jawaban 404 `invalid` untuk semua kegagalan, field minimal tanpa PHI.
 - Gateway (ADR-0013/0030): `/api/*` menerima cookie sesi atau Bearer API key `myi_`; key harus aktif, belum kedaluwarsa, pemilik aktif, dan scope valid. Identitas API key diteruskan hanya dengan HMAC `INTERNAL_AUTH_SECRET` (wajib saat start), bukan token mentah. Format kanonik harus sama dengan `core_api.edge_auth`; ubah keduanya bersamaan (ada vektor uji bersama).
+- Portal pasien (ADR-0036): OTP WA (No. RM + tgl lahir → `patients.phone`), HMAC terikat tantangan, 5 menit, 5 percobaan, 3/akun/15 menit; 202 seragam (anti-enumerasi). Sesi `patient_sessions` + cookie `myitaru_patient_session`, terpisah total dari staf. Tanpa `WA_GATEWAY_URL`+`WA_GATEWAY_TOKEN` → 503. No. RM/tgl lahir/HP/kode tidak ke log/audit.
 - Jangkar audit: `security-edge verify-audit <file>` menambahkan hash terakhir ke file; file itu ikut backup off-site.
 - Admin pertama: `security-edge create-admin <username> "<nama>"`, password dari stdin, hanya bila belum ada staf. Tidak ada seed akun.
 - Skema milik Alembic di core-api (ADR-0002); jangan buat migrasi di sini.

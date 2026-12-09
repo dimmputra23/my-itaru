@@ -7,6 +7,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError
 from test_icu import new_encounter
 from test_patients_api import DB_URL, call
+from test_pharmacy import item
 
 from core_api.config import get_settings
 from core_api.main import app
@@ -88,6 +89,72 @@ def test_session_lifecycle(client: TestClient, conn: Connection, staff_id: str) 
         text("SELECT details FROM audit_events WHERE action LIKE 'telemed.%' ORDER BY id")
     ).scalars()
     assert set(map(str, details)) == {"{}"}
+
+
+def test_prescription_safety_checks_allergies_and_interactions(
+    client: TestClient, conn: Connection, staff_id: str
+) -> None:
+    enc = new_encounter(client, "EMER")
+    patient_id = call(client, "GET", f"/api/v1/encounters/{enc}", perms="patient.read").json()[
+        "patient_id"
+    ]
+    allergen = item(client, name="Amoxsan 500", generic_name="Amoksisilin")
+    interacting = item(client, name="Warfarin 2")
+    allergy = call(
+        client,
+        "POST",
+        f"/api/v1/patients/{patient_id}/allergies",
+        {"allergen_kind": "obat", "item_id": allergen["id"], "severity": "berat"},
+        perms="triage.write",
+    )
+    assert allergy.status_code == 201, allergy.text
+    interaction = call(
+        client,
+        "POST",
+        "/api/v1/safety/drug-interactions",
+        {
+            "item_a_id": allergen["id"],
+            "item_b_id": interacting["id"],
+            "severity": "mayor",
+            "description": "Interaksi uji",
+        },
+        perms="safety.rules.manage",
+    )
+    assert interaction.status_code == 201, interaction.text
+
+    session = new_session(client, enc)
+    url = f"{BASE}/{session['id']}"
+    assert call(client, "POST", f"{url}/start", perms=SOAP).status_code == 200
+    items = [allergen["id"], interacting["id"]]
+    warnings = call(
+        client,
+        "POST",
+        "/api/v1/pharmacy/safety-check",
+        {"item_ids": items, "encounter_id": enc},
+        perms="rx.write",
+    ).json()["warnings"]
+    assert {(warning["item_id"], warning["kind"]) for warning in warnings} == {
+        (allergen["id"], "allergy"),
+        (allergen["id"], "interaction"),
+        (interacting["id"], "interaction"),
+    }
+
+    rx = {"items": [{"item_id": item_id, "quantity": 1, "signa": "1x1"} for item_id in items]}
+    rejected = call(client, "POST", f"{url}/prescriptions", rx, perms="rx.write")
+    assert rejected.status_code == 409
+    assert rejected.json()["error"]["code"] == "SAFETY_CHECK_REQUIRED"
+    accepted = call(
+        client,
+        "POST",
+        f"{url}/prescriptions",
+        {**rx, "safety_acknowledged": True},
+        perms="rx.write",
+    )
+    assert accepted.status_code == 201, accepted.text
+    assert accepted.json()["safety_acknowledged"] is True
+    assert conn.execute(
+        text("SELECT details FROM audit_events WHERE action = 'rx.create' ORDER BY id DESC LIMIT 1")
+    ).scalar_one() == {"items": 2, "safety_warnings": 3}
 
 
 def test_video_room(client: TestClient, staff_id: str) -> None:
