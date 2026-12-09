@@ -3224,6 +3224,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/safety/incidents/{incident_id}/rca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Record Rca
+         * @description Formulir RCA (akar masalah + rencana tindak lanjut) untuk grading merah selama
+         *     investigasi; boleh diperbarui sampai insiden ditutup.
+         */
+        put: operations["record_rca_api_v1_safety_incidents__incident_id__rca_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/safety/lasa-rules": {
         parameters: {
             query?: never;
@@ -5310,6 +5331,13 @@ export interface components {
              */
             grading: "biru" | "hijau" | "kuning" | "merah";
         };
+        /** IncidentRca */
+        IncidentRca: {
+            /** Action Plan */
+            action_plan: string;
+            /** Root Cause */
+            root_cause: string;
+        };
         /** IncidentView */
         IncidentView: {
             /** Closed At */
@@ -5344,6 +5372,19 @@ export interface components {
             patient_id: string | null;
             /** Patient Name */
             patient_name: string | null;
+            /** Rca Action Plan */
+            rca_action_plan: string | null;
+            /** Rca At */
+            rca_at: string | null;
+            /** Rca By Name */
+            rca_by_name: string | null;
+            /** Rca Root Cause */
+            rca_root_cause: string | null;
+            /**
+             * Report Deadline
+             * Format: date-time
+             */
+            report_deadline: string;
             /**
              * Reported At
              * Format: date-time
@@ -5351,6 +5392,8 @@ export interface components {
             reported_at: string;
             /** Reported By Name */
             reported_by_name: string;
+            /** Reported Late */
+            reported_late: boolean;
             /** Resolution */
             resolution: string | null;
             /** Status */
@@ -15267,6 +15310,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["IncidentInvestigate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    record_rca_api_v1_safety_incidents__incident_id__rca_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentRca"];
             };
         };
         responses: {

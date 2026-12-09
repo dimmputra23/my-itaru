@@ -154,6 +154,17 @@ class SafetyIncident(Base):
             name="lifecycle",
         ),
         CheckConstraint("length(btrim(description)) > 0", name="description_required"),
+        # RCA lengkap (keduanya + penyusun) atau kosong sama sekali.
+        CheckConstraint(
+            "(rca_root_cause IS NULL AND rca_action_plan IS NULL AND rca_by IS NULL "
+            "AND rca_at IS NULL) OR (length(btrim(rca_root_cause)) > 0 "
+            "AND length(btrim(rca_action_plan)) > 0 AND rca_by IS NOT NULL AND rca_at IS NOT NULL)",
+            name="rca_complete",
+        ),
+        # Grading merah wajib RCA sebelum ditutup (PMK 11/2017).
+        CheckConstraint(
+            "status <> 'closed' OR grading <> 'merah' OR rca_at IS NOT NULL", name="red_needs_rca"
+        ),
         Index("ix_safety_incidents_status", "status", "reported_at"),
         Index("ix_safety_incidents_reporter", "reported_by"),
         Index("ix_safety_incidents_patient", "patient_id"),
@@ -174,3 +185,7 @@ class SafetyIncident(Base):
     handled_by: Mapped[uuid.UUID | None] = _fk("staff_users.id", nullable=True)
     resolution: Mapped[str | None] = mapped_column(String(2000))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    rca_root_cause: Mapped[str | None] = mapped_column(String(2000))
+    rca_action_plan: Mapped[str | None] = mapped_column(String(2000))
+    rca_by: Mapped[uuid.UUID | None] = _fk("staff_users.id", nullable=True)
+    rca_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -222,3 +222,69 @@ def test_db_constraints(conn: Connection, staff_id: str) -> None:
         "VALUES (:a, 'lasa', 'x', :by)",
         a=lo,
     )
+
+
+def test_incident_report_deadline_and_red_rca(
+    client: TestClient, conn: Connection, staff_id: str
+) -> None:
+    now = datetime.now(UTC)
+    body = {"incident_type": "ktd", "location": "Ranap", "description": "Pasien jatuh"}
+    on_time = call(
+        client,
+        "POST",
+        S,
+        {**body, "occurred_at": (now - timedelta(hours=47)).isoformat()},
+        perms="",
+    ).json()
+    late = call(
+        client,
+        "POST",
+        S,
+        {**body, "occurred_at": (now - timedelta(hours=49)).isoformat()},
+        perms="",
+    ).json()
+    assert on_time["reported_late"] is False and late["reported_late"] is True
+    occurred = datetime.fromisoformat(late["occurred_at"])
+    assert datetime.fromisoformat(late["report_deadline"]) == occurred + timedelta(hours=48)
+
+    iid = late["id"]
+    rca = {
+        "root_cause": "Pagar tempat tidur tidak terpasang",
+        "action_plan": "Cek pagar tiap shift",
+    }
+    assert call(client, "PUT", f"{S}/{iid}/rca", rca, perms=INC).json()["error"]["code"] == (
+        "INCIDENT_NOT_INVESTIGATING"
+    )
+    call(client, "POST", f"{S}/{iid}/investigate", {"grading": "kuning"}, perms=INC)
+    assert call(client, "PUT", f"{S}/{iid}/rca", rca, perms=INC).json()["error"]["code"] == (
+        "INCIDENT_RCA_RED_ONLY"
+    )
+    call(client, "POST", f"{S}/{iid}/investigate", {"grading": "merah"}, perms=INC)
+    assert call(client, "PUT", f"{S}/{iid}/rca", rca, perms="").status_code == 403
+    close = {"resolution": "Selesai"}
+    assert call(client, "POST", f"{S}/{iid}/close", close, perms=INC).json()["error"]["code"] == (
+        "INCIDENT_RCA_REQUIRED"
+    )
+    r = call(client, "PUT", f"{S}/{iid}/rca", rca, perms=INC)
+    assert r.status_code == 200 and r.json()["rca_root_cause"] == rca["root_cause"], r.text
+    assert r.json()["rca_by_name"] and r.json()["rca_at"]
+    assert call(client, "POST", f"{S}/{iid}/close", close, perms=INC).json()["status"] == "closed"
+    assert call(client, "PUT", f"{S}/{iid}/rca", rca, perms=INC).status_code == 409
+
+
+def test_rca_db_constraints(conn: Connection, staff_id: str) -> None:
+    def bad(sql: str) -> None:
+        with pytest.raises(DBAPIError), conn.begin_nested():
+            conn.execute(text(sql), {"by": staff_id})
+
+    base = (
+        "INSERT INTO safety_incidents (incident_type, occurred_at, location, description, "
+        "reported_by, status, grading, handled_by, resolution, closed_at"
+    )
+    # RCA setengah terisi.
+    bad(
+        "INSERT INTO safety_incidents (incident_type, occurred_at, location, description, "
+        "reported_by, rca_root_cause) VALUES ('ktd', now(), 'x', 'x', :by, 'akar')"
+    )
+    # Merah ditutup tanpa RCA.
+    bad(f"{base}) VALUES ('ktd', now(), 'x', 'x', :by, 'closed', 'merah', :by, 'r', now())")

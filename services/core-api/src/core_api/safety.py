@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import Connection, text
+from sqlalchemy import Connection, Row, text
 from sqlalchemy.exc import IntegrityError
 
 from core_api import audit
@@ -538,6 +538,12 @@ class IncidentView(BaseModel):
     handled_by_name: str | None
     resolution: str | None
     closed_at: datetime | None
+    report_deadline: datetime
+    reported_late: bool
+    rca_root_cause: str | None
+    rca_action_plan: str | None
+    rca_by_name: str | None
+    rca_at: datetime | None
 
 
 class IncidentCreate(_SafetyIn):
@@ -558,13 +564,25 @@ class IncidentClose(_SafetyIn):
     resolution: str = Field(min_length=1, max_length=2000)
 
 
+class IncidentRca(_SafetyIn):
+    root_cause: str = Field(min_length=1, max_length=2000)
+    action_plan: str = Field(min_length=1, max_length=2000)
+
+
+# PMK 11/2017: insiden dilaporkan paling lambat 2×24 jam sejak kejadian.
+_DEADLINE = "s.occurred_at + interval '48 hours'"
+
+
 _S_SELECT = (
-    "SELECT s.id, s.incident_type, s.occurred_at, s.location, s.patient_id, "
+    "SELECT s.id, s.incident_type, s.occurred_at, s.location, s.patient_id, "  # noqa: S608 - konstan
     "pt.full_name AS patient_name, pt.mrn, s.encounter_id, s.description, s.immediate_action, "
     "s.grading, s.status, r.full_name AS reported_by_name, s.reported_at, "
-    "h.full_name AS handled_by_name, s.resolution, s.closed_at "
+    "h.full_name AS handled_by_name, s.resolution, s.closed_at, "
+    f"{_DEADLINE} AS report_deadline, s.reported_at > {_DEADLINE} AS reported_late, "
+    "s.rca_root_cause, s.rca_action_plan, c.full_name AS rca_by_name, s.rca_at "
     "FROM safety_incidents s LEFT JOIN patients pt ON pt.id = s.patient_id "
-    "JOIN staff_users r ON r.id = s.reported_by LEFT JOIN staff_users h ON h.id = s.handled_by"
+    "JOIN staff_users r ON r.id = s.reported_by LEFT JOIN staff_users h ON h.id = s.handled_by "
+    "LEFT JOIN staff_users c ON c.id = s.rca_by"
 )
 
 
@@ -647,14 +665,17 @@ def report_incident(body: IncidentCreate, staff: Staff, conn: Conn) -> IncidentV
     return _incident(conn, incident_id)
 
 
-def _locked_status(conn: Connection, incident_id: uuid.UUID) -> tuple[str, str]:
+def _locked(conn: Connection, incident_id: uuid.UUID) -> Row:
     row = conn.execute(
-        text("SELECT status, incident_type FROM safety_incidents WHERE id = :id FOR UPDATE"),
+        text(
+            "SELECT status, incident_type, grading, rca_at FROM safety_incidents "
+            "WHERE id = :id FOR UPDATE"
+        ),
         {"id": incident_id},
     ).first()
     if row is None:
         raise ApiError(404, "INCIDENT_NOT_FOUND", "Laporan insiden tidak ditemukan.")
-    return row.status, row.incident_type
+    return row
 
 
 @router.post("/api/v1/safety/incidents/{incident_id}/investigate")
@@ -663,10 +684,10 @@ def investigate_incident(
 ) -> IncidentView:
     """Mulai investigasi dengan grading risiko; grading boleh diubah selama investigasi."""
     staff.require_any(INCIDENT)
-    current, kind = _locked_status(conn, incident_id)
-    if current == "closed":
+    row = _locked(conn, incident_id)
+    if row.status == "closed":
         raise ApiError(409, "INCIDENT_CLOSED", "Insiden sudah ditutup.")
-    if kind == "sentinel" and body.grading != "merah":
+    if row.incident_type == "sentinel" and body.grading != "merah":
         raise ApiError(422, "INCIDENT_SENTINEL_RED", "Kejadian sentinel selalu grading merah.")
     conn.execute(
         text(
@@ -690,9 +711,11 @@ def close_incident(
     incident_id: uuid.UUID, body: IncidentClose, staff: Staff, conn: Conn
 ) -> IncidentView:
     staff.require_any(INCIDENT)
-    current, _ = _locked_status(conn, incident_id)
-    if current != "investigating":
+    row = _locked(conn, incident_id)
+    if row.status != "investigating":
         raise ApiError(409, "INCIDENT_NOT_INVESTIGATING", "Insiden harus diinvestigasi dulu.")
+    if row.grading == "merah" and row.rca_at is None:
+        raise ApiError(409, "INCIDENT_RCA_REQUIRED", "Grading merah wajib RCA sebelum ditutup.")
     conn.execute(
         text(
             "UPDATE safety_incidents SET status = 'closed', resolution = :r, handled_by = :by, "
@@ -701,4 +724,26 @@ def close_incident(
         {"r": body.resolution, "by": staff.user_id, "id": incident_id},
     )
     audit.record(conn, staff, "incident.close", ("safety_incident", str(incident_id)), {})
+    return _incident(conn, incident_id)
+
+
+@router.put("/api/v1/safety/incidents/{incident_id}/rca")
+def record_rca(incident_id: uuid.UUID, body: IncidentRca, staff: Staff, conn: Conn) -> IncidentView:
+    """Formulir RCA (akar masalah + rencana tindak lanjut) untuk grading merah selama
+    investigasi; boleh diperbarui sampai insiden ditutup."""
+    staff.require_any(INCIDENT)
+    row = _locked(conn, incident_id)
+    if row.status != "investigating":
+        raise ApiError(409, "INCIDENT_NOT_INVESTIGATING", "Insiden harus diinvestigasi dulu.")
+    if row.grading != "merah":
+        raise ApiError(422, "INCIDENT_RCA_RED_ONLY", "RCA hanya untuk insiden grading merah.")
+    conn.execute(
+        text(
+            "UPDATE safety_incidents SET rca_root_cause = :rc, rca_action_plan = :ap, "
+            "rca_by = :by, rca_at = now() WHERE id = :id"
+        ),
+        {"rc": body.root_cause, "ap": body.action_plan, "by": staff.user_id, "id": incident_id},
+    )
+    # Zero-PHI: isi RCA tidak diaudit.
+    audit.record(conn, staff, "incident.rca", ("safety_incident", str(incident_id)), {})
     return _incident(conn, incident_id)
