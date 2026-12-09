@@ -36,6 +36,7 @@ export const WARNING: Record<string, string> = {
   high_alert: "High Alert",
   allergy: "Alergi pasien",
   interaction: "Interaksi obat",
+  max_dose: "Melebihi dosis maksimum",
 };
 export const DEFECTA_STATUS: Record<string, string> = { draft: "Draf", ordered: "Dipesan", received: "Diterima", cancelled: "Dibatalkan" };
 /** Lokasi stok = kode teks (ADR-0018); daftar ini hanya saran isian, server menerima kode lain. */

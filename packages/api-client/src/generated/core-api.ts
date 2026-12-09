@@ -3457,6 +3457,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/safety/ingredient-interactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ingredient Interactions */
+        get: operations["list_ingredient_interactions_api_v1_safety_ingredient_interactions_get"];
+        put?: never;
+        /**
+         * Create Ingredient Interaction
+         * @description Pasangan zat disimpan berurutan; berlaku untuk semua item yang mengandung zat tersebut.
+         */
+        post: operations["create_ingredient_interaction_api_v1_safety_ingredient_interactions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/ingredient-interactions/{interaction_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Ingredient Interaction */
+        patch: operations["update_ingredient_interaction_api_v1_safety_ingredient_interactions__interaction_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/safety/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ingredients */
+        get: operations["list_ingredients_api_v1_safety_ingredients_get"];
+        put?: never;
+        /** Create Ingredient */
+        post: operations["create_ingredient_api_v1_safety_ingredients_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/ingredients/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Ingredient */
+        patch: operations["update_ingredient_api_v1_safety_ingredients__code__patch"];
+        trace?: never;
+    };
+    "/api/v1/safety/items/{item_id}/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Item Ingredients */
+        get: operations["get_item_ingredients_api_v1_safety_items__item_id__ingredients_get"];
+        /**
+         * Set Item Ingredients
+         * @description Ganti seluruh daftar kandungan zat aktif item (daftar kosong = hapus pemetaan).
+         */
+        put: operations["set_item_ingredients_api_v1_safety_items__item_id__ingredients_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/safety/lasa-rules": {
         parameters: {
             query?: never;
@@ -5048,6 +5142,18 @@ export interface components {
             /** Location */
             location: string;
         };
+        /** DoseIn */
+        DoseIn: {
+            /** Dose Units */
+            dose_units: number;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Times Per Day */
+            times_per_day: number;
+        };
         /** DossierCreate */
         DossierCreate: {
             /** Data */
@@ -5658,6 +5764,90 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** IngredientCreate */
+        IngredientCreate: {
+            /** Code */
+            code: string;
+            /** Dose Unit */
+            dose_unit?: string | null;
+            /** Max Per Day */
+            max_per_day?: number | null;
+            /** Max Per Dose */
+            max_per_dose?: number | null;
+            /** Name */
+            name: string;
+        };
+        /** IngredientInteractionCreate */
+        IngredientInteractionCreate: {
+            /** Description */
+            description: string;
+            /** Ingredient A */
+            ingredient_a: string;
+            /** Ingredient B */
+            ingredient_b: string;
+            /** Recommendation */
+            recommendation?: string | null;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "minor" | "moderat" | "mayor" | "kontraindikasi";
+        };
+        /** IngredientInteractionView */
+        IngredientInteractionView: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ingredient A */
+            ingredient_a: string;
+            /** Ingredient A Name */
+            ingredient_a_name: string;
+            /** Ingredient B */
+            ingredient_b: string;
+            /** Ingredient B Name */
+            ingredient_b_name: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Recommendation */
+            recommendation: string | null;
+            /** Severity */
+            severity: string;
+        };
+        /** IngredientUpdate */
+        IngredientUpdate: {
+            /** Dose Unit */
+            dose_unit?: string | null;
+            /** Max Per Day */
+            max_per_day?: number | null;
+            /** Max Per Dose */
+            max_per_dose?: number | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** IngredientView */
+        IngredientView: {
+            /** Code */
+            code: string;
+            /** Dose Unit */
+            dose_unit: string | null;
+            /** Item Count */
+            item_count: number;
+            /** Max Per Day */
+            max_per_day: number | null;
+            /** Max Per Dose */
+            max_per_dose: number | null;
+            /** Name */
+            name: string;
+        };
         /** InstrumentSetCreate */
         InstrumentSetCreate: {
             /**
@@ -5829,6 +6019,31 @@ export interface components {
             strength?: string | null;
             /** Uom */
             uom: string;
+        };
+        /** ItemIngredientIn */
+        ItemIngredientIn: {
+            /** Amount */
+            amount?: number | null;
+            /** Ingredient Code */
+            ingredient_code: string;
+            /** Unit */
+            unit?: string | null;
+        };
+        /** ItemIngredientView */
+        ItemIngredientView: {
+            /** Amount */
+            amount: number | null;
+            /** Ingredient Code */
+            ingredient_code: string;
+            /** Ingredient Name */
+            ingredient_name: string;
+            /** Unit */
+            unit: string | null;
+        };
+        /** ItemIngredientsPut */
+        ItemIngredientsPut: {
+            /** Ingredients */
+            ingredients: components["schemas"]["ItemIngredientIn"][];
         };
         /**
          * ItemUpdate
@@ -7449,6 +7664,8 @@ export interface components {
         };
         /** RxItemIn */
         RxItemIn: {
+            /** Dose Units */
+            dose_units?: number | null;
             /** Instructions */
             instructions?: string | null;
             /**
@@ -7460,6 +7677,8 @@ export interface components {
             quantity: number;
             /** Signa */
             signa: string;
+            /** Times Per Day */
+            times_per_day?: number | null;
         };
         /** RxItemView */
         RxItemView: {
@@ -7471,6 +7690,8 @@ export interface components {
             dispensed_qty: number | null;
             /** Dosage Form */
             dosage_form: string | null;
+            /** Dose Units */
+            dose_units: number | null;
             /**
              * Id
              * Format: uuid
@@ -7495,6 +7716,8 @@ export interface components {
             signa: string;
             /** Strength */
             strength: string | null;
+            /** Times Per Day */
+            times_per_day: number | null;
             /** Uom */
             uom: string;
         };
@@ -7550,10 +7773,19 @@ export interface components {
         };
         /** SafetyCheck */
         SafetyCheck: {
+            /** Doses */
+            doses?: components["schemas"]["DoseIn"][];
             /** Encounter Id */
             encounter_id?: string | null;
             /** Item Ids */
             item_ids: string[];
+        };
+        /** SafetyCheckResult */
+        SafetyCheckResult: {
+            /** Unchecked */
+            unchecked: components["schemas"]["UncheckedItem"][];
+            /** Warnings */
+            warnings: components["schemas"]["SafetyWarning"][];
         };
         /** SafetyWarning */
         SafetyWarning: {
@@ -7570,7 +7802,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "inactive" | "narkotika" | "psikotropika" | "lasa" | "high_alert" | "allergy" | "interaction";
+            kind: "inactive" | "narkotika" | "psikotropika" | "lasa" | "high_alert" | "allergy" | "interaction" | "max_dose";
             /** Name */
             name: string;
         };
@@ -8182,6 +8414,23 @@ export interface components {
             to_branch_id: string;
             /** To Branch Name */
             to_branch_name: string;
+        };
+        /**
+         * UncheckedItem
+         * @description Item obat yang belum bisa diperiksa per zat/dosis karena data master belum ada (B4).
+         */
+        UncheckedItem: {
+            /** Code */
+            code: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Name */
+            name: string;
         };
         /** VentilatorIn */
         VentilatorIn: {
@@ -14911,9 +15160,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: components["schemas"]["SafetyWarning"][];
-                    };
+                    "application/json": components["schemas"]["SafetyCheckResult"];
                 };
             };
             /** @description Error */
@@ -16115,6 +16362,268 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IncidentView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_ingredient_interactions_api_v1_safety_ingredient_interactions_get: {
+        parameters: {
+            query?: {
+                ingredient_code?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientInteractionView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_ingredient_interaction_api_v1_safety_ingredient_interactions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngredientInteractionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientInteractionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    update_ingredient_interaction_api_v1_safety_ingredient_interactions__interaction_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                interaction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InteractionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientInteractionView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    list_ingredients_api_v1_safety_ingredients_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    create_ingredient_api_v1_safety_ingredients_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngredientCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    update_ingredient_api_v1_safety_ingredients__code__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngredientUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientView"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    get_item_ingredients_api_v1_safety_items__item_id__ingredients_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemIngredientView"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    set_item_ingredients_api_v1_safety_items__item_id__ingredients_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemIngredientsPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemIngredientView"][];
                 };
             };
             /** @description Error */

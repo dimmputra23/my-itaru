@@ -12,6 +12,8 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Numeric,
+    PrimaryKeyConstraint,
     String,
     func,
     text,
@@ -25,6 +27,8 @@ ALLERGEN_KINDS = ("obat", "makanan", "lingkungan", "lainnya")
 ALLERGY_SEVERITIES = ("ringan", "sedang", "berat")
 INTERACTION_SEVERITIES = ("minor", "moderat", "mayor", "kontraindikasi")
 RULE_KINDS = ("lasa", "high_alert")
+# Kode KFA zat aktif (sama dengan pola `items_catalog.kfa_code`).
+KFA_PATTERN = r"^[0-9A-Za-z]{1,32}$"
 # Jenis insiden PMK 11/2017: KTD, KNC, KTC, KPC, sentinel.
 INCIDENT_TYPES = ("ktd", "knc", "ktc", "kpc", "sentinel")
 GRADINGS = ("biru", "hijau", "kuning", "merah")
@@ -101,6 +105,77 @@ class DrugInteraction(Base):
     id: Mapped[uuid.UUID] = _uuid_pk()
     item_a_id: Mapped[uuid.UUID] = _fk("items_catalog.id")
     item_b_id: Mapped[uuid.UUID] = _fk("items_catalog.id")
+    severity: Mapped[str] = mapped_column(String(16))
+    description: Mapped[str] = mapped_column(String(1000))
+    recommendation: Mapped[str | None] = mapped_column(String(500))
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    created_by: Mapped[uuid.UUID] = _fk("staff_users.id")
+    created_at: Mapped[datetime] = _now()
+
+
+class ActiveIngredient(Base):
+    """Master zat aktif per kode KFA + batas dosis maksimum dewasa (B4, ADR-0041)."""
+
+    __tablename__ = "active_ingredients"
+    __table_args__ = (
+        CheckConstraint(f"code ~ '{KFA_PATTERN}'", name="code_format"),
+        CheckConstraint("length(btrim(name)) > 0", name="name_required"),
+        CheckConstraint(
+            "(max_per_dose IS NULL OR max_per_dose > 0) "
+            "AND (max_per_day IS NULL OR max_per_day > 0)",
+            name="limits_positive",
+        ),
+        CheckConstraint(
+            "max_per_dose IS NULL OR max_per_day IS NULL OR max_per_dose <= max_per_day",
+            name="dose_within_day",
+        ),
+        CheckConstraint(
+            "(dose_unit IS NOT NULL) = (max_per_dose IS NOT NULL OR max_per_day IS NOT NULL)",
+            name="unit_with_limit",
+        ),
+    )
+
+    code: Mapped[str] = mapped_column(String(32), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    max_per_dose: Mapped[float | None] = mapped_column(Numeric(14, 4))
+    max_per_day: Mapped[float | None] = mapped_column(Numeric(14, 4))
+    dose_unit: Mapped[str | None] = mapped_column(String(16))
+    created_by: Mapped[uuid.UUID] = _fk("staff_users.id")
+    created_at: Mapped[datetime] = _now()
+
+
+class ItemIngredient(Base):
+    """Kandungan zat aktif per item katalog; kekuatan per satuan item (mis. 500 mg/tablet)."""
+
+    __tablename__ = "item_ingredients"
+    __table_args__ = (
+        PrimaryKeyConstraint("item_id", "ingredient_code"),
+        CheckConstraint("amount IS NULL OR amount > 0", name="amount_positive"),
+        CheckConstraint("(amount IS NULL) = (unit IS NULL)", name="amount_with_unit"),
+        Index("ix_item_ingredients_ingredient", "ingredient_code"),
+    )
+
+    item_id: Mapped[uuid.UUID] = _fk("items_catalog.id")
+    ingredient_code: Mapped[str] = _fk("active_ingredients.code")
+    amount: Mapped[float | None] = mapped_column(Numeric(14, 4))
+    unit: Mapped[str | None] = mapped_column(String(16))
+
+
+class IngredientInteraction(Base):
+    """Pasangan zat aktif yang berinteraksi; disimpan berurutan (ingredient_a < ingredient_b)."""
+
+    __tablename__ = "ingredient_interactions"
+    __table_args__ = (
+        CheckConstraint("ingredient_a < ingredient_b", name="ordered_pair"),
+        CheckConstraint(_in("severity", INTERACTION_SEVERITIES), name="severity_valid"),
+        CheckConstraint("length(btrim(description)) > 0", name="description_required"),
+        Index("uq_ingredient_interactions_pair", "ingredient_a", "ingredient_b", unique=True),
+        Index("ix_ingredient_interactions_b", "ingredient_b"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    ingredient_a: Mapped[str] = _fk("active_ingredients.code")
+    ingredient_b: Mapped[str] = _fk("active_ingredients.code")
     severity: Mapped[str] = mapped_column(String(16))
     description: Mapped[str] = mapped_column(String(1000))
     recommendation: Mapped[str | None] = mapped_column(String(500))
