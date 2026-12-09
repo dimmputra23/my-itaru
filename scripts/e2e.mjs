@@ -5,7 +5,8 @@
 // Tidak mencetak password, cookie, nama, No. RM, atau NIK.
 //
 // Env: E2E_STAFF_USERNAME/E2E_STAFF_PASSWORD (wajib; peran pendaftaran_rm, izin patient.register)
-//      E2E_ADMIN_USERNAME/E2E_ADMIN_PASSWORD (wajib; izin audit.read, mis. super_admin)
+//      E2E_ADMIN_USERNAME/E2E_ADMIN_PASSWORD (wajib; izin audit.read, mis. super_admin;
+//        langkah B4 butuh juga pharmacy.stock.manage, safety.rules.manage, rx.write, tanpa itu SKIP)
 //      EDGE_URL=http://127.0.0.1:8100  WEB_URL=http://127.0.0.1:4173  WA_URL=http://127.0.0.1:8000
 //      WA_GATEWAY_URL / WA_GATEWAY_TOKEN: samakan dengan env security-edge (kosong → OTP wajib 503)
 //      E2E_OTP_PHONE: nomor uji milik tim; hanya dipakai bila WA terkonfigurasi (tanpa itu OTP di-SKIP)
@@ -211,6 +212,57 @@ await step("WA gateway health /api/v1/status", async () => {
   const r = await http(WA, "/api/v1/status");
   expect(r.status === 200 && typeof r.json?.whatsapp?.configured === "boolean", `status ${r.status}`);
   return { note: `configured=${r.json.whatsapp.configured}` };
+});
+
+// B4 (ADR-0041): data master sintetis berakhiran waktu; tidak menyentuh pasien.
+const B4_PERMS = ["pharmacy.stock.manage", "safety.rules.manage", "rx.write"];
+await step("B4: master zat aktif, kandungan item, interaksi zat", async () => {
+  expect(ctx.admin, "tanpa sesi admin");
+  const me = await http(EDGE, "/auth/me", { cookie: ctx.admin });
+  const missing = B4_PERMS.filter((p) => !(me.json?.permissions ?? []).includes(p));
+  if (missing.length) return { skip: `admin tanpa izin ${missing.join(",")}` };
+  const ts = String(Date.now()).slice(-9);
+  const post = (path, body, method = "POST") => http(EDGE, path, { method, cookie: ctx.admin, body });
+  const [a, b] = [`E2EA${ts}`, `E2EB${ts}`];
+  for (const body of [
+    { code: a, name: `E2E zat A ${ts}`, max_per_dose: 500, max_per_day: 1000, dose_unit: "mg" },
+    { code: b, name: `E2E zat B ${ts}` },
+  ]) {
+    const r = await post("/api/v1/safety/ingredients", body);
+    expect(r.status === 201 || r.status === 200, `zat ${r.status}`);
+  }
+  ctx.b4 = {};
+  for (const k of ["i1", "i2", "i3"]) {
+    const r = await post("/api/v1/pharmacy/items", { code: `E2E_${k}_${ts}`, name: `E2E obat ${k} ${ts}`, kind: "obat", uom: "tablet" });
+    expect(r.status === 201 || r.status === 200, `item ${r.status}`);
+    ctx.b4[k] = r.json?.id;
+  }
+  for (const [k, code, amount] of [["i1", a, 500], ["i2", b, 10]]) {
+    const r = await post(`/api/v1/safety/items/${ctx.b4[k]}/ingredients`, { ingredients: [{ ingredient_code: code, amount, unit: "mg" }] }, "PUT");
+    expect(r.status === 200, `kandungan ${r.status}`);
+  }
+  const r = await post("/api/v1/safety/ingredient-interactions", { ingredient_a: a, ingredient_b: b, severity: "mayor", description: "E2E interaksi sintetis" });
+  expect(r.status === 201 || r.status === 200, `interaksi ${r.status}`);
+});
+
+await step("B4: safety-check interaksi per zat + item tanpa data → unchecked", async () => {
+  if (!ctx.b4) return { skip: "master B4 tidak dibuat" };
+  const { i1, i2, i3 } = ctx.b4;
+  const r = await http(EDGE, "/api/v1/pharmacy/safety-check", { method: "POST", cookie: ctx.admin, body: { item_ids: [i1, i2, i3] } });
+  expect(r.status === 200, `status ${r.status}`);
+  expect(r.json.warnings.some((w) => w.kind === "interaction" && [i1, i2].includes(w.item_id)), "peringatan interaksi zat tidak ada");
+  expect(r.json.unchecked.some((u) => u.item_id === i3), "item tanpa kandungan tidak ditandai unchecked");
+});
+
+await step("B4: safety-check dosis maksimum per kali/per hari", async () => {
+  if (!ctx.b4) return { skip: "master B4 tidak dibuat" };
+  const { i1 } = ctx.b4;
+  const body = { item_ids: [i1], doses: [{ item_id: i1, dose_units: 2, times_per_day: 3 }] };
+  const r = await http(EDGE, "/api/v1/pharmacy/safety-check", { method: "POST", cookie: ctx.admin, body });
+  expect(r.status === 200, `status ${r.status}`);
+  expect(r.json.warnings.some((w) => w.kind === "max_dose" && w.item_id === i1), "peringatan dosis maksimum tidak ada");
+  const ok = await http(EDGE, "/api/v1/pharmacy/safety-check", { method: "POST", cookie: ctx.admin, body: { item_ids: [i1], doses: [{ item_id: i1, dose_units: 1, times_per_day: 2 }] } });
+  expect(ok.status === 200 && !ok.json.warnings.some((w) => w.kind === "max_dose"), "dosis dalam batas tetap diberi peringatan");
 });
 
 await step("logout → sesi mati", async () => {

@@ -2,9 +2,9 @@
 
 `scripts/e2e.mjs` menguji stack nyata lewat security-edge: satu baris `PASS`/`FAIL`/`SKIP` per langkah, exit 1 bila ada `FAIL`. Tanpa dependensi (Node ≥20, `fetch` bawaan).
 
-Langkah: health edge → login staf pendaftaran & admin (cek izin) → buat pasien → kunjungan EMER → kunjungan muncul di daftar → audit verify utuh → status BPJS/SATUSEHAT (`SKIP`, alur upstream butuh kredensial sandbox) → OTP portal (`503` tanpa `WA_GATEWAY_URL`/`TOKEN`, `202` bila diisi + `E2E_OTP_PHONE`) → input OTP tak valid ditolak → `/api/v1/patient/*` menolak cookie staf & tanpa sesi (ADR-0040) → `/portal/auth/me` 401 → web-core hasil build tersaji → health WA gateway → logout.
+Langkah: health edge → login staf pendaftaran & admin (cek izin) → buat pasien → kunjungan EMER → kunjungan muncul di daftar → audit verify utuh → status BPJS/SATUSEHAT (`SKIP`, alur upstream butuh kredensial sandbox) → OTP portal (`503` tanpa `WA_GATEWAY_URL`/`TOKEN`, `202` bila diisi + `E2E_OTP_PHONE`) → input OTP tak valid ditolak → `/api/v1/patient/*` menolak cookie staf & tanpa sesi (ADR-0040) → `/portal/auth/me` 401 → web-core hasil build tersaji → health WA gateway → B4 (ADR-0041): master zat aktif + kandungan item + interaksi zat sintetis, safety-check interaksi per zat, item tanpa data `unchecked`, dosis maksimum per kali/hari (`SKIP` bila admin tanpa `pharmacy.stock.manage`/`safety.rules.manage`/`rx.write`) → logout.
 
-Script menulis pasien + kunjungan sintetis. **Jalankan hanya di DB dev/staging, jangan produksi.** Output tidak memuat password, cookie, nama, No. RM, atau NIK.
+Script menulis pasien, kunjungan, dan master obat/zat aktif sintetis (kode berawalan `E2E`). **Jalankan hanya di DB dev/staging, jangan produksi.** Output tidak memuat password, cookie, nama, No. RM, atau NIK.
 
 ## Menjalankan
 
