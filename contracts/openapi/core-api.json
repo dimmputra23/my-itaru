@@ -2066,6 +2066,134 @@
         "title": "CodeView",
         "type": "object"
       },
+      "CommandCenterBranch": {
+        "properties": {
+          "active_encounters": {
+            "title": "Active Encounters",
+            "type": "integer"
+          },
+          "amb_today": {
+            "title": "Amb Today",
+            "type": "integer"
+          },
+          "branch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch Id"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "emer_today": {
+            "title": "Emer Today",
+            "type": "integer"
+          },
+          "expiring_batches": {
+            "title": "Expiring Batches",
+            "type": "integer"
+          },
+          "imp_today": {
+            "title": "Imp Today",
+            "type": "integer"
+          },
+          "inpatients": {
+            "title": "Inpatients",
+            "type": "integer"
+          },
+          "is_main": {
+            "title": "Is Main",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "transfers_in_pending": {
+            "title": "Transfers In Pending",
+            "type": "integer"
+          },
+          "transfers_out_pending": {
+            "title": "Transfers Out Pending",
+            "type": "integer"
+          },
+          "visits_today": {
+            "title": "Visits Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "branch_id",
+          "code",
+          "name",
+          "is_main",
+          "timezone",
+          "visits_today",
+          "amb_today",
+          "emer_today",
+          "imp_today",
+          "active_encounters",
+          "inpatients",
+          "transfers_in_pending",
+          "transfers_out_pending",
+          "expiring_batches"
+        ],
+        "title": "CommandCenterBranch",
+        "type": "object"
+      },
+      "CommandCenterOverview": {
+        "properties": {
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/CommandCenterBranch"
+            },
+            "title": "Branches",
+            "type": "array"
+          },
+          "expiry_days": {
+            "title": "Expiry Days",
+            "type": "integer"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "totals": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Totals",
+            "type": "object"
+          }
+        },
+        "required": [
+          "generated_at",
+          "expiry_days",
+          "branches",
+          "totals"
+        ],
+        "title": "CommandCenterOverview",
+        "type": "object"
+      },
       "ComplaintCreate": {
         "additionalProperties": false,
         "properties": {
@@ -14780,6 +14908,38 @@
         "summary": "Map Clinic Location",
         "tags": [
           "satusehat"
+        ]
+      }
+    },
+    "/api/v1/command-center/overview": {
+      "get": {
+        "description": "Ringkasan per cabang: kunjungan hari ini, pasien aktif/ranap, transfer, batch hampir ED.",
+        "operationId": "overview_api_v1_command_center_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandCenterOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "command-center"
         ]
       }
     },

@@ -1,4 +1,4 @@
-import { Activity, ClipboardCheck, MonitorCog, HeartHandshake, ClipboardList, DatabaseBackup, HeartPulse, type LucideIcon, Network, Pill, RefreshCw, Route, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
+import { Activity, LayoutDashboard, ClipboardCheck, MonitorCog, HeartHandshake, ClipboardList, DatabaseBackup, HeartPulse, type LucideIcon, Network, Pill, RefreshCw, Route, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -131,6 +131,14 @@ export const MODULES: ModuleDef[] = [
     icon: Route,
     category: "Pelayanan",
     permissions: ["pathway.template.manage", "rme.cppt.write", "patient.read"],
+  },
+  {
+    id: "command-center",
+    label: "Command Center",
+    path: "/command-center",
+    icon: LayoutDashboard,
+    category: "Manajemen",
+    permissions: ["command_center.read", "dashboard.executive.read", "admin.branches.manage"],
   },
   {
     id: "monitoring",

@@ -484,6 +484,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/command-center/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description Ringkasan per cabang: kunjungan hari ini, pasien aktif/ranap, transfer, batch hampir ED.
+         */
+        get: operations["overview_api_v1_command_center_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cppt/{entry_id}/addenda": {
         parameters: {
             query?: never;
@@ -4205,6 +4225,53 @@ export interface components {
             code: string;
             /** Display */
             display: string;
+        };
+        /** CommandCenterBranch */
+        CommandCenterBranch: {
+            /** Active Encounters */
+            active_encounters: number;
+            /** Amb Today */
+            amb_today: number;
+            /** Branch Id */
+            branch_id: string | null;
+            /** Code */
+            code: string | null;
+            /** Emer Today */
+            emer_today: number;
+            /** Expiring Batches */
+            expiring_batches: number;
+            /** Imp Today */
+            imp_today: number;
+            /** Inpatients */
+            inpatients: number;
+            /** Is Main */
+            is_main: boolean;
+            /** Name */
+            name: string;
+            /** Timezone */
+            timezone: string;
+            /** Transfers In Pending */
+            transfers_in_pending: number;
+            /** Transfers Out Pending */
+            transfers_out_pending: number;
+            /** Visits Today */
+            visits_today: number;
+        };
+        /** CommandCenterOverview */
+        CommandCenterOverview: {
+            /** Branches */
+            branches: components["schemas"]["CommandCenterBranch"][];
+            /** Expiry Days */
+            expiry_days: number;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Totals */
+            totals: {
+                [key: string]: number;
+            };
         };
         /** ComplaintCreate */
         ComplaintCreate: {
@@ -9253,6 +9320,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Mapped"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_command_center_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandCenterOverview"];
                 };
             };
             /** @description Error */
