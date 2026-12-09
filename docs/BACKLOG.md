@@ -75,7 +75,7 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 
 | Status | ID | Tugas | Endpoint | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|---|
-| `[~]` | F1 | Admin integrasi (ADR-0030): API key, webhook, external bridge, perangkat WA + outbox | `/api/v1/admin/*` | – | claude · feat/admin-integrations-f1 · 2026-12-09 | |
+| `[x]` | F1 | Admin integrasi (ADR-0030): API key, webhook, external bridge, perangkat WA + outbox | `/api/v1/admin/*` | – | claude · feat/admin-integrations-f1 · 2026-12-09 | #53 |
 
 ## E. Khusus owner (bukan untuk agen)
 
