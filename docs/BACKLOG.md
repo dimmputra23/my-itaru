@@ -44,7 +44,7 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 
 | Status | ID | Tugas | File utama | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|---|
-| `[~]` | B1 | Patient Safety: cek alergi & interaksi di resep telemedicine | `telemedicine.py` (pakai `pharmacy_rx.safety_warnings`) | – | claude · dimmputra23-telemedicine-safety-checks-b1 · 2026-12-07 | |
+| `[~]` | B1 | Patient Safety: cek alergi & interaksi di resep telemedicine | `telemedicine.py` (pakai `pharmacy_rx.safety_warnings`) | – | claude · dimmputra23-telemedicine-safety-checks-b1 · 2026-12-07 | #38 |
 | `[x]` | B2 | Patient Safety: alergi tampil di Patient 360 / RME | `apps/web-core/src/modules/rme/` | – | claude · feat/rme-allergy-banner · 2026-12-07 | #37 |
 | `[ ]` | B3 | Patient Safety: penanda batas lapor insiden 2×24 jam + formulir RCA grading merah | `safety.py`, `models/safety.py` | B1 | | |
 | `[ ]` | B4 | Patient Safety: interaksi per zat aktif/KFA + cek dosis maksimum | `safety.py`, `pharmacy_rx.py` | B3 | | |
