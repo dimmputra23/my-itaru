@@ -1,4 +1,4 @@
-import { Activity, CloudUpload, LayoutDashboard, ClipboardCheck, MonitorCog, HeartHandshake, ClipboardList, DatabaseBackup, HeartPulse, type LucideIcon, Network, Pill, Plug, RefreshCw, Route, Scissors, ShieldAlert, Smartphone, Users, Utensils, Video } from "lucide-react";
+import { Activity, CloudUpload, LayoutDashboard, ClipboardCheck, MonitorCog, HeartHandshake, ClipboardList, DatabaseBackup, HeartPulse, type LucideIcon, Network, Pill, Plug, RefreshCw, Route, Scissors, ShieldAlert, ShieldCheck, Smartphone, Users, Utensils, Video } from "lucide-react";
 
 export type ModuleDef = {
   id: string;
@@ -171,5 +171,13 @@ export const MODULES: ModuleDef[] = [
     icon: CloudUpload,
     category: "Manajemen",
     permissions: ["integration.satusehat.manage"],
+  },
+  {
+    id: "keamanan-akses",
+    label: "Keamanan Akses",
+    path: "/keamanan-akses",
+    icon: ShieldCheck,
+    category: "Manajemen",
+    permissions: ["audit.read", "rbac.override.manage"],
   },
 ];
