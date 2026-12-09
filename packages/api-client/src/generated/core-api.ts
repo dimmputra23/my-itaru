@@ -345,7 +345,7 @@ export interface paths {
         put?: never;
         /**
          * Complete Transfer
-         * @description Pasien sudah diterima di cabang tujuan.
+         * @description Pasien sudah diterima di cabang tujuan; kunjungan baru dibuat di cabang itu.
          */
         post: operations["complete_transfer_api_v1_branch_transfers__transfer_id__complete_post"];
         delete?: never;
@@ -7692,6 +7692,8 @@ export interface components {
             decided_by_name: string | null;
             /** Decision Note */
             decision_note: string | null;
+            /** Destination Encounter Id */
+            destination_encounter_id: string | null;
             /** Encounter Id */
             encounter_id: string | null;
             /**

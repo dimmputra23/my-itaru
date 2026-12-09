@@ -16,7 +16,7 @@ from core_api import audit, branch_scope, safety
 from core_api.clinical_notes import encounter_status
 from core_api.edge_auth import Staff
 from core_api.errors import ApiError
-from core_api.hr import SettingsDep, facility_today
+from core_api.hr import SettingsDep, staff_today
 from core_api.patients import READ, Conn
 from core_api.pharmacy import (
     LABEL,
@@ -380,7 +380,7 @@ def dispense_prescription(
             "DOUBLE_VERIFICATION_REQUIRED",
             "Resep narkotika/psikotropika/LASA wajib diserahkan apoteker selain penelaah.",
         )
-    today = facility_today(settings)
+    today = staff_today(conn, staff, settings)
     # Kunci dan cek semua item dulu: tidak ada mutasi sebelum seluruh stok dipastikan cukup.
     plan = []
     scope = branch_scope.staff_branch(conn, staff)

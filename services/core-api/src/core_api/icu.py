@@ -9,14 +9,13 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Annotated, Literal
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Query, status
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Connection, RowMapping, text
 from sqlalchemy.exc import IntegrityError
 
-from core_api import audit
+from core_api import audit, branch_scope
 from core_api.clinical_notes import encounter_status
 from core_api.edge_auth import Staff
 from core_api.errors import ApiError
@@ -566,7 +565,14 @@ def fluid_balance(
 ) -> FluidSummary:
     """Rekap balance cairan per hari cairan dan shift (zona faskes, ADR-0019)."""
     staff.require_any(*ICU_READ)
-    tz = ZoneInfo(settings.facility_timezone)
+    branch = conn.execute(
+        text(
+            "SELECT e.branch_id FROM icu_admissions a JOIN encounters e ON e.id = a.encounter_id "
+            "WHERE a.id = :id"
+        ),
+        {"id": admission_id},
+    ).scalar_one_or_none()
+    tz = branch_scope.zone(conn, settings, branch)
     if day is None:
         local = datetime.now(tz)
         day = local.date() - timedelta(days=1 if local.time() < FLUID_DAY_START else 0)
