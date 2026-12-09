@@ -1,7 +1,7 @@
 """b6 transfer destination encounter adr 0034
 
 Revision ID: 01035a2b8356
-Revises: 4faf73eaf562
+Revises: e3c7a9b1d204
 Create Date: 2026-12-08 15:36:44.956131
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "01035a2b8356"
-down_revision: str | Sequence[str] | None = "4faf73eaf562"
+down_revision: str | Sequence[str] | None = "e3c7a9b1d204"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
