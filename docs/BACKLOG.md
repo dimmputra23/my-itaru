@@ -44,13 +44,13 @@ Klaim `[~]` tanpa commit baru di branch-nya lebih dari 3 hari boleh dianggap ter
 
 | Status | ID | Tugas | File utama | Tergantung | Pemegang | PR |
 |---|---|---|---|---|---|---|
-| `[~]` | B1 | Patient Safety: cek alergi & interaksi di resep telemedicine | `telemedicine.py` (pakai `pharmacy_rx.safety_warnings`) | – | claude · dimmputra23-telemedicine-safety-checks-b1 · 2026-12-07 | |
+| `[~]` | B1 | Patient Safety: cek alergi & interaksi di resep telemedicine | `telemedicine.py` (pakai `pharmacy_rx.safety_warnings`) | – | claude · dimmputra23-telemedicine-safety-checks-b1 · 2026-12-07 | #38 |
 | `[x]` | B2 | Patient Safety: alergi tampil di Patient 360 / RME | `apps/web-core/src/modules/rme/` | – | claude · feat/rme-allergy-banner · 2026-12-07 | #37 |
 | `[ ]` | B3 | Patient Safety: penanda batas lapor insiden 2×24 jam + formulir RCA grading merah | `safety.py`, `models/safety.py` | B1 | | |
 | `[ ]` | B4 | Patient Safety: interaksi per zat aktif/KFA + cek dosis maksimum | `safety.py`, `pharmacy_rx.py` | B3 | | |
 | `[x]` | B5 | Multi-Branch: kolom `branch_id` di kunjungan/stok/staf/poli + pelingkupan akses per cabang | `encounters.py`, `pharmacy.py`, `hr.py`, `masterdata*.py` | – | claude · feat/multi-branch-scope · 2026-12-08 | #40 |
 | `[x]` | B6 | Multi-Branch: `timezone` cabang gantikan `FACILITY_TIMEZONE`; kunjungan otomatis saat transfer `completed` | `branches.py`, `hr.py` (`facility_today`) | B5 | claude · claude/branch-timezone-b6-6a1fb0 · 2026-12-08 | #43 |
-| `[~]` | B7 | Portal: OTP & sesi pasien di security-edge (Rust) | `services/security-edge/` | – | claude · claude/portal-otp-b7-bfb042 · 2026-12-08 | |
+| `[x]` | B7 | Portal: OTP & sesi pasien di security-edge (Rust) | `services/security-edge/` | – | claude · claude/portal-otp-b7-bfb042 · 2026-12-08 | #45 |
 | `[ ]` | B8 | Portal: endpoint sisi pasien (booking/intake/check-in mandiri, unduh hasil/resume/tagihan) | `portal.py` | B7 | | |
 | `[~]` | B9 | Portal: pengingat obat via WA | `portal.py`, WA gateway | A2 | copilot · feat/wa-medication-reminders · 2026-12-08 | |
 | `[ ]` | B10 | Dashboard lintas cabang / Command Center | web-core dashboard | A1, B5 | | |

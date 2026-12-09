@@ -3447,7 +3447,7 @@ export interface paths {
         put?: never;
         /**
          * Create Telemed Prescription
-         * @description E-resep farmasi pada kunjungan sesi (Clinical Safety Check tetap berlaku), lalu ditautkan.
+         * @description E-resep sesi memakai Clinical Safety Check farmasi, lalu ditautkan.
          */
         post: operations["create_telemed_prescription_api_v1_telemedicine_sessions__session_id__prescriptions_post"];
         delete?: never;

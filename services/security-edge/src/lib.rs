@@ -7,6 +7,7 @@ pub mod config;
 pub mod crypto;
 pub mod documents;
 pub mod gateway;
+pub mod portal;
 pub mod rbac;
 
 use std::sync::Arc;
@@ -30,6 +31,7 @@ pub struct AppState {
     http: reqwest::Client,
     core_api_url: Arc<str>,
     internal_auth_secret: Arc<[u8]>,
+    wa_gateway: Option<Arc<config::WaGatewayConfig>>,
 }
 
 impl AppState {
@@ -47,6 +49,7 @@ impl AppState {
                 .map_err(|_| "HTTP client gagal dibuat")?,
             core_api_url: Arc::from(config.core_api_url.as_str()),
             internal_auth_secret: Arc::from(config.internal_auth_secret()),
+            wa_gateway: config.wa_gateway.clone().map(Arc::new),
         })
     }
 
@@ -71,6 +74,7 @@ pub fn router(state: AppState) -> Router {
         .merge(audit::routes())
         .merge(documents::routes())
         .merge(gateway::routes())
+        .merge(portal::routes())
         .with_state(state)
 }
 

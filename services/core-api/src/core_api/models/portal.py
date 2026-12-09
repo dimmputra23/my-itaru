@@ -14,6 +14,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     SmallInteger,
     String,
     func,
@@ -169,3 +170,47 @@ class RecoveryCheckin(Base):
     channel: Mapped[str] = mapped_column(String(10))
     recorded_by: Mapped[uuid.UUID] = _fk("staff_users.id")
     recorded_at: Mapped[datetime] = _now()
+
+
+class PatientOtpChallenge(Base):
+    """Tantangan OTP login portal (ADR-0036); kode hanya disimpan sebagai HMAC."""
+
+    __tablename__ = "patient_otp_challenges"
+    __table_args__ = (
+        Index("ix_patient_otp_challenges_account_created", "account_id", "created_at"),
+        CheckConstraint("octet_length(code_hash) = 32", name="code_hash_len"),
+        CheckConstraint("attempts >= 0", name="attempts"),
+        CheckConstraint("expires_at > created_at", name="expiry"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    account_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("patient_accounts.id", ondelete="CASCADE")
+    )
+    code_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    attempts: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
+    created_at: Mapped[datetime] = _now()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PatientSession(Base):
+    """Sesi portal pasien (ADR-0036), terpisah dari `active_sessions` staf."""
+
+    __tablename__ = "patient_sessions"
+    __table_args__ = (
+        Index("ix_patient_sessions_account_id", "account_id"),
+        CheckConstraint("octet_length(token_hash) = 32", name="token_hash_len"),
+        CheckConstraint("expires_at > created_at", name="expiry"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    account_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("patient_accounts.id", ondelete="CASCADE")
+    )
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    created_at: Mapped[datetime] = _now()
+    last_seen_at: Mapped[datetime] = _now()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    user_agent: Mapped[str | None] = mapped_column(String(512))

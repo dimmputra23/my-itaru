@@ -1,7 +1,8 @@
 """Domain 11 Telemedicine (ADR-0024): sesi telekonsultasi, catatan SOAP, e-resep sesi, video.
 
 Sesi dibuat dokter dari kunjungan aktif untuk dirinya sendiri (`rme.soap.write`); tindakan sesi
-hanya oleh dokter sesi. E-resep lewat `pharmacy_rx.create_prescription` lalu ditautkan ke sesi.
+hanya oleh dokter sesi. E-resep lewat `pharmacy_rx.create_prescription` agar safety warnings
+alergi pasien dan interaksi obat tetap wajib dikonfirmasi sebelum resep ditautkan ke sesi.
 Video tanpa `TELEMED_VIDEO_BASE_URL` = 503, tanpa mock. Audit hanya id; keluhan, isi SOAP,
 alasan batal, dan URL ruang tidak diaudit.
 """
@@ -324,7 +325,7 @@ def create_telemed_note(
 def create_telemed_prescription(
     session_id: uuid.UUID, body: RxCreate, staff: Staff, conn: Conn
 ) -> RxView:
-    """E-resep farmasi pada kunjungan sesi (Clinical Safety Check tetap berlaku), lalu ditautkan."""
+    """E-resep sesi memakai Clinical Safety Check farmasi, lalu ditautkan."""
     staff.require_any(RX)
     row = _lock(conn, session_id, staff)
     _require(row, "in_progress")
