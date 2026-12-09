@@ -1,7 +1,7 @@
 """b4 ingredient interactions dose adr 0041
 
 Revision ID: 520df964aa5b
-Revises: 36397e2fc9bb
+Revises: 8b2d6f0c4e17
 Create Date: 2026-12-09
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "520df964aa5b"
-down_revision: str | Sequence[str] | None = "36397e2fc9bb"
+down_revision: str | Sequence[str] | None = "8b2d6f0c4e17"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
