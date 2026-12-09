@@ -108,10 +108,17 @@ class Encounter(Base):
     # ADR-0016: waktu pertama masuk in-progress, untuk statusHistory FHIR.
     in_progress_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("staff_users.id", ondelete="RESTRICT"))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("staff_users.id", ondelete="RESTRICT")
+    )
+    # ADR-0040: check-in mandiri portal; tepat satu dari created_by / created_by_account.
+    created_by_account: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("patient_accounts.id", ondelete="RESTRICT"), index=True
+    )
     created_at: Mapped[datetime] = _created_at()
 
     __table_args__ = (
+        CheckConstraint("num_nonnulls(created_by, created_by_account) = 1", name="creator_one"),
         Index("ix_encounters_patient_id_started_at", "patient_id", "started_at"),
         Index("ix_encounters_clinic_id_started_at", "clinic_id", "started_at"),
         Index("ix_encounters_practitioner_id", "practitioner_id"),

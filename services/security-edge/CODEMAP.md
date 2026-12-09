@@ -8,7 +8,7 @@
 - `src/audit.rs` — `record(exec, Entry)`, `verify(exec)` → `VerifyReport`, `routes()`: `GET /admin/audit/verify` (`audit.read`); produksi memakai login runtime role `myitaru_audit_writer`.
 - `src/documents.rs` — `DocSigner` (Ed25519, `token()`, `verify()`), `parse_token`, `routes()`: `POST /documents` (`document.issue`), `POST /documents/{id}/revoke` (`document.revoke`), publik `GET /v/{token}`.
 - `src/gateway.rs` — `routes()`: `ANY /api/{*rest}` → core-api dengan header identitas bertanda tangan; autentikasi cookie sesi atau Bearer API key ber-scope; token mentah dibuang; `canonical`, `sign`, `MAX_BODY_BYTES`; allowlist header request/response.
-- `src/portal.rs` — `routes()`: `POST /portal/auth/otp`, `POST /portal/auth/verify`, `GET /portal/auth/me`, `POST /portal/auth/logout`; `authenticate_patient` (untuk gateway pasien B8), `PATIENT_COOKIE`, konstanta OTP.
+- `src/portal.rs` — `routes()`: `POST /portal/auth/otp`, `POST /portal/auth/verify`, `GET /portal/auth/me`, `POST /portal/auth/logout`; `authenticate_patient` (dipakai gateway `/api/v1/patient/*`, ADR-0040), `PATIENT_COOKIE`, konstanta OTP.
 - `src/lib.rs` — `AppState`, `lazy_pool`, `router()`, `GET /health` (ping DB nyata).
 - `src/main.rs` — tracing, serve, subcommand `create-admin`, `verify-audit [file-jangkar]`; error dicetak via Display.
 - `tests/auth_flow.rs` — login/me/logout, anti-enumerasi, lockout, cookie palsu, user nonaktif (Postgres nyata).

@@ -8597,6 +8597,256 @@
         "title": "PatientCreate",
         "type": "object"
       },
+      "PatientPortalBooking": {
+        "additionalProperties": false,
+        "properties": {
+          "appointment_date": {
+            "format": "date",
+            "title": "Appointment Date",
+            "type": "string"
+          },
+          "doctor_schedule_id": {
+            "format": "uuid",
+            "title": "Doctor Schedule Id",
+            "type": "string"
+          },
+          "payer_type": {
+            "enum": [
+              "umum",
+              "bpjs",
+              "asuransi"
+            ],
+            "title": "Payer Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doctor_schedule_id",
+          "appointment_date",
+          "payer_type"
+        ],
+        "title": "PatientPortalBooking",
+        "type": "object"
+      },
+      "PatientPortalProfile": {
+        "properties": {
+          "birth_date": {
+            "format": "date",
+            "title": "Birth Date",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "mrn": {
+            "title": "Mrn",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "mrn",
+          "birth_date"
+        ],
+        "title": "PatientPortalProfile",
+        "type": "object"
+      },
+      "PatientPortalSlot": {
+        "properties": {
+          "booked": {
+            "title": "Booked",
+            "type": "integer"
+          },
+          "clinic_name": {
+            "title": "Clinic Name",
+            "type": "string"
+          },
+          "doctor_name": {
+            "title": "Doctor Name",
+            "type": "string"
+          },
+          "doctor_schedule_id": {
+            "format": "uuid",
+            "title": "Doctor Schedule Id",
+            "type": "string"
+          },
+          "end_time": {
+            "format": "time",
+            "title": "End Time",
+            "type": "string"
+          },
+          "quota": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quota"
+          },
+          "start_time": {
+            "format": "time",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doctor_schedule_id",
+          "clinic_name",
+          "doctor_name",
+          "start_time",
+          "end_time",
+          "quota",
+          "booked"
+        ],
+        "title": "PatientPortalSlot",
+        "type": "object"
+      },
+      "PatientPortalVisit": {
+        "properties": {
+          "clinic_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic Name"
+          },
+          "encounter_class": {
+            "title": "Encounter Class",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "has_resume": {
+            "title": "Has Resume",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "encounter_class",
+          "status",
+          "clinic_name",
+          "started_at",
+          "ended_at",
+          "has_resume"
+        ],
+        "title": "PatientPortalVisit",
+        "type": "object"
+      },
+      "PatientResume": {
+        "properties": {
+          "clinic_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic Name"
+          },
+          "doctor_name": {
+            "title": "Doctor Name",
+            "type": "string"
+          },
+          "encounter_id": {
+            "format": "uuid",
+            "title": "Encounter Id",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/PatientResumeField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "finalized_at": {
+            "format": "date-time",
+            "title": "Finalized At",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "encounter_id",
+          "clinic_name",
+          "started_at",
+          "ended_at",
+          "doctor_name",
+          "finalized_at",
+          "fields"
+        ],
+        "title": "PatientResume",
+        "type": "object"
+      },
+      "PatientResumeField": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "PatientResumeField",
+        "type": "object"
+      },
       "PatientSearch": {
         "additionalProperties": false,
         "properties": {
@@ -21844,6 +22094,476 @@
         "summary": "Inactivate Allergy",
         "tags": [
           "patient-safety"
+        ]
+      }
+    },
+    "/api/v1/patient/appointments": {
+      "get": {
+        "operationId": "list_my_appointments_api_v1_patient_appointments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PortalAppointmentView"
+                  },
+                  "title": "Response List My Appointments Api V1 Patient Appointments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List My Appointments",
+        "tags": [
+          "patient-portal"
+        ]
+      },
+      "post": {
+        "description": "Kanal `portal`; validasi slot & nomor antrean sama dengan booking staf.",
+        "operationId": "book_api_v1_patient_appointments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientPortalBooking"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAppointmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Book",
+        "tags": [
+          "patient-portal"
+        ]
+      }
+    },
+    "/api/v1/patient/appointments/{appointment_id}/cancel": {
+      "post": {
+        "operationId": "cancel_my_appointment_api_v1_patient_appointments__appointment_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Appointment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalAppointmentCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAppointmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Cancel My Appointment",
+        "tags": [
+          "patient-portal"
+        ]
+      }
+    },
+    "/api/v1/patient/appointments/{appointment_id}/check-in": {
+      "post": {
+        "description": "Hari H, mulai 60 menit sebelum jam praktik sampai jam praktik selesai.",
+        "operationId": "self_check_in_api_v1_patient_appointments__appointment_id__check_in_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Appointment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAppointmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Self Check In",
+        "tags": [
+          "patient-portal"
+        ]
+      }
+    },
+    "/api/v1/patient/appointments/{appointment_id}/intake": {
+      "post": {
+        "description": "Kuesioner keluhan awal; satu per booking, append-only.",
+        "operationId": "submit_intake_api_v1_patient_appointments__appointment_id__intake_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Appointment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalIntakeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalIntakeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Submit Intake",
+        "tags": [
+          "patient-portal"
+        ]
+      }
+    },
+    "/api/v1/patient/bills": {
+      "get": {
+        "description": "Domain billing belum dibangun: jujur 501, tanpa data contoh.",
+        "operationId": "list_my_bills_api_v1_patient_bills_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "title": "Response List My Bills Api V1 Patient Bills Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Belum tersedia"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List My Bills",
+        "tags": [
+          "patient-portal"
+        ]
+      }
+    },
+    "/api/v1/patient/encounters": {
+      "get": {
+        "operationId": "list_my_visits_api_v1_patient_encounters_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PatientPortalVisit"
+                  },
+                  "title": "Response List My Visits Api V1 Patient Encounters Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List My Visits",
+        "tags": [
+          "patient-portal"
+        ]
+      }
+    },
+    "/api/v1/patient/encounters/{encounter_id}/resume": {
+      "get": {
+        "description": "Resume medis final terbaru (addendum terakhir) dari kunjungan selesai milik pasien.",
+        "operationId": "get_my_resume_api_v1_patient_encounters__encounter_id__resume_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "encounter_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Encounter Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientResume"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get My Resume",
+        "tags": [
+          "patient-portal"
+        ]
+      }
+    },
+    "/api/v1/patient/profile": {
+      "get": {
+        "operationId": "get_profile_api_v1_patient_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientPortalProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get Profile",
+        "tags": [
+          "patient-portal"
+        ]
+      }
+    },
+    "/api/v1/patient/results": {
+      "get": {
+        "description": "Domain laboratorium/radiologi belum dibangun: jujur 501, tanpa data contoh.",
+        "operationId": "list_my_results_api_v1_patient_results_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "title": "Response List My Results Api V1 Patient Results Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Belum tersedia"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List My Results",
+        "tags": [
+          "patient-portal"
+        ]
+      }
+    },
+    "/api/v1/patient/schedules": {
+      "get": {
+        "description": "Jadwal dokter yang berlaku pada tanggal itu, dengan jumlah booking aktif.",
+        "operationId": "list_schedules_api_v1_patient_schedules_get",
+        "parameters": [
+          {
+            "description": "Tanggal kunjungan",
+            "in": "query",
+            "name": "on",
+            "required": true,
+            "schema": {
+              "description": "Tanggal kunjungan",
+              "format": "date",
+              "title": "On",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PatientPortalSlot"
+                  },
+                  "title": "Response List Schedules Api V1 Patient Schedules Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "List Schedules",
+        "tags": [
+          "patient-portal"
         ]
       }
     },
