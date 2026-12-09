@@ -9,6 +9,7 @@ pub mod documents;
 pub mod gateway;
 pub mod portal;
 pub mod rbac;
+pub mod users;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -71,6 +72,7 @@ pub fn router(state: AppState) -> Router {
         .route("/health", get(health))
         .merge(auth::routes())
         .merge(rbac::routes())
+        .merge(users::routes())
         .merge(audit::routes())
         .merge(documents::routes())
         .merge(gateway::routes())

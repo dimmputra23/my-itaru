@@ -178,6 +178,6 @@ export const MODULES: ModuleDef[] = [
     path: "/keamanan-akses",
     icon: ShieldCheck,
     category: "Manajemen",
-    permissions: ["audit.read", "rbac.override.manage"],
+    permissions: ["admin.users.manage", "audit.read", "rbac.override.manage"],
   },
 ];

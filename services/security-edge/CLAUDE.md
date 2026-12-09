@@ -1,7 +1,7 @@
 # security-edge
 
 - Rust 2024, Axum 0.8, Tokio, SQLx 0.9 (`query!` macros), argon2 0.6, hmac 0.13.
-- Modul: `config` (fail-closed), `crypto` (Argon2id, token sesi), `auth` (login/me/logout), `rbac` (izin efektif, extractor `CurrentUser`, override admin), `bootstrap` (admin pertama), `audit` (penulis + verifier audit trail), `documents` (registry + QR Ed25519, ADR-0010-b), `lib.rs` (AppState, router, /health). `main.rs` hanya wiring + CLI.
+- Modul: `config` (fail-closed), `crypto` (Argon2id, token sesi), `auth` (login/me/logout), `rbac` (izin efektif, extractor `CurrentUser`, override admin), `users` (kelola akun staf D3: buat/ubah peran/nonaktif/reset sandi, `admin.users.manage`, akun sendiri ditolak, nonaktif/reset mencabut sesi), `bootstrap` (admin pertama), `audit` (penulis + verifier audit trail), `documents` (registry + QR Ed25519, ADR-0010-b), `lib.rs` (AppState, router, /health). `main.rs` hanya wiring + CLI.
 - Wajib env: `SESSION_SECRET` ≥32 byte, `DATABASE_URL`. Tanpa nilai bawaan. Struct berisi rahasia pakai Debug manual `[REDACTED]`, jangan `#[derive(Debug)]`.
 - Sesi: token acak 32 byte di cookie `myitaru_session` (HttpOnly, Secure, SameSite=Strict); DB hanya menyimpan HMAC-SHA256(SESSION_SECRET, token).
 - Login gagal: pesan sama untuk semua sebab; hash dummy untuk user tidak ada; 5 gagal → kunci 15 menit.

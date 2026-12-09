@@ -59,6 +59,18 @@ components:
         granted_by: { type: string, format: uuid }
         expires_at: { type: [string, "null"], format: date-time }
         created_at: { type: string, format: date-time }
+    StaffAccount:
+      type: object
+      required: [id, username, full_name, role, is_active, locked_until, last_login_at, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        full_name: { type: string }
+        role: { type: string }
+        is_active: { type: boolean }
+        locked_until: { type: [string, "null"], format: date-time }
+        last_login_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
     DocumentVerification:
       type: object
       required: [status]
@@ -164,6 +176,108 @@ paths:
                   first_broken_id: { type: [integer, "null"] }
                   last_id: { type: [integer, "null"] }
                   last_hash: { type: [string, "null"] }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/users:
+    get:
+      operationId: list_staff
+      description: Butuh izin admin.users.manage.
+      responses:
+        "200":
+          description: Akun staf
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users]
+                properties:
+                  users:
+                    type: array
+                    items: { $ref: "#/components/schemas/StaffAccount" }
+        default: { $ref: "#/components/responses/Error" }
+    post:
+      operationId: create_staff
+      description: Butuh izin admin.users.manage. Username huruf kecil/angka/._- 3–64; kata sandi ≥12.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, full_name, role, password]
+              properties:
+                username: { type: string }
+                full_name: { type: string }
+                role: { type: string }
+                password: { type: string, minLength: 12 }
+      responses:
+        "201":
+          description: Dibuat
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffAccount" }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/users/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      operationId: update_staff
+      description: Butuh izin admin.users.manage; tidak untuk diri sendiri. Nonaktif → sesi dicabut.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name: { type: string }
+                role: { type: string }
+                is_active: { type: boolean }
+      responses:
+        "200":
+          description: Diperbarui
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffAccount" }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/users/{id}/reset-password:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: reset_staff_password
+      description: Butuh izin admin.users.manage; tidak untuk diri sendiri. Membuka kunci + mencabut sesi.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string, minLength: 12 }
+      responses:
+        "204": { description: Disetel ulang }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/roles:
+    get:
+      operationId: list_roles
+      description: Butuh izin admin.users.manage.
+      responses:
+        "200":
+          description: Peran
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [roles]
+                properties:
+                  roles:
+                    type: array
+                    items:
+                      type: object
+                      required: [code, name]
+                      properties:
+                        code: { type: string }
+                        name: { type: string }
         default: { $ref: "#/components/responses/Error" }
   /admin/users/{id}/overrides:
     parameters:

@@ -1,6 +1,6 @@
 import type { Schemas } from "@myitaru/api-client";
 import { type FormEvent, useCallback, useState } from "react";
-import { Link2, ShieldCheck, UserCog } from "lucide-react";
+import { Link2, ShieldCheck, UserCog, Users } from "lucide-react";
 import { Badge, Button, Card, ErrorBanner, Field, Input, Select } from "../../components/ui";
 import { AppShell } from "../../layout/AppShell";
 import { ModuleLayout } from "../../layout/ModuleLayout";
@@ -12,7 +12,8 @@ import { Table } from "../hr/shared";
 
 const AUDIT = "audit.read";
 const OVERRIDE = "rbac.override.manage";
-export const ACCESS_PERMISSIONS = [AUDIT, OVERRIDE];
+const USERS = "admin.users.manage";
+export const ACCESS_PERMISSIONS = [USERS, AUDIT, OVERRIDE];
 const TITLE = "Keamanan Akses";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -133,7 +134,137 @@ export function Overrides({ userId: fixed }: { userId?: string }) {
   );
 }
 
+const NEW_USER = { username: "", full_name: "", role: "", password: "" };
+
+function StaffAccounts() {
+  const { state, can } = useAuth();
+  const me = state.status === "authenticated" ? state.user.id : null;
+  const [form, setForm] = useState(NEW_USER);
+  // Kata sandi hanya di state form; dikosongkan setelah dikirim, tidak di-log.
+  const [reset, setReset] = useState<{ id: string; password: string } | null>(null);
+  const [overridesFor, setOverridesFor] = useState<string | null>(null);
+  const [error, setError] = useState<ApiFailure | null>(null);
+  const load = useCallback(async () => Promise.all([unwrap(api.GET("/admin/users")), unwrap(api.GET("/admin/roles"))]), []);
+  const { data, error: loadError, reload } = useLoad(load);
+  const [users, roles] = data ? [data[0].users, data[1].roles] : [undefined, []];
+  const roleName = (code: string) => roles.find((r) => r.code === code)?.name ?? code;
+  const run = async (action: () => Promise<unknown>) => {
+    const err = await attempt(action);
+    setError(err);
+    if (!err) void reload();
+    return err;
+  };
+  const patch = (id: string, body: { role?: string; is_active?: boolean }) => run(() => unwrap(api.PATCH("/admin/users/{id}", { params: { path: { id } }, body })));
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    const body = { username: form.username.trim().toLowerCase(), full_name: form.full_name.trim(), role: form.role, password: form.password };
+    const err = await run(() => unwrap(api.POST("/admin/users", { body })));
+    setForm(err ? { ...form, password: "" } : NEW_USER);
+  }
+
+  async function resetPassword(e: FormEvent) {
+    e.preventDefault();
+    if (!reset) return;
+    const { id, password } = reset;
+    const err = await run(() => unwrap(api.POST("/admin/users/{id}/reset-password", { params: { path: { id } }, body: { password } })));
+    setReset(err ? { id, password: "" } : null);
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Card title="Akun Staf">
+        <ErrorBanner error={error ?? loadError} />
+        <Table head={["Username", "Nama", "Peran", "Status", "Login terakhir", ""]} empty={users?.length === 0}>
+          {users?.map((u) => {
+            const self = u.id === me;
+            return (
+              <tr key={u.id} className="border-b border-slate-100">
+                <td className="px-2 py-2 font-mono text-xs">{u.username}</td>
+                <td className="px-2">{u.full_name}</td>
+                <td className="px-2">
+                  {self ? (
+                    roleName(u.role)
+                  ) : (
+                    <Select aria-label={`Peran ${u.username}`} value={u.role} onChange={(e) => void patch(u.id, { role: e.target.value })}>
+                      {roles.map((r) => (
+                        <option key={r.code} value={r.code}>
+                          {r.name}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </td>
+                <td className="flex gap-1 px-2 py-2">
+                  {u.is_active ? <Badge tone="green">Aktif</Badge> : <Badge tone="slate">Nonaktif</Badge>}
+                  {u.locked_until && new Date(u.locked_until) > new Date() && <Badge tone="amber">Terkunci</Badge>}
+                </td>
+                <td className="px-2">{u.last_login_at ? formatDateTime(u.last_login_at) : "–"}</td>
+                <td className="px-2">
+                  {!self && (
+                    <div className="flex flex-wrap gap-1">
+                      <Button variant="secondary" onClick={() => void patch(u.id, { is_active: !u.is_active })}>
+                        {u.is_active ? "Nonaktifkan" : "Aktifkan"}
+                      </Button>
+                      <Button variant="secondary" onClick={() => setReset(reset?.id === u.id ? null : { id: u.id, password: "" })}>
+                        Reset sandi
+                      </Button>
+                      {can(OVERRIDE) && (
+                        <Button variant="secondary" onClick={() => setOverridesFor(overridesFor === u.id ? null : u.id)}>
+                          Override
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </Table>
+        {reset && (
+          <form onSubmit={resetPassword} className="mt-3 flex flex-wrap items-end gap-2">
+            <Field label="Kata sandi baru" hint="Minimal 12 karakter; sesi lama dicabut">
+              <Input aria-label="Kata sandi baru" type="password" autoComplete="new-password" value={reset.password} onChange={(e) => setReset({ ...reset, password: e.target.value })} />
+            </Field>
+            <Button type="submit" disabled={reset.password.length < 12}>
+              Setel ulang
+            </Button>
+          </form>
+        )}
+      </Card>
+      {overridesFor && <Overrides key={overridesFor} userId={overridesFor} />}
+      <Card title="Tambah Akun Staf">
+        <form onSubmit={create} className="flex flex-wrap items-end gap-2">
+          <Field label="Username" hint="huruf kecil/angka/._-">
+            <Input aria-label="Username baru" maxLength={64} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
+          </Field>
+          <Field label="Nama lengkap">
+            <Input aria-label="Nama lengkap staf" maxLength={200} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+          </Field>
+          <Field label="Peran">
+            <Select aria-label="Peran staf baru" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+              <option value="">Pilih peran</option>
+              {roles.map((r) => (
+                <option key={r.code} value={r.code}>
+                  {r.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Kata sandi awal" hint="Minimal 12 karakter">
+            <Input aria-label="Kata sandi awal" type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          </Field>
+          <Button type="submit" disabled={!form.username.trim() || !form.full_name.trim() || !form.role || form.password.length < 12}>
+            Buat akun
+          </Button>
+        </form>
+      </Card>
+    </div>
+  );
+}
+
 const TABS = [
+  { label: "Akun Staf", icon: Users, perm: USERS, view: StaffAccounts },
   { label: "Rantai Audit", icon: Link2, perm: AUDIT, view: AuditChain },
   { label: "Override Izin", icon: UserCog, perm: OVERRIDE, view: () => <Overrides /> },
 ];
