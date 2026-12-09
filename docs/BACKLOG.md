@@ -71,6 +71,12 @@ Hindari tabrakan file: B1–B4 menyentuh `safety.py` (kerjakan berurutan); B5/B6
 |---|---|---|---|---|---|
 | `[x]` | D1 | E2E lintas layanan stack nyata (core-api, security-edge, WA gateway, web-core) — satu script PASS/FAIL per langkah | A1–A4, B1–B10, C1–C3 | claude · feat/e2e-stack-d1 · 2026-12-09 | #50 |
 
+## F. Celah UI web-core (backend sudah ada, belum ada layar)
+
+| Status | ID | Tugas | Endpoint | Tergantung | Pemegang | PR |
+|---|---|---|---|---|---|---|
+| `[~]` | F1 | Admin integrasi (ADR-0030): API key, webhook, external bridge, perangkat WA + outbox | `/api/v1/admin/*` | – | claude · feat/admin-integrations-f1 · 2026-12-09 | |
+
 ## E. Khusus owner (bukan untuk agen)
 
 - [ ] Staging via Cloudflare Tunnel
